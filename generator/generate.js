@@ -5057,6 +5057,24 @@ small,
     border-color: var(--border) !important;
 }
 
+
+/* Sentence case by default; reserve lowercase styling for the brand and headings. */
+body,
+body * {
+    text-transform: none !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.logo,
+.logo * {
+    text-transform: lowercase !important;
+}
+
 `;
 
 
