@@ -5341,6 +5341,69 @@ body:has(.home-page) footer {
     line-height: 1;
 }
 
+
+/* PHASE 3 — PAGE LAYOUTS */
+.subject-card { min-height: 142px; height:auto; padding:var(--space-4); display:flex; flex-direction:column; align-items:flex-start; }
+.subject-card-progress { width:100%; margin-top:auto; padding-top:var(--space-2); }
+.subject-card-progress-track { width:100%; height:5px; border-radius:5px; overflow:hidden; background:#46484b; }
+.subject-card-progress-fill { height:100%; width:0; background:var(--primary); }
+.subject-card-progress-label { margin-top:4px; color:var(--muted); font-size:var(--font-small); }
+.category-grid { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.category-card { min-height:44px; height:auto; flex:0 0 auto; display:inline-flex; flex-direction:row; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-4); border-radius:var(--radius-control); box-shadow:none; }
+.category-card .card-icon { width:28px; height:28px; flex:0 0 28px; }
+.category-card .card-icon-image { width:20px; height:20px; }
+.category-card h2 { font-size:var(--font-body)!important; line-height:1.2; }
+.category-card .card-description { display:none; }
+.year-grid { display:flex; flex-direction:column; gap:var(--space-2); }
+.year-link { min-height:64px; padding:var(--space-3) var(--space-4); justify-content:flex-start; text-align:left; border-radius:var(--radius-card); }
+.progress-overview-content { width:min(100%,320px); }
+.progress-overview-bar { width:240px; max-width:100%; min-width:0; background:#46484b; }
+.year-session-card .progress-overview-content { width:320px; max-width:100%; }
+.paper-card { display:grid; grid-template-columns:minmax(130px,1fr) minmax(0,auto); align-items:center; gap:var(--space-4); min-height:64px; padding:var(--space-3) var(--space-4); border-radius:var(--radius-card); }
+.paper-actions { display:grid; grid-template-columns:minmax(150px,190px) auto auto 44px; align-items:center; gap:var(--space-2); }
+.paper-progress { min-width:0; }
+.paper-status { min-height:40px; border:1px solid var(--border)!important; border-style:solid!important; border-radius:var(--radius-control)!important; padding:0 var(--space-2); justify-content:flex-start; white-space:nowrap; }
+.status-icon { width:16px; height:16px; flex:0 0 16px; }
+.paper-button.primary { background:transparent!important; color:var(--text)!important; border:1px solid var(--border)!important; }
+.paper-button.primary:hover { background:var(--surface-raised)!important; border-color:var(--muted)!important; }
+.paper-calendar-button { width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; }
+.paper-card h3 { font-size:var(--font-body); line-height:1.3; }
+.paper-code { font-size:var(--font-small); }
+.footer-version { color:var(--muted); font-size:var(--font-small); margin-left:var(--space-3); }
+@media(max-width:760px) {
+ .paper-card { grid-template-columns:1fr; gap:var(--space-2); }
+ .paper-actions { grid-template-columns:minmax(0,1fr) auto auto 44px; width:100%; }
+ .paper-status { white-space:normal; font-size:var(--font-small); }
+ .progress-overview-bar { width:200px; }
+}
+
+/* PHASE 4 — PDF.JS READER */
+body:has(.native-pdf-page) { height:100dvh; overflow:hidden; }
+body:has(.native-pdf-page) main { flex:1 1 auto; min-height:0; height:calc(100dvh - 112px); padding:var(--space-3) var(--space-6); overflow:hidden; }
+.native-pdf-page { display:flex; flex-direction:column; width:min(100%,1482px); height:100%; min-height:0; margin:0 auto; }
+.native-pdf-controls { flex-wrap:wrap; min-height:44px; }
+.native-pdf-return,.native-pdf-fullscreen,.native-pdf-mark-scheme,.native-pdf-grade-boundary,.native-pdf-source-file { min-height:44px; }
+.native-pdf-toolbar { min-height:44px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--space-2); padding:var(--space-2); margin-bottom:var(--space-2); background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); }
+.native-pdf-toolbar button,.native-pdf-toolbar a { min-width:44px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0 var(--space-3); border:1px solid var(--border); border-radius:var(--radius-control); background:var(--surface-raised); color:var(--text); font:inherit; }
+.native-pdf-toolbar input { width:52px; min-height:40px; text-align:center; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-control); }
+.pdf-toolbar-divider { width:1px; height:24px; background:var(--border); }
+.native-pdf-window { flex:1 1 auto; min-height:0; width:100%; overflow:auto; display:flex; align-items:flex-start; justify-content:center; padding:var(--space-3); background:#242528; border:1px solid var(--border); border-radius:var(--radius-card); }
+#nativePdfCanvas { display:block; max-width:100%; height:auto; box-shadow:0 4px 24px rgba(0,0,0,.28); }
+.pdf-loading-state,.pdf-error-state { color:var(--muted); padding:var(--space-6); text-align:center; }
+.pdf-error-state { color:#e08b80; }
+[hidden] { display:none!important; }
+body.mobile-device { overflow:auto; }
+body.mobile-device > * { display:revert!important; }
+body.mobile-device > .mobile-block-screen { display:none!important; }
+@media(max-width:700px) {
+ body:has(.native-pdf-page) { overflow:hidden; }
+ body:has(.native-pdf-page) main { height:calc(100dvh - 80px); padding:var(--space-2); }
+ .native-pdf-controls { align-items:flex-start; }
+ .native-pdf-control-actions { flex-wrap:wrap; justify-content:flex-start; }
+ .native-pdf-toolbar { justify-content:flex-start; }
+ .native-pdf-window { padding:var(--space-1); }
+}
+
 `;
 
 
@@ -5395,66 +5458,7 @@ function documentHTML(title, body, depth = 0) {
 
 
 <script>
-(function () {
-
-    const ua =
-        navigator.userAgent || "";
-
-    const uaData =
-        navigator.userAgentData || null;
-
-    const mobileUA =
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i
-            .test(ua);
-
-    const mobileUAData =
-        uaData &&
-        (
-            uaData.mobile === true ||
-            /Android|iPhone|iPad|iPod/i.test(
-                uaData.platform || ""
-            )
-        );
-
-    const coarsePointer =
-        window.matchMedia(
-            "(pointer: coarse)"
-        ).matches;
-
-    const noHover =
-        window.matchMedia(
-            "(hover: none)"
-        ).matches;
-
-    const isMobileDevice =
-        mobileUAData ||
-        (
-            mobileUA &&
-            coarsePointer &&
-            noHover
-        );
-
-    if (isMobileDevice) {
-
-        const apply =
-            () => {
-                document.body.classList.add(
-                    "mobile-device"
-                );
-            };
-
-        if (document.body) {
-            apply();
-        } else {
-            document.addEventListener(
-                "DOMContentLoaded",
-                apply,
-                { once: true }
-            );
-        }
-    }
-
-})();
+(function () { /* responsive mobile layout enabled */ })();
 </script>
 
 </head>
@@ -5561,9 +5565,8 @@ ${body}
 </main>
 
 <footer>
-
-    cashew papers · built for students
-
+    <span>cashew papers · built for students</span>
+    ${body.includes('class="home-page"') ? '<span class="footer-version">version beta 0.1.1</span>' : ''}
 </footer>
 
 <script>
@@ -6076,8 +6079,7 @@ function renderPaperStatus(
 
     if (status === "completed") {
 
-        button.textContent =
-            "✓ completed";
+        button.innerHTML = '<svg class="status-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>completed</span>';
 
         button.title =
             "Click to mark as incomplete";
@@ -6089,8 +6091,7 @@ function renderPaperStatus(
 
     } else {
 
-        button.textContent =
-            "☐ Mark as completed";
+        button.innerHTML = '<svg class="status-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>mark as completed</span>';
 
         button.title =
             "Click to mark as completed";
@@ -6232,7 +6233,8 @@ async function renderPaperAttempts(
             (
                 previewScores
                     ? " · " +
-                      previewScores
+                      previewScores +
+                      " marks"
                     : ""
             ) +
             (
@@ -7012,12 +7014,23 @@ async function togglePaperStatus(button) {
    PAGE GENERATORS
    ============================================================ */
 
-function generateHome(subjects) {
+function generateHome(subjects, database) {
 
     const cards = Object.entries(subjects)
-        .map(([key, subject]) => `
-
-            <a class="subject-card" data-subject="${key}" href="${key}/">
+        .map(([key, subject]) => {
+            const subjectData = database[key];
+            const progressKeys = [];
+            for (const [year, sessions] of Object.entries(subjectData?.years || {})) {
+                for (const session of Object.values(sessions || {})) {
+                    for (const paper of Object.values(session.papers || {})) {
+                        progressKeys.push([subject.code, session.categoryKey || "", year, session.sessionCode, paper.paper].join("-"));
+                    }
+                }
+            }
+            return `
+            <a class="subject-card" data-subject="${key}" href="${key}/"
+               data-progress-keys="${progressKeys.join("|")}"
+               data-progress-total="${progressKeys.length}">
 
                 <div class="card-icon">
                     ${
@@ -7036,10 +7049,13 @@ function generateHome(subjects) {
                 <h2>${subject.name}</h2>
 
                 <div class="muted">Cambridge ${subject.code}</div>
-
+                <div class="subject-card-progress">
+                    <div class="subject-card-progress-track"><div class="subject-card-progress-fill" data-overview-progress-fill></div></div>
+                    <div class="subject-card-progress-label" data-overview-progress-label>0/${progressKeys.length} papers completed</div>
+                </div>
             </a>
-
-        `)
+        `;
+        })
         .join("");
 
     return documentHTML(
@@ -7060,8 +7076,6 @@ function generateHome(subjects) {
                 <p>organized like a study tool, not a filing cabinet.</p>
 
                 <p>all the papers, with none of the mess.</p>
-
-                <div class="version">Version Beta 0.1.1</div>
 
             </section>
 
@@ -8698,9 +8712,7 @@ function generateYearPage(
                         ])
                 }
 
-                <h1>
-                    ${subject.name} ${year}
-                </h1>
+                <h1>${categoryDisplayName ? categoryDisplayName + " " : ""}${subjectShortLabel(subjectKey, subject)} ${year}</h1>
 
                 <p>
                     ${subject.code}
@@ -8829,7 +8841,8 @@ function paperViewerHref(
     pageDepth = 4,
     sourceFile = null,
     markScheme = null,
-    questionPaper = null
+    questionPaper = null,
+    returnTo = null
 ) {
 
     let href =
@@ -8858,13 +8871,10 @@ function paperViewerHref(
     }
 
     if (questionPaper) {
-
-        href +=
-            "&questionPaper=" +
-            encodeURIComponent(
-                questionPaper
-            );
-
+        href += "&questionPaper=" + encodeURIComponent(questionPaper);
+    }
+    if (returnTo) {
+        href += "&returnTo=" + encodeURIComponent(returnTo);
     }
 
     /*
@@ -9115,7 +9125,7 @@ function generateAllPapersPage(
                                                     togglePaperStatus(this);
                                                 "
                                             >
-                                                ☐ Mark as completed
+                                                <svg class="status-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>mark as completed</span>
                                             </button>
 
                                             <div
@@ -9559,7 +9569,7 @@ function generateSessionPage(
                                     togglePaperStatus(this);
                                 "
                             >
-                                ☐ Mark as completed
+                                <svg class="status-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>mark as completed</span>
                             </button>
 
                             <div
@@ -9613,7 +9623,9 @@ function generateSessionPage(
                                             session.gradeBoundary,
                                             pageDepth,
                                             paper.sourceFile,
-                                            paper.markScheme
+                                            paper.markScheme,
+                                            null,
+                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`
                                         )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -9634,7 +9646,8 @@ function generateSessionPage(
                                             pageDepth,
                                             null,
                                             null,
-                                            paper.question
+                                            paper.question,
+                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`
                                         )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -9893,14 +9906,23 @@ function generatePdfReaderPage() {
 
                 </div>
 
-                <div class="native-pdf-window">
-
-                    <iframe
-                        id="nativePdfFrame"
-                        title="pdf viewer"
-                        src="about:blank"
-                    ></iframe>
-
+                <div class="native-pdf-toolbar" role="toolbar" aria-label="pdf controls">
+                    <button type="button" id="pdfPrevPage" aria-label="previous page">‹</button>
+                    <label for="pdfPageNumber">page</label>
+                    <input id="pdfPageNumber" type="number" min="1" value="1" inputmode="numeric">
+                    <span id="pdfPageCount">/ —</span>
+                    <button type="button" id="pdfNextPage" aria-label="next page">›</button>
+                    <span class="pdf-toolbar-divider"></span>
+                    <button type="button" id="pdfZoomOut" aria-label="zoom out">−</button>
+                    <span id="pdfZoomLabel">100%</span>
+                    <button type="button" id="pdfZoomIn" aria-label="zoom in">+</button>
+                    <a id="nativePdfDownload" href="#" download>download</a>
+                    <button type="button" id="nativePdfPrint">print</button>
+                </div>
+                <div class="native-pdf-window" id="nativePdfWindow">
+                    <div id="pdfLoadingState" class="pdf-loading-state" role="status">loading pdf…</div>
+                    <div id="pdfErrorState" class="pdf-error-state" role="alert" hidden></div>
+                    <canvas id="nativePdfCanvas" aria-label="rendered pdf page"></canvas>
                 </div>
 
             </div>
@@ -9925,13 +9947,16 @@ function generatePdfReaderPage() {
     const markSchemeParam =
         params.get("markScheme");
 
-    const questionPaperParam =
-    params.get("questionPaper");
+    const questionPaperParam = params.get("questionPaper");
+    const returnToParam = params.get("returnTo");
 
-    const frame =
-        document.getElementById(
-            "nativePdfFrame"
-        );
+    const canvas = document.getElementById("nativePdfCanvas");
+    const loadingState = document.getElementById("pdfLoadingState");
+    const errorState = document.getElementById("pdfErrorState");
+    const pageNumberInput = document.getElementById("pdfPageNumber");
+    const pageCountLabel = document.getElementById("pdfPageCount");
+    const zoomLabel = document.getElementById("pdfZoomLabel");
+    const downloadButton = document.getElementById("nativePdfDownload");
 
     const fullscreen =
         document.getElementById(
@@ -10077,12 +10102,12 @@ function generatePdfReaderPage() {
                 window.location.href
             ).href;
 
-        if (frame) {
-
-            frame.src =
-                questionPaperUrl +
-                "#zoom=page-fit&page=1";
-
+        if (downloadButton) downloadButton.href = questionPaperUrl;
+        if (returnButton && returnToParam) {
+            const sessionDate = decodedFile.match(/_([smw])(\d{2})_/);
+            const month = sessionDate?.[1] === "s" ? "May/June" : sessionDate?.[1] === "w" ? "October/November" : "February/March";
+            returnButton.href = new URL("../" + decodeURIComponent(returnToParam), window.location.href).href;
+            returnButton.textContent = "back to " + month + " 20" + (sessionDate?.[2] || "");
         }
 
     } catch (error) {
@@ -10101,6 +10126,69 @@ function generatePdfReaderPage() {
 
     }
 
+
+    const pdfjsVersion = "4.10.38";
+    let pdfDocument = null;
+    let currentPage = 1;
+    let zoom = 1;
+    let renderTask = null;
+
+    async function renderCurrentPage() {
+        if (!pdfDocument || !canvas) return;
+        if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
+        const page = await pdfDocument.getPage(currentPage);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: zoom * dpr });
+        const context = canvas.getContext("2d", { alpha: false });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        canvas.style.width = Math.ceil(viewport.width / dpr) + "px";
+        canvas.style.height = Math.ceil(viewport.height / dpr) + "px";
+        renderTask = page.render({ canvasContext: context, viewport });
+        await renderTask.promise;
+        if (pageNumberInput) pageNumberInput.value = String(currentPage);
+        if (pageCountLabel) pageCountLabel.textContent = "/ " + pdfDocument.numPages;
+        if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + "%";
+        if (loadingState) loadingState.hidden = true;
+    }
+
+    async function loadPdfDocument() {
+        try {
+            const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@" + pdfjsVersion + "/build/pdf.min.mjs");
+            pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + pdfjsVersion + "/build/pdf.worker.min.mjs";
+            pdfDocument = await pdfjs.getDocument({ url: questionPaperUrl }).promise;
+            await renderCurrentPage();
+        } catch (error) {
+            console.error("cashewpapers: unable to render pdf", error);
+            if (loadingState) loadingState.hidden = true;
+            if (errorState) {
+                errorState.hidden = false;
+                errorState.textContent = "This PDF could not be loaded. Check your connection or download the file to view it.";
+            }
+        }
+    }
+
+    document.getElementById("pdfPrevPage")?.addEventListener("click", () => {
+        if (pdfDocument && currentPage > 1) { currentPage--; renderCurrentPage().catch(console.error); }
+    });
+    document.getElementById("pdfNextPage")?.addEventListener("click", () => {
+        if (pdfDocument && currentPage < pdfDocument.numPages) { currentPage++; renderCurrentPage().catch(console.error); }
+    });
+    pageNumberInput?.addEventListener("change", () => {
+        if (!pdfDocument) return;
+        currentPage = Math.max(1, Math.min(pdfDocument.numPages, Number(pageNumberInput.value) || 1));
+        renderCurrentPage().catch(console.error);
+    });
+    document.getElementById("pdfZoomOut")?.addEventListener("click", () => {
+        zoom = Math.max(0.5, zoom - 0.1); renderCurrentPage().catch(console.error);
+    });
+    document.getElementById("pdfZoomIn")?.addEventListener("click", () => {
+        zoom = Math.min(2.5, zoom + 0.1); renderCurrentPage().catch(console.error);
+    });
+    document.getElementById("nativePdfPrint")?.addEventListener("click", () => {
+        window.open(questionPaperUrl, "_blank", "noopener,noreferrer");
+    });
+    loadPdfDocument();
 
     /*
        Mark scheme button.
@@ -10377,14 +10465,12 @@ if (
 
                 event.preventDefault();
 
-                if (window.opener) {
-
+                if (returnToParam) {
+                    window.location.href = new URL("../" + decodeURIComponent(returnToParam), window.location.href).href;
+                } else if (window.opener) {
                     window.close();
-
                 } else {
-
                     window.history.back();
-
                 }
 
             }
@@ -14293,7 +14379,7 @@ function generate() {
 
     /* Home */
 
-    writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects));
+    writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects, database));
 
     /* New-user guide */
 
