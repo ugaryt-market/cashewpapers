@@ -3234,9 +3234,7 @@ body:has(.native-pdf-page) main {
     gap: var(--space-2);
 }
 
-.native-pdf-mark-scheme,
-.native-pdf-grade-boundary,
-.native-pdf-source-file {
+.native-pdf-mark-scheme, .native-pdf-source-file {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3252,9 +3250,7 @@ body:has(.native-pdf-page) main {
     cursor: pointer;
 }
 
-.native-pdf-mark-scheme:hover,
-.native-pdf-grade-boundary:hover,
-.native-pdf-source-file:hover {
+.native-pdf-mark-scheme:hover, .native-pdf-source-file:hover {
     background: #414346;
     border-color: var(--subdued);
 }
@@ -5399,7 +5395,7 @@ body:has(.home-page) footer {
 
 .native-pdf-return-ready {
     background: var(--surface-raised) !important;
-    border-color: var(--muted) !important;
+    border-color: var(--border) !important;
     color: var(--text) !important;
     cursor: pointer;
     text-decoration: none;
@@ -5407,9 +5403,8 @@ body:has(.home-page) footer {
 
 .native-pdf-return-ready:hover {
     background: #414346 !important;
-    border-color: var(--primary) !important;
+    border-color: var(--subdued) !important;
     color: var(--heading) !important;
-    transform: translateY(-1px);
 }
 
 @media (max-width: 700px) {
@@ -10397,36 +10392,28 @@ function generatePdfReaderPage() {
     class="native-pdf-mark-scheme"
     id="nativePdfMarkScheme"
     href="#"
+    target="_blank"
+    rel="noopener noreferrer"
 >
-    mark scheme →
+    mark scheme
 </a>
 
 <a
     class="native-pdf-mark-scheme"
     id="nativePdfQuestionPaper"
     href="#"
-    target="_blank"
-    rel="noopener noreferrer"
 >
-    question paper →
+    back to question paper
 </a>
-
-                        <a
-                            class="native-pdf-grade-boundary"
-                            id="nativePdfGradeBoundary"
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            grade boundary
-                        </a>
 
                         <a
                             class="native-pdf-fullscreen"
                             id="nativePdfFullscreen"
                             href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
                         >
-                            go to fullscreen →
+                            go to fullscreen
                         </a>
 
                     </div>
@@ -10509,11 +10496,6 @@ function generatePdfReaderPage() {
         "nativePdfQuestionPaper"
     );
 
-    const gradeBoundaryButton =
-        document.getElementById(
-            "nativePdfGradeBoundary"
-        );
-
     const sourceFileButton =
         document.getElementById(
             "nativePdfSourceFile"
@@ -10549,16 +10531,6 @@ function generatePdfReaderPage() {
 }
 
 
-    function hideGradeBoundaryButton() {
-
-        if (gradeBoundaryButton) {
-            gradeBoundaryButton.style.display =
-                "none";
-        }
-
-    }
-
-
     function hideSourceFileButton() {
 
         if (sourceFileButton) {
@@ -10569,35 +10541,10 @@ function generatePdfReaderPage() {
     }
 
 
-    function updateFullscreenLabel() {
-
-        if (!fullscreen) {
-            return;
-        }
-
-        if (
-            pdfPage &&
-            document.fullscreenElement === pdfPage
-        ) {
-
-            fullscreen.textContent =
-                "exit fullscreen ←";
-
-        } else {
-
-            fullscreen.textContent =
-                "go to fullscreen →";
-
-        }
-
-    }
-
-
     if (!fileParam) {
 
         hideMarkButton();
         hideMarkSchemeButton();
-        hideGradeBoundaryButton();
         hideSourceFileButton();
 
         return;
@@ -10631,6 +10578,10 @@ function generatePdfReaderPage() {
 
         }
 
+        if (fullscreen) {
+            fullscreen.href = questionPaperUrl;
+        }
+
         if (returnButton && returnToParam) {
             returnButton.href = new URL(
                 "../" + decodeURIComponent(returnToParam),
@@ -10654,7 +10605,6 @@ function generatePdfReaderPage() {
 
         hideMarkButton();
         hideMarkSchemeButton();
-        hideGradeBoundaryButton();
         hideSourceFileButton();
 
         return;
@@ -10851,83 +10801,6 @@ if (
     } else {
 
         hideMarkButton();
-
-    }
-
-
-    /*
-       Fullscreen viewer.
-
-       The entire PDF viewer page is placed into
-       browser fullscreen so the iframe can expand with it.
-    */
-
-    if (
-        fullscreen &&
-        pdfPage
-    ) {
-
-        fullscreen.addEventListener(
-            "click",
-            async event => {
-
-                event.preventDefault();
-
-                try {
-
-                    if (
-                        document.fullscreenElement ===
-                        pdfPage
-                    ) {
-
-                        await document.exitFullscreen();
-
-                    } else {
-
-                        if (
-                            document.fullscreenElement
-                        ) {
-
-                            await document.exitFullscreen();
-
-                        }
-
-                        if (
-                            pdfPage.requestFullscreen
-                        ) {
-
-                            await pdfPage.requestFullscreen();
-
-                        } else {
-
-                            window.open(
-                                questionPaperUrl,
-                                "_blank",
-                                "noopener,noreferrer"
-                            );
-
-                        }
-
-                    }
-
-                } catch (error) {
-
-                    console.error(
-                        "cashewpapers: unable to enter fullscreen",
-                        error
-                    );
-
-                }
-
-            }
-        );
-
-        document.addEventListener(
-            "fullscreenchange",
-            updateFullscreenLabel
-        );
-
-        updateFullscreenLabel();
 
     }
 
