@@ -5752,6 +5752,48 @@ body:has(.home-page) footer {
     }
 }
 
+
+/* Final placement and close-button alignment. */
+.completion-toast {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, calc(-50% + 20px));
+    animation: completionToastCenteredIn 0.28s ease forwards;
+}
+
+@keyframes completionToastCenteredIn {
+    to {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+}
+
+.completion-toast-dismiss {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 1;
+}
+
+.completion-toast-content {
+    padding-right: var(--space-6);
+}
+
+@media (max-width: 700px) {
+    .completion-toast-content {
+        padding-right: var(--space-6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .completion-toast {
+        top: 50%;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        animation: none !important;
+    }
+}
+
 `;
 
 
@@ -6402,10 +6444,6 @@ function showCompletionToast() {
     const content = document.createElement("div");
     content.className = "completion-toast-content";
 
-    const eyebrow = document.createElement("div");
-    eyebrow.className = "completion-toast-eyebrow";
-    eyebrow.textContent = "nice work";
-
     const heading = document.createElement("h2");
     heading.className = "completion-toast-heading";
     heading.textContent = "paper completed!";
@@ -6413,7 +6451,7 @@ function showCompletionToast() {
     const message = document.createElement("p");
     message.className = "completion-toast-message";
     message.textContent =
-        "Your paper is marked complete. Add your score to keep track of your marks over time — it’s optional, and you can do it now or later.";
+        "Your paper is marked complete. Add your score to keep track of your marks over time - it’s optional, and you can do it now or later.";
 
     const nextStep = document.createElement("div");
     nextStep.className = "completion-toast-next-step";
@@ -6433,7 +6471,6 @@ function showCompletionToast() {
     nextStep.appendChild(scorePill);
     nextStep.appendChild(nextStepText);
 
-    content.appendChild(eyebrow);
     content.appendChild(heading);
     content.appendChild(message);
     content.appendChild(nextStep);
@@ -6460,9 +6497,9 @@ function showCompletionToast() {
     dismissButton.addEventListener("click", () => toast.remove());
 
     actions.appendChild(button);
-    actions.appendChild(dismissButton);
 
     toast.appendChild(content);
+    toast.appendChild(dismissButton);
     toast.appendChild(actions);
     document.body.appendChild(toast);
 
