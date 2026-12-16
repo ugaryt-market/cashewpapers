@@ -10706,9 +10706,9 @@ if (questionPaperButton) {
 
             const questionPaperTarget =
                 "./?file=" +
-                encodeURIComponent(
-                    matchingQuestionPaper
-                );
+                encodeURIComponent(matchingQuestionPaper) +
+                "&markScheme=" +
+                encodeURIComponent(decodedFile);
 
             questionPaperButton.href =
                 preserveViewerReturnContext(questionPaperTarget);
