@@ -1,0 +1,2574 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        why us? · cashew papers
+    </title>
+
+    <link rel="stylesheet" href="../style.css?v=0.1.84">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Questrial&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../auth.js?v=0.1.84"></script>
+
+    <script src="../user-data.js?v=0.1.84"></script>
+
+    <script src="../search.js?v=0.1.84"></script>
+
+
+<script>
+(function () {
+
+    const ua =
+        navigator.userAgent || "";
+
+    const uaData =
+        navigator.userAgentData || null;
+
+    const mobileUA =
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i
+            .test(ua);
+
+    const mobileUAData =
+        uaData &&
+        (
+            uaData.mobile === true ||
+            /Android|iPhone|iPad|iPod/i.test(
+                uaData.platform || ""
+            )
+        );
+
+    const coarsePointer =
+        window.matchMedia(
+            "(pointer: coarse)"
+        ).matches;
+
+    const noHover =
+        window.matchMedia(
+            "(hover: none)"
+        ).matches;
+
+    const isMobileDevice =
+        mobileUAData ||
+        (
+            mobileUA &&
+            coarsePointer &&
+            noHover
+        );
+
+    if (isMobileDevice) {
+
+        const apply =
+            () => {
+                document.body.classList.add(
+                    "mobile-device"
+                );
+            };
+
+        if (document.body) {
+            apply();
+        } else {
+            document.addEventListener(
+                "DOMContentLoaded",
+                apply,
+                { once: true }
+            );
+        }
+    }
+
+})();
+</script>
+
+</head>
+
+<body data-search-prefix="../">
+        <div class="mobile-block-screen" aria-hidden="true">
+            <div class="mobile-block-screen-inner">
+                <img class="mobile-block-logo" src="../assets/cashewpapers.svg" alt="cashewpapers">
+                <h1>desktop required</h1>
+                <p>oops... cashewpapers is currently only designed for desktop screens. please open this website on a computer.</p>
+            </div>
+        </div>
+
+
+<nav>
+
+    <div class="nav-inner">
+
+        <a class="logo" href="../index.html" aria-label="cashewpapers">
+            <img
+                class="brand-logo"
+                src="../assets/cashewpapers.svg"
+                alt="cashewpapers"
+            >
+        </a>
+
+        <div class="paper-search" id="paperSearchForm" role="search">
+
+            <div class="paper-search-field">
+
+                <label class="search-visually-hidden" for="paperSearchInput">
+                    search paper code
+                </label>
+
+                <input
+                    id="paperSearchInput"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="e.g. 9709_s25_qp_12"
+                    aria-label="search paper code"
+                    aria-describedby="paperSearchFormat paperSearchStatus"
+                >
+
+                <span id="paperSearchFormat" class="search-visually-hidden">
+                    enter the full paper code, for example 9709_s25_qp_12
+                </span>
+
+                <div
+                    id="paperSearchStatus"
+                    class="paper-search-status"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                ></div>
+
+                <button
+                    type="button"
+                    id="paperSearchButton"
+                    aria-label="search"
+                    title="search"
+                >
+                    →
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="nav-actions">
+
+            <a
+                href="../scheduler/"
+                class="nav-text-link nav-calendar-link"
+            >
+                My calendar
+            </a>
+
+            <a
+                href="../guide/"
+                class="nav-text-link nav-guide-link"
+            >
+                Why us?
+            </a>
+
+            <a
+                id="authNav"
+                href="../login/"
+                class="nav-profile-button"
+                aria-label="log in or sign up"
+                title="log in or sign up"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21a8 8 0 0 1 16 0"></path>
+                </svg>
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<main>
+
+
+            <style>
+
+                .why-us-page {
+                    --why-reveal-y: 42px;
+                }
+
+                .why-us-page .guide-hero {
+                    opacity: 0;
+                    transform: translateY(28px);
+                    animation:
+                        whyUsHeroIn 0.8s
+                        cubic-bezier(0.22, 1, 0.36, 1)
+                        forwards;
+                }
+
+                .why-us-page .guide-hero h1 {
+                    opacity: 0;
+                    transform: translateY(24px);
+                    font-size: clamp(42px, 4.4vw, 64px);
+                    letter-spacing: 1.2px;
+                    line-height: 1.02;
+                    animation:
+                        whyUsHeroTextIn 0.75s
+                        0.12s
+                        cubic-bezier(0.22, 1, 0.36, 1)
+                        forwards;
+                }
+
+                .why-us-page .guide-hero p {
+                    opacity: 0;
+                    transform: translateY(18px);
+                    animation:
+                        whyUsHeroTextIn 0.7s
+                        0.24s
+                        cubic-bezier(0.22, 1, 0.36, 1)
+                        forwards;
+                }
+
+
+                .why-us-section {
+                    opacity: 0;
+                    transform: translateY(var(--why-reveal-y));
+                    transition:
+                        opacity 0.75s ease,
+                        transform 0.75s
+                            cubic-bezier(0.22, 1, 0.36, 1);
+                }
+
+                .why-us-section.why-us-visible {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+
+                .why-us-example {
+                    overflow: hidden;
+                }
+
+
+                .why-progress-fill {
+                    width: 0 !important;
+                    transition:
+                        width 1.1s
+                        cubic-bezier(0.22, 1, 0.36, 1);
+                }
+
+                .why-us-visible .why-progress-fill {
+                    width: 82% !important;
+                }
+
+
+                .why-calendar-day {
+                    opacity: 0;
+                    transform: translateY(10px);
+                    transition:
+                        opacity 0.45s ease,
+                        transform 0.45s ease;
+                }
+
+                .why-us-visible .why-calendar-day {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                .why-us-visible .why-calendar-day:nth-child(1) {
+                    transition-delay: 0.15s;
+                }
+
+                .why-us-visible .why-calendar-day:nth-child(2) {
+                    transition-delay: 0.28s;
+                }
+
+                .why-us-visible .why-calendar-day:nth-child(3) {
+                    transition-delay: 0.41s;
+                }
+
+                .why-us-visible .why-calendar-day:nth-child(4) {
+                    transition-delay: 0.54s;
+                }
+
+                .why-us-visible .why-calendar-day:nth-child(5) {
+                    transition-delay: 0.67s;
+                }
+
+
+                .why-mcq-option {
+                    opacity: 0;
+                    transform: scale(0.9);
+                    transition:
+                        opacity 0.35s ease,
+                        transform 0.35s ease,
+                        background 0.25s ease;
+                }
+
+                .why-us-visible .why-mcq-option {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+
+                .why-us-visible .why-mcq-option:nth-child(1) {
+                    transition-delay: 0.1s;
+                }
+
+                .why-us-visible .why-mcq-option:nth-child(2) {
+                    transition-delay: 0.2s;
+                }
+
+                .why-us-visible .why-mcq-option:nth-child(3) {
+                    transition-delay: 0.3s;
+                }
+
+                .why-us-visible .why-mcq-option:nth-child(4) {
+                    transition-delay: 0.4s;
+                }
+
+                .why-mcq-option.selected {
+                    transition:
+                        background 0.25s ease 0.65s,
+                        border-color 0.25s ease 0.65s,
+                        color 0.25s ease 0.65s;
+                }
+
+                .why-mcq-result {
+                    opacity: 0;
+                    transform: translateY(8px);
+                    transition:
+                        opacity 0.5s ease 0.85s,
+                        transform 0.5s ease 0.85s;
+                }
+
+                .why-us-visible .why-mcq-result {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+
+                .why-search-input {
+                    opacity: 0;
+                    transform: translateY(8px);
+                    transition:
+                        opacity 0.5s ease,
+                        transform 0.5s ease;
+                }
+
+                .why-us-visible .why-search-input {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+                .why-search-result {
+                    opacity: 0;
+                    transform: translateY(10px);
+                    transition:
+                        opacity 0.55s ease 0.45s,
+                        transform 0.55s ease 0.45s;
+                }
+
+                .why-us-visible .why-search-result {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+
+                .why-account-item {
+                    opacity: 0;
+                    transform: translateX(-12px);
+                    transition:
+                        opacity 0.4s ease,
+                        transform 0.4s ease;
+                }
+
+                .why-us-visible .why-account-item {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+
+                .why-us-visible .why-account-item:nth-child(1) {
+                    transition-delay: 0.1s;
+                }
+
+                .why-us-visible .why-account-item:nth-child(2) {
+                    transition-delay: 0.23s;
+                }
+
+                .why-us-visible .why-account-item:nth-child(3) {
+                    transition-delay: 0.36s;
+                }
+
+                .why-us-visible .why-account-item:nth-child(4) {
+                    transition-delay: 0.49s;
+                }
+
+
+                .why-us-page .guide-start {
+                    opacity: 0;
+                    transform: translateY(22px);
+                    transition:
+                        opacity 0.7s ease,
+                        transform 0.7s
+                            cubic-bezier(0.22, 1, 0.36, 1);
+                }
+
+                .why-us-page .guide-start.why-us-visible {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+
+                @keyframes whyUsHeroIn {
+
+                    from {
+                        opacity: 0;
+                        transform: translateY(28px);
+                    }
+
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+
+                }
+
+
+                @keyframes whyUsHeroTextIn {
+
+                    from {
+                        opacity: 0;
+                        transform: translateY(24px);
+                    }
+
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+
+                }
+
+
+                @media (prefers-reduced-motion: reduce) {
+
+                    .why-us-page .guide-hero,
+                    .why-us-page .guide-hero h1,
+                    .why-us-page .guide-hero p,
+                    .why-us-section,
+                    .why-us-page .guide-start,
+                    .why-calendar-day,
+                    .why-mcq-option,
+                    .why-mcq-result,
+                    .why-search-input,
+                    .why-search-result,
+                    .why-account-item {
+                        opacity: 1 !important;
+                        transform: none !important;
+                        transition: none !important;
+                        animation: none !important;
+                    }
+
+                    .why-progress-fill {
+                        width: 82% !important;
+                        transition: none !important;
+                    }
+
+                }
+
+            </style>
+
+
+            <div class="guide-page why-us-page">
+
+                <section class="guide-hero">
+
+                    <div class="guide-eyebrow">
+                        cashewpapers / why us?
+                    </div>
+
+                    <h1>
+                        by students,<br>
+                        <span>for students.</span>
+                    </h1>
+
+                    <p>
+                        everything you need to practise, organise,
+                        and keep track of your revision — all in one place.
+                    </p>
+
+                </section>
+
+
+                <section
+                    class="guide-section why-us-section"
+                    id="progress"
+                >
+
+                    <div class="guide-section-heading">
+
+                        <div class="guide-number">
+                            01 / progress
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                track your progress.
+                            </h2>
+
+                            <p>
+                                mark papers as complete and record your
+                                attempts as you work. everything stays
+                                with the paper, so there is no need for
+                                another app or separate spreadsheet.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="guide-example guide-progress-example why-us-example"
+                    >
+
+                        <div class="guide-example-row">
+
+                            <span>
+                                9700_s25_qp_11
+                            </span>
+
+                            <span class="guide-example-status">
+                                completed
+                            </span>
+
+                        </div>
+
+
+                        <div class="guide-example-progress">
+
+                            <div
+                                class="guide-example-progress-fill why-progress-fill"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="guide-example-meta">
+
+                            <span>
+                                progress
+                            </span>
+
+                            <span>
+                                82%
+                            </span>
+
+                        </div>
+
+
+                        <div class="guide-example-attempt">
+
+                            attempt 2
+
+                            <span>
+                                82.5%
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section
+                    class="guide-section why-us-section"
+                    id="calendar"
+                >
+
+                    <div class="guide-section-heading">
+
+                        <div class="guide-number">
+                            02 / calendar
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                plan it on your calendar.
+                            </h2>
+
+                            <p>
+                                add papers directly to your calendar,
+                                move them when your plans change, and
+                                colour code them so your revision stays
+                                easy to organise.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="guide-example guide-calendar-example why-us-example"
+                    >
+
+                        <div class="guide-calendar-head">
+
+                            <span>mon</span>
+                            <span>tue</span>
+                            <span>wed</span>
+                            <span>thu</span>
+                            <span>fri</span>
+
+                        </div>
+
+
+                        <div class="guide-calendar-days">
+
+                            <div class="guide-calendar-day why-calendar-day">
+
+                                <span>
+                                    12
+                                </span>
+
+                                <div
+                                    class="guide-calendar-pill"
+                                    data-guide-color="orange"
+                                >
+                                    9709 qp12
+                                </div>
+
+                            </div>
+
+
+                            <div class="guide-calendar-day why-calendar-day">
+
+                                <span>
+                                    13
+                                </span>
+
+                                <div
+                                    class="guide-calendar-pill"
+                                    data-guide-color="blue"
+                                >
+                                    9702 qp22
+                                </div>
+
+                            </div>
+
+
+                            <div class="guide-calendar-day why-calendar-day">
+
+                                <span>
+                                    14
+                                </span>
+
+                            </div>
+
+
+                            <div class="guide-calendar-day why-calendar-day">
+
+                                <span>
+                                    15
+                                </span>
+
+                                <div
+                                    class="guide-calendar-pill"
+                                    data-guide-color="green"
+                                >
+                                    9700 qp11
+                                </div>
+
+                            </div>
+
+
+                            <div class="guide-calendar-day why-calendar-day">
+
+                                <span>
+                                    16
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section
+                    class="guide-section why-us-section"
+                    id="mcq"
+                >
+
+                    <div class="guide-section-heading">
+
+                        <div class="guide-number">
+                            03 / marking
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                mark MCQ papers.
+                            </h2>
+
+                            <p>
+                                answer supported multiple-choice papers
+                                directly in cashewpapers. choose answers
+                                question by question or enter them as text,
+                                then receive your score and review your
+                                answers.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="guide-example guide-mcq-example why-us-example"
+                    >
+
+                        <div class="guide-mcq-question">
+
+                            <span>
+                                question 12
+                            </span>
+
+
+                            <div class="guide-mcq-options">
+
+                                <span class="why-mcq-option">
+                                    a
+                                </span>
+
+                                <span
+                                    class="why-mcq-option selected"
+                                >
+                                    b
+                                </span>
+
+                                <span class="why-mcq-option">
+                                    c
+                                </span>
+
+                                <span class="why-mcq-option">
+                                    d
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="guide-mcq-result why-mcq-result">
+
+                            <span>
+                                38 / 40
+                            </span>
+
+                            <span>
+                                95%
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section
+                    class="guide-section why-us-section"
+                    id="search"
+                >
+
+                    <div class="guide-section-heading">
+
+                        <div class="guide-number">
+                            04 / search
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                search by paper code.
+                            </h2>
+
+                            <p>
+                                already know the paper you need? enter its
+                                paper code in the search bar and jump
+                                straight to it instead of browsing through
+                                subjects, years, and sessions.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="guide-example guide-search-example why-us-example"
+                    >
+
+                        <div class="guide-search-input why-search-input">
+
+                            <span>
+                                9709_s23_qp_12
+                            </span>
+
+                            <span class="guide-search-button">
+                                →
+                            </span>
+
+                        </div>
+
+
+                        <div class="guide-search-result why-search-result">
+
+                            <span>
+                                9709_s23_qp_12
+                            </span>
+
+                            <span>
+                                open paper →
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section
+                    class="guide-section why-us-section"
+                    id="account"
+                >
+
+                    <div class="guide-section-heading">
+
+                        <div class="guide-number">
+                            05 / account
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                personalise everything.
+                            </h2>
+
+                            <p>
+                                create an account and keep your subject
+                                selection, paper progress, attempts, and
+                                calendar synced together. your revision
+                                stays organised wherever you return to it.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="guide-example guide-account-example why-us-example"
+                    >
+
+                        <div class="guide-account-item why-account-item">
+
+                            <span>
+                                subjects
+                            </span>
+
+                            <strong>
+                                synced
+                            </strong>
+
+                        </div>
+
+
+                        <div class="guide-account-item why-account-item">
+
+                            <span>
+                                paper progress
+                            </span>
+
+                            <strong>
+                                synced
+                            </strong>
+
+                        </div>
+
+
+                        <div class="guide-account-item why-account-item">
+
+                            <span>
+                                attempts
+                            </span>
+
+                            <strong>
+                                synced
+                            </strong>
+
+                        </div>
+
+
+                        <div class="guide-account-item why-account-item">
+
+                            <span>
+                                calendar
+                            </span>
+
+                            <strong>
+                                synced
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="guide-start">
+
+                    <div>
+
+                        <h2>
+                            ready when you are.
+                        </h2>
+
+                        <p>
+                            pick a subject and start with the paper in front of you.
+                        </p>
+
+                    </div>
+
+
+                    <a href="../index.html">
+                        browse subjects →
+                    </a>
+
+                </section>
+
+            </div>
+
+
+            <script>
+
+                document.addEventListener(
+                    "DOMContentLoaded",
+                    () => {
+
+                        const navButton =
+                            document.querySelector(
+                                ".nav-guide-button"
+                            );
+
+                        if (navButton) {
+
+                            navButton.textContent =
+                                "why us?";
+
+                            navButton.setAttribute(
+                                "title",
+                                "why us?"
+                            );
+
+                        }
+
+
+                        const sections =
+                            document.querySelectorAll(
+                                ".why-us-section, .why-us-page .guide-start"
+                            );
+
+
+                        if (
+                            !("IntersectionObserver" in window)
+                        ) {
+
+                            sections.forEach(
+                                section =>
+                                    section.classList.add(
+                                        "why-us-visible"
+                                    )
+                            );
+
+                            return;
+
+                        }
+
+
+                        const observer =
+                            new IntersectionObserver(
+                                entries => {
+
+                                    entries.forEach(
+                                        entry => {
+
+                                            if (!entry.isIntersecting) {
+                                                return;
+                                            }
+
+                                            entry.target.classList.add(
+                                                "why-us-visible"
+                                            );
+
+                                            observer.unobserve(
+                                                entry.target
+                                            );
+
+                                        }
+                                    );
+
+                                },
+                                {
+                                    threshold: 0.18,
+                                    rootMargin:
+                                        "0px 0px -8% 0px"
+                                }
+                            );
+
+
+                        sections.forEach(
+                            section =>
+                                observer.observe(section)
+                        );
+
+                    }
+                );
+
+            </script>
+        
+
+</main>
+
+<footer>
+
+    <span>cashew papers · built for students</span>
+    <span class="footer-version">version beta 0.1.1</span>
+
+</footer>
+
+<script>
+
+async function updateAuthNavigation() {
+
+    const authNav = document.getElementById("authNav");
+
+    if (!authNav || typeof getCurrentUser !== "function") {
+        return;
+    }
+
+    const user = await getCurrentUser();
+
+    if (user) {
+
+        authNav.href = "../account/";
+        authNav.setAttribute("aria-label", "profile");
+        authNav.title = "profile";
+
+    } else {
+
+        authNav.href = "../login/";
+        authNav.setAttribute("aria-label", "log in or sign up");
+        authNav.title = "log in or sign up";
+
+    }
+
+}
+
+let renderedAccountUserId =
+    null;
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+        const user =
+            await getCurrentUser();
+
+        renderedAccountUserId =
+            user
+                ? String(user.id)
+                : null;
+
+        updateAuthNavigation();
+
+        await Promise.all([
+            initializePaperProgress(),
+            initializeOverviewProgress()
+        ]);
+
+    }
+);
+
+window.addEventListener(
+    "cashew-auth-change",
+    async () => {
+
+        const user =
+            await getCurrentUser();
+
+        const nextUserId =
+            user
+                ? String(user.id)
+                : null;
+
+        updateAuthNavigation();
+
+        if (
+            nextUserId ===
+            renderedAccountUserId
+        ) {
+            return;
+        }
+
+        renderedAccountUserId =
+            nextUserId;
+
+        await Promise.all([
+            initializePaperProgress(),
+            initializeOverviewProgress()
+        ]);
+
+    }
+);
+
+
+async function getPaperStatus(key) {
+    const user = await getCurrentUser();
+
+    return user
+        ? await CashewUserData.getPaperStatus(key)
+        : "incomplete";
+}
+
+async function setPaperStatus(key, status) {
+    return await CashewUserData.setPaperStatus(
+        key,
+        status
+    );
+}
+
+async function getPaperAttempts(key) {
+    const user = await getCurrentUser();
+
+    return user
+        ? await CashewUserData.getPaperAttempts(key)
+        : [];
+}
+
+
+/* ============================================================
+   COMPLETED PAPER LOCAL STORAGE
+   ============================================================ */
+
+const COMPLETED_PAPERS_STORAGE_PREFIX =
+    "cashewpapers:completed-papers:";
+
+function completedPapersStorageKey(userId) {
+    return (
+        COMPLETED_PAPERS_STORAGE_PREFIX +
+        String(userId || "")
+    );
+}
+
+function readCompletedPapers(userId) {
+
+    if (!userId) {
+        return {};
+    }
+
+    try {
+
+        const raw =
+            window.localStorage.getItem(
+                completedPapersStorageKey(userId)
+            );
+
+        if (!raw) {
+            return {};
+        }
+
+        const parsed =
+            JSON.parse(raw);
+
+        return (
+            parsed &&
+            typeof parsed === "object"
+                ? parsed
+                : {}
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "cashewpapers: unable to read completed papers",
+            error
+        );
+
+        return {};
+    }
+}
+
+function writeCompletedPapers(
+    userId,
+    papers
+) {
+
+    if (!userId) {
+        return;
+    }
+
+    try {
+
+        window.localStorage.setItem(
+            completedPapersStorageKey(userId),
+            JSON.stringify(papers || {})
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "cashewpapers: unable to save completed paper date",
+            error
+        );
+
+    }
+}
+
+function rememberCompletedPaper(
+    userId,
+    entry
+) {
+
+    const papers =
+        readCompletedPapers(userId);
+
+    papers[entry.key] = entry;
+
+    writeCompletedPapers(
+        userId,
+        papers
+    );
+}
+
+function forgetCompletedPaper(
+    userId,
+    key
+) {
+
+    const papers =
+        readCompletedPapers(userId);
+
+    delete papers[key];
+
+    writeCompletedPapers(
+        userId,
+        papers
+    );
+}
+
+function getPaperCompletionReference(
+    button,
+    key
+) {
+
+    const card =
+        button.closest(".paper-card");
+
+    const codeElement =
+        card
+            ? card.querySelector(".paper-code")
+            : null;
+
+    const cardCode =
+        card
+            ? String(
+                card.dataset.paperCode || ""
+            ).trim()
+            : "";
+
+    const displayCode =
+        codeElement
+            ? String(
+                codeElement.textContent || ""
+            ).trim()
+            : "";
+
+    const code =
+        displayCode ||
+        cardCode ||
+        key;
+
+    const hrefUrl =
+        new URL(
+            window.location.href
+        );
+
+    hrefUrl.hash =
+        "paper-" +
+        encodeURIComponent(
+            cardCode || displayCode || key
+        );
+
+    return {
+        key,
+        code,
+        href: hrefUrl.toString(),
+        completedAt:
+            new Date().toISOString()
+    };
+}
+
+
+/* ============================================================
+   COMPLETION FEEDBACK
+   ============================================================ */
+
+function launchCompletionConfetti() {
+
+    const container =
+        document.createElement(
+            "div"
+        );
+
+    container.className =
+        "completion-confetti";
+
+    container.setAttribute("aria-hidden", "true");
+
+    const colours = [
+        "var(--primary)",
+        "#ffca8a",
+        "#9d7a53",
+        "#d6c2a8",
+        "#7f6a55"
+    ];
+
+    for (
+        let i = 0;
+        i < 72;
+        i++
+    ) {
+
+        const piece =
+            document.createElement(
+                "span"
+            );
+
+        piece.className =
+            "completion-confetti-piece";
+
+        const x =
+            (
+                Math.random() * 160 -
+                80
+            ) + "vw";
+
+        const rotation =
+            (
+                Math.random() * 1800 -
+                900
+            ) + "deg";
+
+        const left =
+            Math.random() * 100;
+
+        const delay =
+            Math.random() * 0.9;
+
+        const duration =
+            2.7 +
+            Math.random() * 1.4;
+
+        piece.style.left =
+            left + "%";
+
+        piece.style.width =
+            (7 + Math.random() * 5) + "px";
+
+        piece.style.height =
+            (10 + Math.random() * 10) + "px";
+
+        if (i % 5 === 0) {
+            piece.classList.add("is-dot");
+        }
+
+        piece.style.background =
+            colours[
+                Math.floor(
+                    Math.random() *
+                    colours.length
+                )
+            ];
+
+        piece.style.setProperty(
+            "--confetti-x",
+            x
+        );
+
+        piece.style.setProperty(
+            "--confetti-rotation",
+            rotation
+        );
+
+        piece.style.animationDelay =
+            delay + "s";
+
+        piece.style.animationDuration =
+            duration + "s";
+
+        container.appendChild(
+            piece
+        );
+    }
+
+    document.body.appendChild(
+        container
+    );
+
+    window.setTimeout(
+        () => {
+            container.remove();
+        },
+        5400
+    );
+}
+
+function showCompletionToast() {
+
+    const existing =
+        document.querySelector(
+            ".completion-toast"
+        );
+
+    if (existing) {
+        existing.remove();
+    }
+
+    const toast = document.createElement("section");
+    toast.className = "completion-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.setAttribute("aria-atomic", "true");
+
+    const content = document.createElement("div");
+    content.className = "completion-toast-content";
+
+    const heading = document.createElement("h2");
+    heading.className = "completion-toast-heading";
+    heading.textContent = "paper completed!";
+
+    const message = document.createElement("p");
+    message.className = "completion-toast-message";
+    message.textContent =
+        "Your paper is marked complete. Add your score to keep track of your marks over time - it’s optional, and you can do it now or later.";
+
+    const nextStep = document.createElement("div");
+    nextStep.className = "completion-toast-next-step";
+
+    const nextStepLabel = document.createElement("span");
+    nextStepLabel.textContent = "next step";
+
+    const scorePill = document.createElement("span");
+    scorePill.className = "completion-toast-score-pill";
+    scorePill.textContent = "+ add score";
+
+    const nextStepText = document.createElement("span");
+    nextStepText.textContent =
+        "beside the completed status on this paper.";
+
+    nextStep.appendChild(nextStepLabel);
+    nextStep.appendChild(scorePill);
+    nextStep.appendChild(nextStepText);
+
+    content.appendChild(heading);
+    content.appendChild(message);
+    content.appendChild(nextStep);
+
+    const actions = document.createElement("div");
+    actions.className = "completion-toast-actions";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "completion-toast-button";
+    button.textContent = "view completed papers →";
+    button.addEventListener("click", () => {
+        const prefix =
+            document.body.dataset.searchPrefix || "";
+        window.location.href =
+            prefix + "scheduler/?tab=completed";
+    });
+
+    const dismissButton = document.createElement("button");
+    dismissButton.type = "button";
+    dismissButton.className = "completion-toast-dismiss";
+    dismissButton.textContent = "×";
+    dismissButton.setAttribute("aria-label", "dismiss completion message");
+    dismissButton.addEventListener("click", () => toast.remove());
+
+    actions.appendChild(button);
+
+    toast.appendChild(content);
+    toast.appendChild(dismissButton);
+    toast.appendChild(actions);
+    document.body.appendChild(toast);
+
+    window.setTimeout(() => {
+        if (toast.isConnected) {
+            toast.remove();
+        }
+    }, 10000);
+}
+
+function showCompletionFeedback() {
+
+    launchCompletionConfetti();
+
+    showCompletionToast();
+
+}
+
+function formatAttemptDate(isoDate) {
+    const date = new Date(isoDate);
+    if (Number.isNaN(date.getTime())) {
+        return isoDate || "Unknown date";
+    }
+    return date.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+function clearLoginNotice(progress) {
+    const existing = progress.querySelector(".paper-login-notice");
+    if (existing) {
+        existing.remove();
+    }
+}
+
+function showLoginRequired() {
+    window.location.href = "../login/";
+}
+
+function renderPaperStatus(
+    button,
+    status,
+    keepHidden = false
+) {
+
+    if (!keepHidden) {
+        button.classList.remove(
+            "account-data-pending"
+        );
+    }
+
+    button.classList.toggle(
+        "completed",
+        status === "completed"
+    );
+
+    if (status === "completed") {
+
+        button.textContent =
+            "✓ completed";
+
+        button.title =
+            "Click to mark as incomplete";
+
+        button.setAttribute(
+            "aria-label",
+            "Mark paper as incomplete"
+        );
+
+    } else {
+
+        button.textContent =
+            "☐ Mark as completed";
+
+        button.title =
+            "Click to mark as completed";
+
+        button.setAttribute(
+            "aria-label",
+            "Mark paper as completed"
+        );
+
+    }
+
+}
+
+async function renderPaperAttempts(
+    progress,
+    key,
+    completed,
+    user
+) {
+
+    const attemptsContainer =
+        progress.querySelector(
+            "[data-paper-attempts]"
+        );
+
+    if (!attemptsContainer) {
+        return;
+    }
+
+    attemptsContainer.classList.add(
+        "account-data-pending"
+    );
+
+    attemptsContainer.innerHTML = "";
+
+    const loader =
+        progress.querySelector(
+            ".paper-progress-loading"
+        );
+
+    if (loader) {
+        loader.classList.remove(
+            "ready"
+        );
+    }
+
+    clearLoginNotice(progress);
+
+    if (
+        !completed ||
+        !user
+    ) {
+
+        attemptsContainer.classList.remove(
+            "account-data-pending"
+        );
+
+        return;
+    }
+
+    const attempts =
+        await getPaperAttempts(key);
+
+    const addButton =
+        document.createElement(
+            "button"
+        );
+
+    addButton.type =
+        "button";
+
+    addButton.className =
+        "attempt-button";
+
+    addButton.textContent =
+        "+ add score";
+
+    addButton.setAttribute(
+        "aria-label",
+        "add a score for this completed paper"
+    );
+
+    addButton.title =
+        "record the marks you earned on this paper";
+
+    addButton.addEventListener(
+        "click",
+        event => {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            addButton.classList.remove("attempt-button-guided");
+
+            openAttemptForm(
+                progress,
+                key
+            );
+
+        }
+    );
+
+    attemptsContainer.appendChild(
+        addButton
+    );
+
+    if (attempts.length) {
+
+        const previewAttempts =
+            attempts.slice(
+                0,
+                Math.min(
+                    6,
+                    attempts.length
+                )
+            );
+
+        const previewScores =
+            previewAttempts
+                .map(
+                    attempt =>
+                        String(
+                            attempt.score
+                        )
+                )
+                .join(" · ");
+
+        const summaryButton =
+            document.createElement(
+                "button"
+            );
+
+        summaryButton.type =
+            "button";
+
+        summaryButton.className =
+            "attempt-summary";
+
+        summaryButton.textContent =
+            String(
+                attempts.length
+            ) +
+            " " +
+            (
+                attempts.length === 1
+                    ? "attempt"
+                    : "attempts"
+            ) +
+            (
+                previewScores
+                    ? " · " +
+                      previewScores
+                    : ""
+            ) +
+            (
+                attempts.length > 6
+                    ? " · see more"
+                    : ""
+            );
+
+        const history =
+            document.createElement(
+                "div"
+            );
+
+        history.className =
+            "attempt-history";
+
+        attempts.forEach(
+            (
+                attempt,
+                index
+            ) => {
+
+                history.appendChild(
+                    createAttemptHistoryRow(
+                        progress,
+                        key,
+                        attempt,
+                        index
+                    )
+                );
+
+            }
+        );
+
+        summaryButton.addEventListener(
+            "click",
+            event => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const isOpen =
+                    history.classList.toggle(
+                        "open"
+                    );
+
+                summaryButton.setAttribute(
+                    "aria-expanded",
+                    isOpen
+                        ? "true"
+                        : "false"
+                );
+
+            }
+        );
+
+        attemptsContainer.appendChild(
+            summaryButton
+        );
+
+        attemptsContainer.appendChild(
+            history
+        );
+
+    }
+
+    /*
+       Reveal the complete attempts UI in one operation after both the
+       Supabase/cache read and DOM construction have finished.
+    */
+    attemptsContainer.classList.remove(
+        "account-data-pending"
+    );
+
+    if (loader) {
+        loader.classList.add(
+            "ready"
+        );
+    }
+
+    if (arguments.length >= 0) {
+        const statusButton =
+            progress.querySelector(
+                ".paper-status"
+            );
+
+        if (statusButton) {
+            statusButton.classList.remove(
+                "account-data-pending"
+            );
+        }
+    }
+
+}
+function createAttemptHistoryRow(progress, key, attempt, index) {
+    const row = document.createElement("div");
+    row.className = "attempt-row";
+
+    const rowText = document.createElement("div");
+    rowText.className = "attempt-row-text";
+    rowText.textContent =
+        "Attempt " +
+        String(index + 1) +
+        " / " +
+        String(attempt.score) +
+        " marks / " +
+        formatAttemptDate(attempt.date);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "attempt-remove";
+    removeButton.textContent = "×";
+    removeButton.setAttribute(
+        "aria-label",
+        "Remove attempt " + String(index + 1)
+    );
+
+    removeButton.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const currentUser = await getCurrentUser();
+        if (!currentUser) {
+            showLoginRequired();
+            return;
+        }
+
+        try {
+            await CashewUserData.deletePaperAttempt(
+                key,
+                attempt.id
+            );
+
+            await renderPaperAttempts(
+                progress,
+                key,
+                (await getPaperStatus(key)) === "completed",
+                currentUser
+            );
+
+            const newHistory =
+                progress.querySelector(".attempt-history");
+            if (newHistory) {
+                newHistory.classList.add("open");
+            }
+        } catch (error) {
+            console.error(
+                "cashewpapers: unable to delete attempt",
+                error
+            );
+        }
+    });
+
+    row.appendChild(rowText);
+    row.appendChild(removeButton);
+    return row;
+}
+
+function openAttemptForm(progress, key) {
+    const attemptsContainer =
+        progress.querySelector("[data-paper-attempts]");
+
+    if (!attemptsContainer) {
+        return;
+    }
+
+    const existingForm =
+        attemptsContainer.querySelector(".attempt-form");
+
+    if (existingForm) {
+        return;
+    }
+
+    const form = document.createElement("form");
+    form.className = "attempt-form";
+
+    const title = document.createElement("div");
+    title.className = "attempt-form-title";
+
+    const titleText = document.createElement("span");
+    titleText.textContent = "add score";
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "attempt-form-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "close add score");
+
+    closeButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        form.remove();
+    });
+
+    title.appendChild(titleText);
+    title.appendChild(closeButton);
+
+    const formHint = document.createElement("p");
+    formHint.className = "attempt-form-hint";
+    formHint.textContent =
+        "Record the marks you earned. You can add another score after a future attempt.";
+
+    const inputLabel = document.createElement("label");
+    inputLabel.className = "attempt-input-label";
+    inputLabel.htmlFor = "attemptScoreInput";
+    inputLabel.textContent = "your score (marks)";
+
+    const input = document.createElement("input");
+    input.id = "attemptScoreInput";
+    input.className = "attempt-input";
+    input.type = "number";
+    input.step = "1";
+    input.min = "0";
+    input.max = "100";
+    input.inputMode = "numeric";
+    input.placeholder = "e.g. 58";
+    input.setAttribute("aria-label", "your score in marks");
+    input.required = true;
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.className = "attempt-save";
+    saveButton.textContent = "save";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "attempt-cancel";
+    cancelButton.textContent = "cancel";
+    cancelButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        form.remove();
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "attempt-form-actions";
+    actions.appendChild(saveButton);
+    actions.appendChild(cancelButton);
+
+    form.appendChild(title);
+    form.appendChild(formHint);
+    form.appendChild(inputLabel);
+    form.appendChild(input);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const user = await getCurrentUser();
+        if (!user) {
+            showLoginRequired();
+            return;
+        }
+
+        const numericScore = Number(input.value.trim());
+        if (
+            !Number.isFinite(numericScore) ||
+            numericScore < 0 ||
+            numericScore > 100
+        ) {
+            input.setCustomValidity(
+                "Score must be between 0 and 100."
+            );
+            input.reportValidity();
+            input.focus();
+            return;
+        }
+
+        input.setCustomValidity("");
+
+        try {
+            await CashewUserData.addPaperAttempt(
+                key,
+                numericScore
+            );
+
+            form.remove();
+            await renderPaperAttempts(
+                progress,
+                key,
+                true,
+                user
+            );
+        } catch (error) {
+            console.error(
+                "cashewpapers: unable to save attempt",
+                error
+            );
+            input.setCustomValidity(
+                error && error.message
+                    ? error.message
+                    : "Unable to save attempt."
+            );
+            input.reportValidity();
+        }
+    });
+
+    attemptsContainer.appendChild(form);
+    input.focus();
+}
+
+async function refreshPaperProgress(progress) {
+    const button = progress.querySelector(".paper-status");
+    const key = button.dataset.paperKey;
+    const user = await getCurrentUser();
+    const status = user
+        ? await getPaperStatus(key)
+        : "incomplete";
+
+    renderPaperStatus(button, status);
+    await renderPaperAttempts(
+        progress,
+        key,
+        status === "completed",
+        user
+    );
+}
+
+async function getOverviewCompletedCount(keys) {
+    const user = await getCurrentUser();
+    if (!user) {
+        return 0;
+    }
+    return await CashewUserData.getCompletedPaperCount(keys);
+}
+
+async function updateOverviewProgressCard(card, user) {
+    const rawKeys = card.dataset.progressKeys || "";
+    const keys = rawKeys
+        ? rawKeys.split("|").filter(Boolean)
+        : [];
+
+    const total = Number(
+        card.dataset.progressTotal || keys.length
+    );
+
+    const fill = card.querySelector(
+        "[data-overview-progress-fill]"
+    );
+
+    const label = card.querySelector(
+        "[data-overview-progress-label]"
+    );
+
+    if (!user) {
+        if (fill) {
+            fill.style.width = "0%";
+        }
+        if (label) {
+            label.textContent =
+                "log in to track your progress";
+        }
+        return;
+    }
+
+    const completed =
+        await CashewUserData.getCompletedPaperCount(keys);
+
+    const value = total > 0
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+    if (fill) {
+        fill.style.width = value + "%";
+    }
+
+    if (label) {
+        label.textContent =
+            String(completed) +
+            "/" +
+            String(total) +
+            " papers completed";
+    }
+}
+
+async function initializeOverviewProgress() {
+
+    const cards =
+        Array.from(
+            document.querySelectorAll(
+                "[data-progress-keys]"
+            )
+        );
+
+    if (!cards.length) {
+        return;
+    }
+
+    const user =
+        await getCurrentUser();
+
+    if (!user) {
+
+        cards.forEach(card => {
+
+            const fill =
+                card.querySelector(
+                    "[data-overview-progress-fill]"
+                );
+
+            const label =
+                card.querySelector(
+                    "[data-overview-progress-label]"
+                );
+
+            if (fill) {
+                fill.style.width =
+                    "0%";
+                fill.classList.remove(
+                    "account-progress-pending"
+                );
+            }
+
+            if (label) {
+                label.textContent =
+                    "log in to track your progress";
+                label.classList.remove(
+                    "account-progress-pending"
+                );
+            }
+
+        });
+
+        return;
+    }
+
+    const allKeys =
+        Array.from(
+            new Set(
+                cards.flatMap(
+                    card =>
+                        String(
+                            card.dataset
+                                .progressKeys ||
+                            ""
+                        )
+                            .split("|")
+                            .filter(Boolean)
+                )
+            )
+        );
+
+    const statuses =
+        await CashewUserData
+            .getPaperStatuses(
+                allKeys
+            );
+
+    cards.forEach(card => {
+
+        const keys =
+            String(
+                card.dataset
+                    .progressKeys ||
+                ""
+            )
+                .split("|")
+                .filter(Boolean);
+
+        const total =
+            Number(
+                card.dataset
+                    .progressTotal ||
+                keys.length
+            );
+
+        const completed =
+            keys.filter(
+                key =>
+                    statuses[key] ===
+                    "completed"
+            ).length;
+
+        const value =
+            total > 0
+                ? Math.round(
+                    (
+                        completed /
+                        total
+                    ) * 100
+                )
+                : 0;
+
+        const fill =
+            card.querySelector(
+                "[data-overview-progress-fill]"
+            );
+
+        const label =
+            card.querySelector(
+                "[data-overview-progress-label]"
+            );
+
+        if (fill) {
+            fill.style.width =
+                value + "%";
+            fill.classList.remove(
+                "account-progress-pending"
+            );
+        }
+
+        if (label) {
+            label.textContent =
+                String(completed) +
+                "/" +
+                String(total) +
+                " papers completed";
+            label.classList.remove(
+                "account-progress-pending"
+            );
+        }
+
+    });
+
+}
+
+let paperProgressInitializationPromise = null;
+
+async function initializePaperProgress() {
+
+    if (paperProgressInitializationPromise) {
+        return paperProgressInitializationPromise;
+    }
+
+    paperProgressInitializationPromise =
+        (async () => {
+
+            const progressElements =
+                Array.from(
+                    document.querySelectorAll(
+                        ".paper-progress"
+                    )
+                );
+
+            if (!progressElements.length) {
+                return;
+            }
+
+            const user =
+                await getCurrentUser();
+
+            const keys =
+                progressElements
+                    .map(progress => {
+
+                        const button =
+                            progress.querySelector(
+                                ".paper-status"
+                            );
+
+                        return button
+                            ? button.dataset
+                                .paperKey
+                            : "";
+
+                    })
+                    .filter(Boolean);
+
+            const statuses =
+                user
+                    ? await CashewUserData
+                        .getPaperStatuses(
+                            keys
+                        )
+                    : {};
+
+            await Promise.all(
+                progressElements.map(
+                    async progress => {
+
+                        const button =
+                            progress.querySelector(
+                                ".paper-status"
+                            );
+
+                        const loader =
+                            progress.querySelector(
+                                ".paper-progress-loading"
+                            );
+
+                        if (!button) {
+                            return;
+                        }
+
+                        const key =
+                            button.dataset
+                                .paperKey;
+
+                        const status =
+                            user
+                                ? (
+                                    statuses[key] ||
+                                    "incomplete"
+                                )
+                                : "incomplete";
+
+                        /*
+                           Do not expose any account state yet.
+                           The loader remains visible while the attempt
+                           data is fetched and rendered.
+                        */
+                        renderPaperStatus(
+                            button,
+                            status,
+                            true
+                        );
+
+                        await renderPaperAttempts(
+                            progress,
+                            key,
+                            status ===
+                                "completed",
+                            user
+                        );
+
+                        if (loader) {
+                            loader.classList.add(
+                                "ready"
+                            );
+                        }
+
+                        button.classList.remove(
+                            "account-data-pending"
+                        );
+
+                    }
+                )
+            );
+
+        })();
+
+    try {
+
+        return await
+            paperProgressInitializationPromise;
+
+    } finally {
+
+        paperProgressInitializationPromise =
+            null;
+
+    }
+
+}
+
+async function togglePaperStatus(button) {
+
+    const key =
+        button.dataset.paperKey;
+
+    const progress =
+        button.closest(
+            ".paper-progress"
+        );
+
+    const user =
+        await getCurrentUser();
+
+    if (!user) {
+        showLoginRequired();
+        return;
+    }
+
+    clearLoginNotice(
+        progress
+    );
+
+    button.classList.remove(
+        "status-pop"
+    );
+
+    void button.offsetWidth;
+
+    button.classList.add(
+        "status-pop"
+    );
+
+    window.setTimeout(
+        () => {
+            button.classList.remove(
+                "status-pop"
+            );
+        },
+        260
+    );
+
+    button.disabled = true;
+
+    try {
+
+        const current =
+            button.classList.contains(
+                "completed"
+            )
+                ? "completed"
+                : (
+                    await getPaperStatus(
+                        key
+                    )
+                );
+
+        const next =
+            current === "completed"
+                ? "incomplete"
+                : "completed";
+
+        await setPaperStatus(
+            key,
+            next
+        );
+
+        renderPaperStatus(
+            button,
+            next
+        );
+
+        await renderPaperAttempts(
+            progress,
+            key,
+            next === "completed",
+            user
+        );
+
+        const loader =
+            progress.querySelector(
+                ".paper-progress-loading"
+            );
+
+        if (loader) {
+            loader.classList.add(
+                "ready"
+            );
+        }
+
+        if (
+            next ===
+            "completed"
+        ) {
+            const addScoreButton =
+                progress.querySelector(".attempt-button");
+
+            if (addScoreButton) {
+                addScoreButton.classList.add("attempt-button-guided");
+                addScoreButton.title =
+                    "next step (optional): add your score in marks";
+                addScoreButton.setAttribute(
+                    "aria-label",
+                    "next step: add your score in marks"
+                );
+            }
+
+            const completionEntry =
+                getPaperCompletionReference(
+                    button,
+                    key
+                );
+
+            rememberCompletedPaper(
+                user.id,
+                completionEntry
+            );
+
+            showCompletionFeedback();
+
+        } else {
+
+            forgetCompletedPaper(
+                user.id,
+                key
+            );
+
+        }
+
+        await initializeOverviewProgress();
+
+    } catch (error) {
+
+        console.error(
+            "cashewpapers: unable to update paper progress",
+            error
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+    
