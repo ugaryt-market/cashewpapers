@@ -5,6 +5,7 @@ const {
     parseGradeBoundaryFilename,
     parseDocumentSession,
     parseDocumentSyllabusCode,
+    findSubjectBySyllabusCode,
     parseComponentRows,
     groupTextItemsIntoLines
 } = require("./grade-boundaries");
@@ -49,6 +50,55 @@ test("reads the session and syllabus from Cambridge PDF headings", function () {
             "Grade thresholds taken for Syllabus 9700 (Biology) in the June 2025 examination."
         ),
         "9700"
+    );
+});
+
+test("maps syllabus codes to subjects regardless of folder location", function () {
+    const subjects = {
+        mathematics: { name: "Maths", code: "9709" },
+        "computer-science": { name: "Computer Science", code: "9618" },
+        business: { name: "Business", code: "9609" }
+    };
+
+    assert.deepEqual(
+        findSubjectBySyllabusCode(subjects, "9709"),
+        {
+            subjectKey: "mathematics",
+            subject: subjects.mathematics
+        }
+    );
+
+    assert.deepEqual(
+        findSubjectBySyllabusCode(subjects, "9618"),
+        {
+            subjectKey: "computer-science",
+            subject: subjects["computer-science"]
+        }
+    );
+});
+
+test("reports unknown and duplicate syllabus mappings", function () {
+    assert.throws(
+        function () {
+            findSubjectBySyllabusCode(
+                { mathematics: { code: "9709" } },
+                "9990"
+            );
+        },
+        /No subject in subjects.json uses syllabus code 9990/
+    );
+
+    assert.throws(
+        function () {
+            findSubjectBySyllabusCode(
+                {
+                    mathematics: { code: "9709" },
+                    duplicate: { code: "9709" }
+                },
+                "9709"
+            );
+        },
+        /More than one subject in subjects.json uses syllabus code 9709/
     );
 });
 
