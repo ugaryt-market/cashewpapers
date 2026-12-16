@@ -5026,6 +5026,37 @@ small,
     color: var(--button-text) !important;
 }
 
+
+/* Secondary states stay neutral; repeated paper actions are not primary CTAs. */
+.paper-button.primary {
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+
+.paper-button.primary:hover {
+    background: var(--card) !important;
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+}
+
+.calendar-completed-pill {
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+    background: var(--surface-raised) !important;
+}
+
+.completion-toast-button {
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+
+.guide-card-icon {
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
 `;
 
 
