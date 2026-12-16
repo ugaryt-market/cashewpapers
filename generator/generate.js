@@ -1149,6 +1149,13 @@ function normalizePaperSearchCode(value) {
 
 }
 
+function showPaperSearchStatus(message) {
+    const status = document.getElementById("paperSearchStatus");
+    if (!status) return;
+    status.textContent = message || "";
+    status.hidden = !message;
+}
+
 function highlightPaper(code) {
 
     const normalized = normalizePaperSearchCode(code);
@@ -1182,6 +1189,7 @@ function runPaperSearch(value) {
     const normalized = normalizePaperSearchCode(value);
 
     if (!normalized) {
+        showPaperSearchStatus("");
         return;
     }
 
@@ -1203,11 +1211,14 @@ function runPaperSearch(value) {
 
         }
 
+        showPaperSearchStatus("no results for “" + normalized + "”");
         console.warn("cashewpapers: paper not found:", normalized);
 
         return;
 
     }
+
+    showPaperSearchStatus("");
 
     const prefix = document.body.dataset.searchPrefix || "";
 
@@ -1247,7 +1258,11 @@ function initializePaperSearch() {
         form.classList.toggle("has-text", input.value.trim().length > 0);
     }
 
-    input.addEventListener("input", updateArrow);
+    input.addEventListener("input", () => {
+        updateArrow();
+        input.classList.remove("paper-search-error");
+        showPaperSearchStatus("");
+    });
 
     input.addEventListener("keydown", event => {
 
@@ -5341,6 +5356,73 @@ body:has(.home-page) footer {
     line-height: 1;
 }
 
+
+/* Footer version and accessible paper search feedback. */
+.footer-version {
+    margin-left: var(--space-3);
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.search-visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.paper-search-status {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    right: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--card);
+    color: var(--text);
+    font-size: var(--font-body);
+    line-height: 1.4;
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+.paper-search-status[hidden] {
+    display: none !important;
+}
+
+.native-pdf-return-ready {
+    background: var(--surface-raised) !important;
+    border-color: var(--muted) !important;
+    color: var(--text) !important;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.native-pdf-return-ready:hover {
+    background: #414346 !important;
+    border-color: var(--primary) !important;
+    color: var(--heading) !important;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 700px) {
+    .why-us-page .guide-hero h1 {
+        font-size: clamp(38px, 8vw, 48px);
+        letter-spacing: 0.6px;
+    }
+
+    .footer-version {
+        margin-left: var(--space-2);
+    }
+}
+
 `;
 
 
@@ -5485,15 +5567,32 @@ function documentHTML(title, body, depth = 0) {
 
             <div class="paper-search-field">
 
+                <label class="search-visually-hidden" for="paperSearchInput">
+                    search paper code
+                </label>
+
                 <input
                     id="paperSearchInput"
                     type="text"
                     inputmode="text"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="search paper code…"
+                    placeholder="e.g. 9709_s25_qp_12"
                     aria-label="search paper code"
+                    aria-describedby="paperSearchFormat paperSearchStatus"
                 >
+
+                <span id="paperSearchFormat" class="search-visually-hidden">
+                    enter the full paper code, for example 9709_s25_qp_12
+                </span>
+
+                <div
+                    id="paperSearchStatus"
+                    class="paper-search-status"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                ></div>
 
                 <button
                     type="button"
@@ -5562,7 +5661,8 @@ ${body}
 
 <footer>
 
-    cashew papers · built for students
+    <span>cashew papers · built for students</span>
+    <span class="footer-version">version beta 0.1.1</span>
 
 </footer>
 
@@ -7061,8 +7161,6 @@ function generateHome(subjects) {
 
                 <p>all the papers, with none of the mess.</p>
 
-                <div class="version">Version Beta 0.1.1</div>
-
             </section>
 
             <div class="subject-grid subjects-loading">
@@ -7325,6 +7423,9 @@ function generateGuidePage() {
                 .why-us-page .guide-hero h1 {
                     opacity: 0;
                     transform: translateY(24px);
+                    font-size: clamp(42px, 4.4vw, 64px);
+                    letter-spacing: 1.2px;
+                    line-height: 1.02;
                     animation:
                         whyUsHeroTextIn 0.75s
                         0.12s
@@ -8829,7 +8930,9 @@ function paperViewerHref(
     pageDepth = 4,
     sourceFile = null,
     markScheme = null,
-    questionPaper = null
+    questionPaper = null,
+    returnTo = null,
+    returnLabel = null
 ) {
 
     let href =
@@ -8865,6 +8968,14 @@ function paperViewerHref(
                 questionPaper
             );
 
+    }
+
+    if (returnTo) {
+        href += "&returnTo=" + encodeURIComponent(returnTo);
+    }
+
+    if (returnLabel) {
+        href += "&returnLabel=" + encodeURIComponent(returnLabel);
     }
 
     /*
@@ -9169,8 +9280,11 @@ function generateAllPapersPage(
                                                             session.gradeBoundary,
                                                             pageDepth,
                                                             paper.sourceFile,
-                                                            paper.markScheme
-                                                        )}"
+                                                            paper.markScheme,
+                                                            null,
+                                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                     >
@@ -9190,8 +9304,10 @@ function generateAllPapersPage(
                                                             pageDepth,
                                                             null,
                                                             null,
-                                                            paper.question
-                                                        )}"
+                                                            paper.question,
+                                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                     >
@@ -9613,8 +9729,11 @@ function generateSessionPage(
                                             session.gradeBoundary,
                                             pageDepth,
                                             paper.sourceFile,
-                                            paper.markScheme
-                                        )}"
+                                            paper.markScheme,
+                                            null,
+                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
+                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
@@ -9634,8 +9753,10 @@ function generateSessionPage(
                                             pageDepth,
                                             null,
                                             null,
-                                            paper.question
-                                        )}"
+                                            paper.question,
+                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
+                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
@@ -9928,6 +10049,12 @@ function generatePdfReaderPage() {
     const questionPaperParam =
     params.get("questionPaper");
 
+    const returnToParam =
+        params.get("returnTo");
+
+    const returnLabelParam =
+        params.get("returnLabel");
+
     const frame =
         document.getElementById(
             "nativePdfFrame"
@@ -10085,6 +10212,20 @@ function generatePdfReaderPage() {
 
         }
 
+        if (returnButton && returnToParam) {
+            returnButton.href = new URL(
+                "../" + decodeURIComponent(returnToParam),
+                window.location.href
+            ).href;
+            returnButton.textContent =
+                "← back to " + (returnLabelParam || "paper list");
+            returnButton.setAttribute(
+                "aria-label",
+                "back to " + (returnLabelParam || "paper list")
+            );
+            returnButton.classList.add("native-pdf-return-ready");
+        }
+
     } catch (error) {
 
         console.error(
@@ -10109,7 +10250,14 @@ function generatePdfReaderPage() {
        path through the markScheme query parameter.
     */
 
-    /*
+    function preserveViewerReturnContext(target) {
+    const url = new URL(target, window.location.href);
+    if (returnToParam) url.searchParams.set("returnTo", returnToParam);
+    if (returnLabelParam) url.searchParams.set("returnLabel", returnLabelParam);
+    return url.pathname + url.search + url.hash;
+}
+
+/*
    Mark scheme button.
 
    This appears when the current document is a
@@ -10130,7 +10278,7 @@ if (
             );
 
         markSchemeButton.href =
-            markSchemeUrl;
+            preserveViewerReturnContext(markSchemeUrl);
 
     } catch (error) {
 
@@ -10171,7 +10319,7 @@ if (
             );
 
         questionPaperButton.href =
-            questionPaperTarget;
+            preserveViewerReturnContext(questionPaperTarget);
 
     } catch (error) {
 
@@ -10377,7 +10525,11 @@ if (
 
                 event.preventDefault();
 
-                if (window.opener) {
+                if (returnToParam && returnButton.href) {
+
+                    window.location.assign(returnButton.href);
+
+                } else if (window.opener) {
 
                     window.close();
 
