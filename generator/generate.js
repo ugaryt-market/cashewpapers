@@ -5324,6 +5324,23 @@ body:has(.home-page) footer {
     }
 }
 
+
+/* Give the breadcrumb trail enough size to read comfortably. */
+.breadcrumbs {
+    gap: var(--space-3);
+    font-size: var(--font-body) !important;
+    line-height: 1.5;
+}
+
+.breadcrumb-item {
+    font-size: var(--font-body);
+}
+
+.breadcrumb-arrow {
+    font-size: var(--font-body);
+    line-height: 1;
+}
+
 `;
 
 
