@@ -6894,9 +6894,11 @@ function openAttemptForm(progress, key) {
 
     const inputLabel = document.createElement("label");
     inputLabel.className = "attempt-input-label";
+    inputLabel.htmlFor = "attemptScoreInput";
     inputLabel.textContent = "your score (marks)";
 
     const input = document.createElement("input");
+    input.id = "attemptScoreInput";
     input.className = "attempt-input";
     input.type = "number";
     input.step = "1";
