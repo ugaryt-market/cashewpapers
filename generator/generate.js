@@ -8712,7 +8712,7 @@ function generateYearPage(
                         ])
                 }
 
-                <h1>${categoryDisplayName ? categoryDisplayName + " " : ""}${subjectShortLabel(subjectKey, subject)} ${year}</h1>
+                <h1>${categoryInfo ? categoryInfo[1] + " " : ""}${subjectShortLabel(subjectKey, subject)} ${year}</h1>
 
                 <p>
                     ${subject.code}
