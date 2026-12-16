@@ -3234,7 +3234,7 @@ body:has(.native-pdf-page) main {
     gap: var(--space-2);
 }
 
-.native-pdf-mark-scheme, .native-pdf-source-file {
+.native-pdf-mark, .native-pdf-mark-scheme, .native-pdf-source-file {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3250,7 +3250,7 @@ body:has(.native-pdf-page) main {
     cursor: pointer;
 }
 
-.native-pdf-mark-scheme:hover, .native-pdf-source-file:hover {
+.native-pdf-mark:hover, .native-pdf-mark-scheme:hover, .native-pdf-source-file:hover {
     background: #414346;
     border-color: var(--subdued);
 }
