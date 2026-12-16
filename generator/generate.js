@@ -10403,7 +10403,7 @@ function generatePdfReaderPage() {
     id="nativePdfQuestionPaper"
     href="#"
 >
-    back to question paper
+    question paper
 </a>
 
                         <a
