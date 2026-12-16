@@ -277,7 +277,7 @@ async function extractFirstPageLines(pdfPath) {
             lines: groupTextItemsIntoLines(content.items)
         };
     } finally {
-        await pdf.destroy();
+        await loadingTask.destroy();
     }
 }
 
