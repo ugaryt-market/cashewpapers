@@ -99,33 +99,33 @@ function authPageHTML(
 
         .auth-page {
             max-width: 460px;
-            margin: 70px auto;
+            margin: var(--space-12) auto;
         }
 
 
         .auth-card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 32px;
+            border-radius: 0;
+            padding: var(--space-8);
             box-shadow: var(--shadow);
         }
 
 
         .auth-card h1 {
-            margin-bottom: 10px;
+            margin-bottom: var(--space-2);
         }
 
 
         .auth-subtitle {
             color: var(--muted);
-            margin-bottom: 28px;
+            margin-bottom: var(--space-6);
             line-height: 1.5;
         }
 
 
         .auth-field {
-            margin-bottom: 18px;
+            margin-bottom: var(--space-4);
         }
 
 
@@ -133,18 +133,18 @@ function authPageHTML(
             display: block;
             font-weight:
             400;
-            margin-bottom: 7px;
+            margin-bottom: var(--space-2);
         }
 
 
         .auth-field input {
             width: 100%;
-            padding: 12px 14px;
+            padding: var(--space-3) var(--space-3);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 0;
             background: #3a3c3f;
             color: var(--text);
-            font-size: 15px;
+            font-size: var(--font-body);
             font-weight: 400;
         }
 
@@ -164,11 +164,11 @@ function authPageHTML(
         .auth-submit {
             width: 100%;
             border: none;
-            border-radius: 10px;
-            padding: 13px;
+            border-radius: 0;
+            padding: var(--space-3);
             background: var(--primary);
             color: #333438;
-            font-size: 15px;
+            font-size: var(--font-body);
             font-weight:
             400;
             cursor: pointer;
@@ -176,18 +176,18 @@ function authPageHTML(
 
 
         .auth-message {
-            margin-top: 15px;
-            font-size: 14px;
+            margin-top: var(--space-4);
+            font-size: var(--font-body);
             color: var(--muted);
             line-height: 1.5;
         }
 
 
         .auth-switch {
-            margin-top: 20px;
+            margin-top: var(--space-4);
             text-align: center;
             color: var(--muted);
-            font-size: 14px;
+            font-size: var(--font-body);
         }
 
 
@@ -201,18 +201,18 @@ function authPageHTML(
         .account-actions {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: var(--space-3);
         }
 
 
         .secondary-button {
             width: 100%;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 13px;
+            border-radius: 0;
+            padding: var(--space-3);
             background: #3a3c3f;
             color: var(--text);
-            font-size: 15px;
+            font-size: var(--font-body);
             font-weight:
             400;
             cursor: pointer;
@@ -222,14 +222,14 @@ function authPageHTML(
         .confirmation-icon {
             width: 64px;
             height: 64px;
-            border-radius: 18px;
+            border-radius: 0;
             background: #3a3127;
             color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
-            margin-bottom: 22px;
+            font-size: var(--font-display);
+            margin-bottom: var(--space-6);
         }
 
     </style>
