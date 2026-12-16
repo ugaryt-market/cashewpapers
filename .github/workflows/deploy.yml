@@ -7,6 +7,11 @@ on:
 
   workflow_dispatch:
 
+# Serialize Pages deployments so rapid commits cannot deploy concurrently.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
 permissions:
   contents: read
   pages: write
