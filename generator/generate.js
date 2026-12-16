@@ -1344,10 +1344,10 @@ const CSS = `
     --space-8: 32px;
     --space-12: 48px;
 
-    --font-small: 12px;
-    --font-body: 14px;
-    --font-heading: 16px;
-    --font-display: 24px;
+    --font-small: 14px;
+    --font-body: 16px;
+    --font-heading: 20px;
+    --font-display: 32px;
 
     --radius-control: 8px;
     --radius-card: 12px;
@@ -5061,18 +5061,116 @@ small,
 /* Sentence case by default; reserve lowercase styling for the brand and headings. */
 body,
 body * {
-    text-transform: none !important;
+    text-transform: lowercase !important;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.logo,
-.logo * {
-    text-transform: lowercase !important;
+
+/* ============================================================
+   SCALE AND DENSITY REFINEMENT
+   ============================================================ */
+
+.brand-logo {
+    width: 176px;
+    height: 44px;
+}
+
+.nav-inner .logo {
+    min-height: 44px;
+}
+
+.paper-search input {
+    height: 44px;
+    padding-left: var(--space-4);
+    font-size: var(--font-small);
+}
+
+.paper-search button {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control) !important;
+}
+
+.nav-text-link {
+    min-height: 44px;
+    font-size: var(--font-body);
+}
+
+.nav-profile-button {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+}
+
+.home-page .hero {
+    margin-bottom: var(--space-8);
+}
+
+.home-page .hero h1 {
+    font-size: var(--font-display) !important;
+    letter-spacing: -1px;
+}
+
+.home-page .hero p {
+    font-size: var(--font-body);
+    line-height: 1.5;
+}
+
+.home-page .subject-grid {
+    width: min(100%, 1350px);
+    gap: var(--space-4);
+}
+
+.home-page .subject-card {
+    min-height: 160px;
+    height: 160px;
+    padding: var(--space-6);
+}
+
+.home-page .card-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.home-page .card-icon-image {
+    width: 40px;
+    height: 40px;
+}
+
+.page-header {
+    margin-bottom: var(--space-8);
+}
+
+.page-header h1 {
+    font-size: var(--font-display) !important;
+}
+
+.page-header p {
+    font-size: var(--font-body);
+}
+
+@media (max-width: 900px) {
+    .nav-inner .nav-actions {
+        gap: var(--space-3);
+    }
+
+    .nav-text-link {
+        font-size: var(--font-small);
+    }
+
+    .home-page .subject-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .home-page .subject-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-page .subject-card {
+        height: auto;
+        min-height: 144px;
+    }
 }
 
 `;
