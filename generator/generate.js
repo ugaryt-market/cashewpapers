@@ -9729,7 +9729,7 @@ function generatePdfReaderPage() {
 
                     <iframe
                         id="nativePdfFrame"
-                        title="PDF viewer"
+                        title="pdf viewer"
                         src="about:blank"
                     ></iframe>
 
@@ -10313,7 +10313,7 @@ function generateMarkingPage() {
             spellcheck="false"
             autocomplete="off"
             autocapitalize="characters"
-            placeholder="ABCDABCD..."
+            placeholder="abcdabcd..."
             rows="7"
         ></textarea>
 
