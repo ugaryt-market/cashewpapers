@@ -10644,6 +10644,10 @@ if (
             "./?file=" +
             encodeURIComponent(
                 markSchemeParam
+            ) +
+            "&questionPaper=" +
+            encodeURIComponent(
+                decodedFile
             );
 
         markSchemeButton.href =
