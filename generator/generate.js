@@ -5323,15 +5323,15 @@ function documentHTML(title, body, depth = 0) {
                     inputmode="text"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="Search paper code…"
-                    aria-label="Search paper code"
+                    placeholder="search paper code…"
+                    aria-label="search paper code"
                 >
 
                 <button
                     type="button"
                     id="paperSearchButton"
-                    aria-label="Search"
-                    title="Search"
+                    aria-label="search"
+                    title="search"
                 >
                     →
                 </button>
@@ -5360,8 +5360,8 @@ function documentHTML(title, body, depth = 0) {
                 id="authNav"
                 href="${prefix}login/"
                 class="nav-profile-button"
-                aria-label="Log in or sign up"
-                title="Log in or sign up"
+                aria-label="log in or sign up"
+                title="log in or sign up"
             >
                 <svg
                     viewBox="0 0 24 24"
@@ -5413,14 +5413,14 @@ async function updateAuthNavigation() {
     if (user) {
 
         authNav.href = "${prefix}account/";
-        authNav.setAttribute("aria-label", "Profile");
-        authNav.title = "Profile";
+        authNav.setAttribute("aria-label", "profile");
+        authNav.title = "profile";
 
     } else {
 
         authNav.href = "${prefix}login/";
-        authNav.setAttribute("aria-label", "Log in or sign up");
-        authNav.title = "Log in or sign up";
+        authNav.setAttribute("aria-label", "log in or sign up");
+        authNav.title = "log in or sign up";
 
     }
 
@@ -6251,7 +6251,7 @@ function openAttemptForm(progress, key) {
     closeButton.type = "button";
     closeButton.className = "attempt-form-close";
     closeButton.textContent = "×";
-    closeButton.setAttribute("aria-label", "Close add attempt");
+    closeButton.setAttribute("aria-label", "close add attempt");
 
     closeButton.addEventListener("click", event => {
         event.preventDefault();
@@ -6270,7 +6270,7 @@ function openAttemptForm(progress, key) {
     input.max = "100";
     input.inputMode = "numeric";
     input.placeholder = "score";
-    input.setAttribute("aria-label", "Attempt score");
+    input.setAttribute("aria-label", "attempt score");
     input.required = true;
 
     const saveButton = document.createElement("button");
@@ -6885,7 +6885,7 @@ function generateHome(subjects) {
 
             <section class="hero">
 
-                <h1 aria-label="Your study prompt for today.">
+                <h1 aria-label="your study prompt for today.">
                     <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
                 </h1>
 
@@ -9049,8 +9049,8 @@ function generateAllPapersPage(
                                         <a
                                             class="paper-calendar-button"
                                             href="${schedulerHref}"
-                                            title="Schedule this paper"
-                                            aria-label="Schedule this paper"
+                                            title="schedule this paper"
+                                            aria-label="schedule this paper"
                                         >
                                             📅
                                         </a>
@@ -9493,8 +9493,8 @@ function generateSessionPage(
                         <a
     class="paper-calendar-button"
     href="${schedulerHref}"
-    title="Schedule this paper"
-    aria-label="Schedule this paper"
+    title="schedule this paper"
+    aria-label="schedule this paper"
 >
     <img
         src="${assetPath("calendar.svg", pageDepth)}"
