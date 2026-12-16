@@ -9951,6 +9951,7 @@ function generatePdfReaderPage() {
     const returnToParam = params.get("returnTo");
 
     const canvas = document.getElementById("nativePdfCanvas");
+    const pdfWindow = document.getElementById("nativePdfWindow");
     const loadingState = document.getElementById("pdfLoadingState");
     const errorState = document.getElementById("pdfErrorState");
     const pageNumberInput = document.getElementById("pdfPageNumber");
