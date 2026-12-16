@@ -10966,7 +10966,7 @@ if (questionPaperButton) {
 
         const match =
             filename.match(
-                /^(\d{4})_([msw]\d{2})_(?:qp|ms)_(\d+)\.pdf$/i
+                /^(\\d{4})_([msw]\\d{2})_(?:qp|ms)_(\\d+)\\.pdf$/i
             );
 
         if (!match) {
