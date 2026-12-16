@@ -5233,6 +5233,97 @@ h6,
     border-radius: var(--radius-card) !important;
 }
 
+
+/* ============================================================
+   FINAL TYPOGRAPHY AND SURFACE REFINEMENTS
+   ============================================================ */
+
+/* Paper labels should be calm, not compete with the session heading. */
+.paper-card h3 {
+    color: var(--text) !important;
+    font-size: var(--font-heading) !important;
+}
+
+/* Remove the tile behind the account/profile glyph. */
+.nav-profile-button,
+.nav-profile-button:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--muted);
+    box-shadow: none;
+}
+
+.nav-profile-button:hover {
+    color: var(--heading);
+}
+
+/* Give the rotating homepage prompt more visual weight. */
+.home-page .hero h1 {
+    font-size: clamp(36px, 3.2vw, 52px) !important;
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+    min-height: 1.08em;
+}
+
+/* Make the footer divider and its text feel less compressed. */
+body:has(.home-page) footer {
+    height: auto;
+    min-height: 64px;
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-body);
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Use the available width on component-selection pages more effectively. */
+.page-header h1 {
+    font-size: 44px !important;
+    line-height: 1.12;
+    letter-spacing: -1.2px;
+}
+
+.page-header p {
+    font-size: var(--font-heading);
+    line-height: 1.5;
+    margin-top: var(--space-3);
+}
+
+.category-card {
+    min-height: 160px;
+}
+
+.category-card h2 {
+    font-size: 28px !important;
+    line-height: 1.2;
+}
+
+.category-card .card-description {
+    font-size: 18px;
+    line-height: 1.5;
+    margin-top: var(--space-2);
+}
+
+@media (max-width: 700px) {
+    .home-page .hero h1 {
+        font-size: clamp(32px, 7vw, 40px) !important;
+        letter-spacing: -0.8px;
+    }
+
+    .page-header h1 {
+        font-size: 36px !important;
+    }
+
+    .category-card h2 {
+        font-size: 24px !important;
+    }
+
+    .category-card .card-description {
+        font-size: var(--font-body);
+    }
+}
+
 `;
 
 
