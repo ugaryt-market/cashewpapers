@@ -8836,7 +8836,7 @@ function generateAllPapersPage(
                                 ? `
                                     <div
                                         class="paper-list"
-                                        style="margin-top: 18px;"
+                                        style="margin-top: var(--space-3);"
                                     >
                                         ${sourceCards}
                                     </div>
@@ -9361,7 +9361,7 @@ function generateSessionPage(
                     ? `
                         <div
                             class="paper-list"
-                            style="margin-top: 18px;"
+                            style="margin-top: var(--space-3);"
                         >
                             ${sourceCards}
                         </div>
