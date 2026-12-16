@@ -71,6 +71,36 @@ function parseDocumentSyllabusCode(text) {
     return match[1];
 }
 
+/*
+    Grade threshold PDFs can live in the shared gradethresholds folder
+    or in their original subject folders. Identify the subject from the
+    syllabus code in the filename rather than assuming a folder layout.
+*/
+function findSubjectBySyllabusCode(subjects, syllabusCode) {
+    const matches = Object.entries(subjects || {}).filter(function (entry) {
+        return String(entry[1].code) === String(syllabusCode);
+    });
+
+    if (matches.length === 0) {
+        throw new Error(
+            "No subject in subjects.json uses syllabus code " +
+            syllabusCode + "."
+        );
+    }
+
+    if (matches.length > 1) {
+        throw new Error(
+            "More than one subject in subjects.json uses syllabus code " +
+            syllabusCode + "."
+        );
+    }
+
+    return {
+        subjectKey: matches[0][0],
+        subject: matches[0][1]
+    };
+}
+
 function validateComponent(component) {
     const grades = GRADE_NAMES.map(function (grade) {
         return component.grades[grade];
@@ -405,16 +435,37 @@ async function buildGradeBoundaryDatabase(options = {}) {
         const filenameMetadata =
             parseGradeBoundaryFilename(filename);
 
+        const subjectMatch =
+            findSubjectBySyllabusCode(
+                subjects,
+                filenameMetadata.syllabusCode
+            );
+
         const subjectKey =
-            file.relativePath.split("/")[0];
+            subjectMatch.subjectKey;
 
         const subject =
-            subjects[subjectKey];
+            subjectMatch.subject;
 
-        if (!subject) {
+        /*
+            Keep the old subject-folder layout safe: if a PDF is stored
+            directly under a known subject directory, its filename must
+            use that subject's syllabus code. The shared gradethresholds
+            folder is intentionally not tied to a single subject.
+        */
+        const firstDirectory =
+            file.relativePath.split("/")[0];
+
+        if (
+            subjects[firstDirectory] &&
+            String(subjects[firstDirectory].code) !==
+                filenameMetadata.syllabusCode
+        ) {
             throw new Error(
-                "No entry for subject directory '" + subjectKey +
-                "' was found in subjects.json."
+                "Grade threshold file " + file.relativePath +
+                " is stored under '" + firstDirectory +
+                "' but its filename uses syllabus " +
+                filenameMetadata.syllabusCode + "."
             );
         }
 
@@ -524,6 +575,7 @@ module.exports = {
     parseGradeBoundaryFilename,
     parseDocumentSession,
     parseDocumentSyllabusCode,
+    findSubjectBySyllabusCode,
     parseComponentRows,
     groupTextItemsIntoLines,
     validateComponent,
