@@ -5466,7 +5466,7 @@ body:has(.home-page) footer {
 .completion-confetti-piece.is-dot {
     width: 8px !important;
     height: 8px !important;
-    border-radius: 50%;
+    border-radius: 50% !important;
 }
 
 @keyframes completionConfettiFall {
@@ -5486,11 +5486,12 @@ body:has(.home-page) footer {
 }
 
 .completion-toast {
+    z-index: 2200;
     width: min(680px, calc(100vw - 32px));
     padding: var(--space-6);
     gap: var(--space-6);
     align-items: center;
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-card) !important;
     border-color: #55585c;
     background: #292b2e;
     box-shadow:
@@ -5542,7 +5543,7 @@ body:has(.home-page) footer {
     align-items: center;
     padding: 0 var(--space-3);
     border: 1px solid var(--subdued);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-control) !important;
     background: #3a3127;
     color: var(--primary);
     font-size: var(--font-body);
@@ -5597,11 +5598,12 @@ body:has(.home-page) footer {
 
 /* A cleaner, more spacious score-entry popover. */
 .attempt-form {
+    z-index: 1500;
     width: min(420px, calc(100vw - 32px));
     max-width: min(420px, calc(100vw - 32px));
     padding: var(--space-6);
     gap: var(--space-3);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-card) !important;
     border-color: #55585c;
     background: #292b2e;
     box-shadow:
