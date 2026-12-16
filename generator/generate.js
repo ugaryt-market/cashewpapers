@@ -1346,8 +1346,8 @@ const CSS = `
 
     --font-small: 14px;
     --font-body: 16px;
-    --font-heading: 20px;
-    --font-display: 32px;
+    --font-heading: 24px;
+    --font-display: 36px;
 
     --radius-control: 8px;
     --radius-card: 12px;
@@ -4820,10 +4820,6 @@ textarea {
     text-transform: none !important;
 }
 
-*:not(svg):not(path) {
-    font-size: var(--font-body) !important;
-}
-
 h1 {
     font-size: var(--font-display) !important;
 }
@@ -5171,6 +5167,70 @@ body * {
         height: auto;
         min-height: 144px;
     }
+}
+
+
+/* ============================================================
+   HEADING HIERARCHY AND SESSION ICONS
+   ============================================================ */
+
+/* The four shared type tokens now apply to actual heading hierarchy. */
+h1,
+.page-header h1,
+.hero h1 {
+    font-size: var(--font-display) !important;
+    color: var(--primary) !important;
+}
+
+h2,
+h3,
+h4,
+h5,
+h6,
+.subject-card h2,
+.category-card h2,
+.guide-section-heading h2 {
+    font-size: var(--font-heading) !important;
+    color: var(--primary) !important;
+}
+
+/* These are styled heading elements built from divs rather than h-tags. */
+.progress-overview-title {
+    font-size: var(--font-display) !important;
+    color: var(--primary) !important;
+    line-height: 1.15;
+}
+
+.year-session-name,
+.all-papers-session-title,
+.attempt-form-title,
+.mark-answer-review-title,
+.calendar-month-title,
+.mcq-scan-title,
+.mark-answer-entry-header {
+    font-size: var(--font-heading) !important;
+    color: var(--primary) !important;
+}
+
+/* Smaller heading-like labels stay readable but remain below h1/h2. */
+.mark-answer-review-title {
+    font-size: var(--font-body) !important;
+}
+
+.year-session-icon {
+    border-radius: var(--radius-card) !important;
+    overflow: hidden;
+}
+
+.year-session-icon .card-icon-image {
+    border-radius: 0 !important;
+}
+
+/* Preserve the same 12px rounded icon treatment as subject cards. */
+.card-icon,
+.year-session-icon,
+.subject-icon {
+    border-radius: var(--radius-card) !important;
 }
 
 `;
