@@ -4803,6 +4803,112 @@ footer {
     }
 }
 
+
+/* ============================================================
+   STANDALONE AUTHENTICATION AND PROFILE PAGES
+   ============================================================ */
+
+body {
+    text-transform: none !important;
+    font-size: var(--font-body) !important;
+}
+
+button,
+input,
+select,
+textarea {
+    text-transform: none !important;
+}
+
+*:not(svg):not(path) {
+    font-size: var(--font-body) !important;
+}
+
+h1 {
+    font-size: var(--font-display) !important;
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-size: var(--font-heading) !important;
+}
+
+small,
+.muted,
+.auth-subtitle,
+.auth-message,
+.auth-switch,
+.subject-code,
+.paper-code,
+.paper-attempts,
+.progress-overview-label,
+.paper-status {
+    font-size: var(--font-small) !important;
+    color: var(--muted);
+}
+
+.auth-page {
+    margin: var(--space-12) auto !important;
+    padding: 0 var(--space-6);
+}
+
+.auth-card {
+    padding: var(--space-8) !important;
+    border-radius: var(--radius-card) !important;
+}
+
+.auth-card h1 {
+    margin-bottom: var(--space-3) !important;
+}
+
+.auth-subtitle {
+    margin-bottom: var(--space-6) !important;
+}
+
+.auth-field {
+    margin-bottom: var(--space-4) !important;
+}
+
+.auth-field label {
+    margin-bottom: var(--space-2) !important;
+}
+
+.auth-field input {
+    padding: var(--space-3) var(--space-4) !important;
+}
+
+.auth-submit,
+.secondary-button {
+    padding: var(--space-3) var(--space-4) !important;
+}
+
+.auth-message {
+    margin-top: var(--space-4) !important;
+}
+
+.auth-switch {
+    margin-top: var(--space-6) !important;
+}
+
+.auth-switch a {
+    color: var(--text) !important;
+}
+
+.account-actions {
+    gap: var(--space-3) !important;
+}
+
+.confirmation-icon {
+    width: 48px !important;
+    height: 48px !important;
+    margin-bottom: var(--space-4) !important;
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+}
+
 `;
 
 
