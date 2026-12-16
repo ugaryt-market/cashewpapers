@@ -164,7 +164,7 @@ const SUBJECT_CATEGORIES = {
     Falls back to the lowercased subject name when not listed.
 */
 const SUBJECT_SHORT_LABELS = {
-    mathematics: "math"
+    mathematics: "maths"
 };
 
 
@@ -4667,6 +4667,142 @@ small,
     outline-offset: 2px;
 }
 
+
+/* ============================================================
+   SHARED LAYOUT AND NAVIGATION
+   ============================================================ */
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.nav-inner {
+    width: 100%;
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-6);
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 460px) minmax(0, 1fr);
+    column-gap: var(--space-6);
+}
+
+.nav-inner .logo {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.nav-inner .paper-search {
+    grid-column: 2;
+    justify-self: stretch;
+}
+
+.nav-inner .nav-actions {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.nav-text-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    color: var(--text);
+    font-size: var(--font-body);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.nav-text-link:hover {
+    color: var(--heading);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.nav-profile-button {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-profile-button:hover {
+    background: var(--card);
+    border-color: var(--muted);
+    color: var(--heading);
+}
+
+main {
+    width: 100%;
+    max-width: var(--container-width);
+    flex: 1 0 auto;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+footer {
+    width: 100%;
+    margin-top: auto;
+}
+
+.home-page .subject-grid {
+    width: min(100%, 1350px);
+    margin-inline: auto;
+}
+
+.breadcrumbs {
+    gap: var(--space-2);
+    font-size: var(--font-small);
+}
+
+.breadcrumb-arrow {
+    font-size: var(--font-body);
+    line-height: 1;
+    color: var(--muted);
+}
+
+@media (max-width: 900px) {
+    .nav-inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        row-gap: var(--space-3);
+    }
+
+    .nav-inner .logo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .nav-inner .nav-actions {
+        grid-column: 2;
+        grid-row: 1;
+        gap: var(--space-4);
+    }
+
+    .nav-inner .paper-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        max-width: none;
+    }
+
+    main {
+        padding-top: var(--space-6);
+    }
+}
+
 `;
 
 
@@ -4838,22 +4974,40 @@ function documentHTML(title, body, depth = 0) {
 
             <a
                 href="${prefix}scheduler/"
-                class="nav-account nav-calendar-button"
-                title="my calendar"
+                class="nav-text-link nav-calendar-link"
             >
-                my calendar
+                My calendar
             </a>
 
             <a
-        href="${prefix}guide/"
-        class="nav-account nav-guide-button"
-        title="why us?"
-    >
-        why us?
-    </a>
+                href="${prefix}guide/"
+                class="nav-text-link nav-guide-link"
+            >
+                Why us?
+            </a>
 
-            <a id="authNav" href="${prefix}login/" class="nav-account">
-                Login / Signup
+            <a
+                id="authNav"
+                href="${prefix}login/"
+                class="nav-profile-button"
+                aria-label="Log in or sign up"
+                title="Log in or sign up"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21a8 8 0 0 1 16 0"></path>
+                </svg>
             </a>
 
         </div>
@@ -4889,12 +5043,14 @@ async function updateAuthNavigation() {
     if (user) {
 
         authNav.href = "${prefix}account/";
-        authNav.textContent = "Profile";
+        authNav.setAttribute("aria-label", "Profile");
+        authNav.title = "Profile";
 
     } else {
 
         authNav.href = "${prefix}login/";
-        authNav.textContent = "Login / Signup";
+        authNav.setAttribute("aria-label", "Log in or sign up");
+        authNav.title = "Log in or sign up";
 
     }
 
@@ -7667,7 +7823,7 @@ function breadcrumbHTML(items) {
                         index > 0
                             ? `
                                 <span class="breadcrumb-arrow" aria-hidden="true">
-                                    →
+                                    ›
                                 </span>
                             `
                             : ""
