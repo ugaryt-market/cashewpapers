@@ -4,13 +4,15 @@
     "private": true,
     "main": "server.js",
     "scripts": {
-        "build": "node generator/generate.js",
-        "start": "node server.js"
+        "build": "node generator/generate.js && node generator/grade-boundaries.js",
+        "start": "node server.js",
+        "test": "node --test generator/grade-boundaries.test.js"
     },
     "engines": {
         "node": "22.x"
     },
     "dependencies": {
-        "express": "^5.1.0"
+        "express": "^5.1.0",
+        "pdfjs-dist": "6.3.289"
     }
 }
