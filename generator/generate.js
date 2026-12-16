@@ -4909,6 +4909,123 @@ small,
     color: var(--text) !important;
 }
 
+
+/* ============================================================
+   RESTRAINED ACCENT HIERARCHY
+   Orange is reserved for progress and primary actions.
+   ============================================================ */
+
+.paper-search button {
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+
+.paper-card.search-highlight {
+    border-color: var(--muted) !important;
+    box-shadow: 0 0 0 1px rgba(154, 156, 160, 0.14) !important;
+}
+
+.nav-account {
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+.back,
+.paper-login-notice a,
+.scheduled-paper-link:hover,
+.guide-search-button,
+.guide-search-result span:last-child {
+    color: var(--text) !important;
+}
+
+.calendar-month-title,
+.mcq-scan-title,
+.mark-result-score,
+.guide-number,
+.guide-account-item strong,
+.guide-path strong {
+    color: var(--heading) !important;
+}
+
+.calendar-scheduling-banner,
+.paper-status.completed {
+    background: var(--surface-raised) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+.paper-calendar-button:hover,
+.calendar-entry-pill:hover,
+.calendar-completed-pill:hover,
+.calendar-context-colour:hover {
+    background: var(--surface-raised) !important;
+    border-color: var(--muted) !important;
+    color: var(--text) !important;
+}
+
+.calendar-cell.today {
+    border-color: var(--muted) !important;
+}
+
+.calendar-modal-error {
+    color: #e08b80 !important;
+}
+
+.calendar-tab.active,
+.calendar-tab.active:hover,
+.mark-answer-mode-button.active,
+.mark-answer-option.selected,
+.guide-mcq-options span.selected {
+    background: var(--surface-raised) !important;
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+}
+
+.subject-card.selected {
+    border-color: var(--muted) !important;
+    box-shadow: 0 0 0 1px rgba(154, 156, 160, 0.14) !important;
+}
+
+.subject-card.selected .checkmark {
+    background: var(--surface-raised) !important;
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+}
+
+.guide-eyebrow,
+.guide-example-status,
+.guide-mcq-result,
+.guide-list li::before,
+.mcq-scan-status.success,
+.mark-status.success {
+    color: var(--muted) !important;
+}
+
+.guide-jump-links a:hover,
+.guide-card-icon {
+    border-color: var(--muted) !important;
+}
+
+.guide-jump-links a:hover {
+    color: var(--text) !important;
+}
+
+.guide-callout {
+    border-left-color: var(--border) !important;
+}
+
+.paper-button.primary,
+.attempt-save,
+.calendar-context-confirm,
+.mark-submit,
+.guide-start a,
+.auth-submit,
+.continue-button {
+    color: var(--button-text) !important;
+}
+
 `;
 
 
@@ -5059,15 +5176,15 @@ function documentHTML(title, body, depth = 0) {
                     inputmode="text"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="search paper code..."
-                    aria-label="search paper code"
+                    placeholder="Search paper code…"
+                    aria-label="Search paper code"
                 >
 
                 <button
                     type="button"
                     id="paperSearchButton"
-                    aria-label="search"
-                    title="search"
+                    aria-label="Search"
+                    title="Search"
                 >
                     →
                 </button>
