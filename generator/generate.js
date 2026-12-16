@@ -1324,12 +1324,33 @@ const CSS = `
 :root {
     --bg: #333438;
     --card: #2c2e31;
+    --surface-raised: #3a3c3f;
     --text: #c5c4ba;
-    --muted: #646669;
+    --heading: #f0eee8;
+    --muted: #9a9ca0;
     --primary: #ff964f;
-    --subdued: #936b3c;
+    --button-text: #333438;
+    --subdued: #73767a;
     --border: #46484b;
     --shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+
+    --container-width: 1482px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+
+    --font-small: 12px;
+    --font-body: 14px;
+    --font-heading: 16px;
+    --font-display: 24px;
+
+    --radius-control: 8px;
+    --radius-card: 12px;
 }
 
 /* ---------------- CUSTOM SCROLLBAR ---------------- */
@@ -1384,22 +1405,22 @@ body {
     width: 150px;
     height: auto;
     display: block;
-    margin: 0 auto 28px;
+    margin: 0 auto var(--space-6);
 }
 
 .mobile-block-screen h1 {
     margin: 0;
     color: var(--text);
-    font-size: clamp(32px, 8vw, 46px);
+    font-size: var(--font-display);
     font-weight: 400;
     letter-spacing: -1.5px;
 }
 
 .mobile-block-screen p {
-    margin: 14px auto 0;
+    margin: var(--space-3) auto 0;
     max-width: 420px;
     color: var(--muted);
-    font-size: 15px;
+    font-size: var(--font-body);
     line-height: 1.6;
 }
 
@@ -1416,7 +1437,7 @@ body.mobile-device > .mobile-block-screen {
     min-height: 100dvh;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: var(--space-6);
     background: var(--bg);
     color: var(--text);
 }
@@ -1453,13 +1474,13 @@ nav .nav-inner {
 .paper-search input {
     width: 100%;
     height: 38px;
-    padding: 0 40px 0 14px;
+    padding: 0 var(--space-8) 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 999px;
     background: #3a3c3f;
     color: var(--text);
     outline: none;
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .paper-search input::placeholder {
@@ -1483,7 +1504,7 @@ nav .nav-inner {
     background: var(--primary);
     color: #333438;
     cursor: pointer;
-    font-size: 15px;
+    font-size: var(--font-body);
     line-height: 1;
     display: none;
     align-items: center;
@@ -1534,7 +1555,7 @@ nav .nav-inner {
 
     .nav-inner {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: var(--space-2);
     }
 
     .nav-inner .paper-search {
@@ -1565,17 +1586,17 @@ nav {
 .nav-inner {
     max-width: 1200px;
     margin: auto;
-    padding: 18px 24px;
+    padding: var(--space-4) var(--space-6);
     display: grid;
     grid-template-columns: 1fr minmax(280px, 460px) 1fr;
     align-items: center;
-    gap: 18px;
+    gap: var(--space-4);
 }
 
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .nav-inner .logo {
@@ -1594,9 +1615,9 @@ nav {
 .nav-account {
     color: white;
     background: var(--primary);
-    padding: 9px 14px;
+    padding: var(--space-2) var(--space-3);
     border-radius: 9px;
-    font-size: 14px;
+    font-size: var(--font-body);
     font-weight: 400;
 }
 
@@ -1652,18 +1673,18 @@ nav {
 main {
     max-width: 1200px;
     margin: auto;
-    padding: 50px 24px 80px;
+    padding: var(--space-12) var(--space-6) var(--space-12);
 }
 
 .hero {
     text-align: center;
-    margin-bottom: 45px;
+    margin-bottom: var(--space-12);
 }
 
 .hero h1 {
-    font-size: clamp(42px, 7vw, 68px);
+    font-size: var(--font-display);
     letter-spacing: -3px;
-    margin-bottom: 18px;
+    margin-bottom: var(--space-4);
     font-weight: 400;
     color: var(--text);
     text-align: center;
@@ -1680,36 +1701,36 @@ main {
     max-width: 650px;
     margin: auto;
     color: var(--muted);
-    font-size: 17px;
+    font-size: var(--font-heading);
     line-height: 1.6;
 }
 
 .version {
-    margin-top: 10px;
-    font-size: 12px;
+    margin-top: var(--space-2);
+    font-size: var(--font-small);
     color: var(--subdued);
     font-weight: 400;
 }
 
 .page-header {
-    margin-bottom: 30px;
+    margin-bottom: var(--space-8);
 }
 
 .back {
     color: var(--primary);
     font-weight: 400;
     display: inline-block;
-    margin-bottom: 18px;
+    margin-bottom: var(--space-4);
 }
 
 .breadcrumbs {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: var(--space-2);
     width: 100%;
-    margin: 0 0 20px;
-    font-size: 17px;
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-heading);
     line-height: 1.4;
     background: transparent;
     border: none;
@@ -1731,19 +1752,19 @@ main {
 
 .breadcrumb-arrow {
     color: var(--muted);
-    font-size: 17px;
+    font-size: var(--font-heading);
     user-select: none;
 }
 
 .page-header h1 {
-    font-size: 36px;
+    font-size: var(--font-display);
     letter-spacing: -1px;
     color: var(--primary);
 }
 
 .page-header p {
     color: var(--muted);
-    margin-top: 8px;
+    margin-top: var(--space-2);
     line-height: 1.5;
 }
 
@@ -1751,7 +1772,7 @@ main {
 .category-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: var(--space-4);
 }
 
 .subject-card,
@@ -1759,7 +1780,7 @@ main {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 28px;
+    padding: var(--space-6);
     box-shadow: var(--shadow);
     transition: 0.2s ease;
 }
@@ -1775,7 +1796,7 @@ main {
 
 .subject-card h2,
 .category-card h2 {
-    margin-top: 18px;
+    margin-top: var(--space-4);
     color: var(--primary);
 }
 
@@ -1788,7 +1809,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 23px;
+    font-size: var(--font-heading);
 }
 
 .card-icon-image {
@@ -1801,7 +1822,7 @@ main {
 
 .card-description {
     color: var(--muted);
-    margin-top: 8px;
+    margin-top: var(--space-2);
     line-height: 1.5;
 }
 
@@ -1817,7 +1838,7 @@ main {
 }
 
 .progress-overview-title {
-    font-size: 29px;
+    font-size: var(--font-display);
     font-weight: 400;
     text-align: center;
     line-height: 1.15;
@@ -1826,7 +1847,7 @@ main {
 .progress-overview-bar {
     width: 100%;
     height: 7px;
-    margin-top: 14px;
+    margin-top: var(--space-3);
     border-radius: 999px;
     overflow: hidden;
     background: #3a3c3f;
@@ -1853,7 +1874,7 @@ main {
     align-items: center;
     justify-content: center;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-body);
     white-space: nowrap;
 }
 
@@ -1880,9 +1901,9 @@ main {
 }
 
 .progress-overview-label {
-    margin-top: 7px;
+    margin-top: var(--space-2);
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.3;
     text-align: center;
 }
@@ -1892,17 +1913,17 @@ main {
 }
 
 .year-session-card .year-session-name {
-    font-size: 17px;
+    font-size: var(--font-heading);
     line-height: 1.4;
 }
 
 .year-session-card .progress-overview-bar {
-    margin-top: 8px;
+    margin-top: var(--space-2);
     height: 6px;
 }
 
 .year-session-card .progress-overview-label {
-    margin-top: 5px;
+    margin-top: var(--space-1);
     text-align: left;
 }
 
@@ -1912,14 +1933,14 @@ main {
 .year-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: var(--space-4);
 }
 
 .year-link {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 24px;
+    padding: var(--space-6);
     box-shadow: var(--shadow);
     transition: 0.2s ease;
     display: flex;
@@ -1927,7 +1948,7 @@ main {
     justify-content: center;
     min-height: 104px;
     font-family: "Questrial", Arial, Helvetica, sans-serif;
-    font-size: 29px;
+    font-size: var(--font-display);
     font-weight: 400;
     text-align: center;
 }
@@ -1943,14 +1964,14 @@ main {
 .year-session-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: var(--space-4);
 }
 
 .year-session-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 24px;
+    padding: var(--space-6);
     box-shadow: var(--shadow);
     transition: 0.2s ease;
     display: flex;
@@ -1962,7 +1983,7 @@ main {
 .year-session-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--space-4);
     min-width: 0;
 }
 
@@ -1975,26 +1996,26 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    font-size: var(--font-display);
     flex-shrink: 0;
 }
 
 .year-session-name {
-    font-size: 17px;
+    font-size: var(--font-heading);
     font-weight: 400;
     line-height: 1.4;
 }
 
 .year-session-count {
     color: var(--muted);
-    font-size: 13px;
-    margin-top: 6px;
+    font-size: var(--font-body);
+    margin-top: var(--space-1);
 }
 
 .year-session-arrow {
     color: var(--muted);
-    font-size: 22px;
-    margin-left: 16px;
+    font-size: var(--font-heading);
+    margin-left: var(--space-4);
     flex-shrink: 0;
 }
 
@@ -2005,7 +2026,7 @@ main {
         grid;
 
     gap:
-        28px;
+        var(--space-6);
 }
 
 .all-papers-session-group {
@@ -2013,12 +2034,12 @@ main {
         grid;
 
     gap:
-        14px;
+        var(--space-3);
 }
 
 .all-papers-session-title {
     font-size:
-        22px;
+        var(--font-heading);
 
     font-weight:
         400;
@@ -2036,7 +2057,7 @@ main {
 .session-list,
 .paper-list {
     display: grid;
-    gap: 14px;
+    gap: var(--space-3);
 }
 
 .session-card,
@@ -2044,7 +2065,7 @@ main {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 15px;
-    padding: 20px;
+    padding: var(--space-4);
     box-shadow: var(--shadow);
     transition: 0.2s ease;
 }
@@ -2057,7 +2078,7 @@ main {
 
 .session-left {
     display: flex;
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
 }
 
@@ -2074,8 +2095,8 @@ main {
 
 .muted {
     color: var(--muted);
-    margin-top: 5px;
-    font-size: 13px;
+    margin-top: var(--space-1);
+    font-size: var(--font-body);
 }
 
 /* ---------------- PAPER CARDS ---------------- */
@@ -2084,7 +2105,7 @@ main {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: var(--space-4);
 }
 
 /*
@@ -2100,21 +2121,21 @@ main {
 }
 
 .paper-card.group-break {
-    margin-top: 18px;
+    margin-top: var(--space-4);
 }
 
 .paper-code {
     font-family: "JetBrains Mono", monospace;
     color: var(--muted);
-    font-size: 13px;
-    margin-top: 7px;
+    font-size: var(--font-body);
+    margin-top: var(--space-2);
     font-weight: 400;
 }
 
 .paper-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     position: relative;
 }
@@ -2122,7 +2143,7 @@ main {
 .paper-button {
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 14px;
+    padding: var(--space-2) var(--space-3);
     background: #3a3c3f;
     color: var(--text);
     cursor: pointer;
@@ -2147,7 +2168,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: var(--font-heading);
     cursor: pointer;
     flex-shrink: 0;
     text-decoration: none;
@@ -2168,24 +2189,24 @@ main {
     z-index: 100;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     max-width: 100%;
 }
 
 .paper-status {
     height: 42px;
-    padding: 0 16px;
+    padding: 0 var(--space-4);
     border: 1px dashed #646669;
     border-radius: 999px;
     background: #2c2e31;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-body);
     font-weight: 400;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: var(--space-2);
     transition: 0.15s ease;
     flex-shrink: 0;
 }
@@ -2242,19 +2263,19 @@ main {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     max-width: 100%;
 }
 
 .attempt-button,
 .attempt-summary {
     height: 42px;
-    padding: 0 14px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 999px;
     background: #2c2e31;
     color: var(--text);
-    font-size: 14px;
+    font-size: var(--font-body);
     font-weight: 400;
     cursor: pointer;
     flex-shrink: 0;
@@ -2282,7 +2303,7 @@ main {
     overflow-y: auto;
     overflow-x: hidden;
 
-    padding: 10px 12px;
+    padding: var(--space-2) var(--space-3);
 
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -2290,7 +2311,7 @@ main {
     background: #2c2e31;
     color: var(--text);
 
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.35;
 
     box-shadow:
@@ -2310,8 +2331,8 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 7px 0;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
 }
 
 .attempt-row + .attempt-row {
@@ -2331,7 +2352,7 @@ main {
     border-radius: 50%;
     background: transparent;
     color: var(--muted);
-    font-size: 18px;
+    font-size: var(--font-heading);
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -2354,7 +2375,7 @@ main {
 
     width: 320px;
     max-width: min(320px, 84vw);
-    padding: 12px;
+    padding: var(--space-3);
 
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -2366,16 +2387,16 @@ main {
 
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: var(--space-2);
 }
 
 .attempt-form-title {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .attempt-form-close {
@@ -2386,7 +2407,7 @@ main {
     border-radius: 50%;
     background: transparent;
     color: var(--muted);
-    font-size: 19px;
+    font-size: var(--font-heading);
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -2403,12 +2424,12 @@ main {
 .attempt-input {
     width: 100%;
     height: 40px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 9px;
     background: var(--card);
     color: var(--text);
-    font-size: 14px;
+    font-size: var(--font-body);
     outline: none;
     accent-color: var(--primary);
 }
@@ -2430,16 +2451,16 @@ main {
 
 .attempt-form-actions {
     display: flex;
-    gap: 7px;
+    gap: var(--space-2);
 }
 
 .attempt-save,
 .attempt-cancel {
     height: 36px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: none;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: var(--font-body);
     font-weight: 400;
     cursor: pointer;
 }
@@ -2455,8 +2476,8 @@ main {
 }
 
 .paper-login-notice {
-    margin-top: 1px;
-    font-size: 13px;
+    margin-top: var(--space-1);
+    font-size: var(--font-body);
     color: var(--muted);
 }
 
@@ -2472,10 +2493,10 @@ main {
     background: #3a3127;
     border: 1px solid var(--subdued);
     color: var(--primary);
-    padding: 14px 18px;
+    padding: var(--space-3) var(--space-4);
     border-radius: 12px;
-    margin-bottom: 22px;
-    font-size: 14px;
+    margin-bottom: var(--space-6);
+    font-size: var(--font-body);
     line-height: 1.5;
 }
 
@@ -2484,7 +2505,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 22px;
+    gap: var(--space-6);
 }
 
 .calendar-nav-arrow {
@@ -2494,7 +2515,7 @@ main {
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--muted);
-    font-size: 22px;
+    font-size: var(--font-heading);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2515,32 +2536,32 @@ main {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 28px;
+    padding: var(--space-6);
     box-shadow: var(--shadow);
 }
 
 .calendar-month-title {
     text-align: center;
-    font-size: 24px;
-    margin-bottom: 20px;
+    font-size: var(--font-display);
+    margin-bottom: var(--space-4);
     color: var(--primary);
 }
 
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .calendar-grid + .calendar-grid {
-    margin-top: 8px;
+    margin-top: var(--space-2);
 }
 
 .calendar-day-label {
     text-align: center;
     color: var(--muted);
-    font-size: 12px;
-    padding-bottom: 6px;
+    font-size: var(--font-small);
+    padding-bottom: var(--space-1);
 }
 
 .calendar-cell {
@@ -2548,10 +2569,10 @@ main {
     border: 1px solid var(--border);
     border-radius: 12px;
     background: #2f3134;
-    padding: 8px;
+    padding: var(--space-2);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     cursor: pointer;
     transition: 0.15s ease;
     overflow: hidden;
@@ -2571,14 +2592,14 @@ main {
 }
 
 .calendar-date-num {
-    font-size: 13px;
+    font-size: var(--font-body);
     color: var(--text);
 }
 
 .calendar-entry-pill {
     --calendar-entry-color: #3a3c3f;
-    font-size: 11px;
-    padding: 3px 6px;
+    font-size: var(--font-small);
+    padding: var(--space-1) var(--space-1);
     border-radius: 6px;
     background: var(--calendar-entry-color);
     color: var(--text);
@@ -2642,7 +2663,7 @@ main {
     display: none;
     width: 240px;
     max-width: calc(100vw - 20px);
-    padding: 10px;
+    padding: var(--space-2);
     background: #27292c;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -2655,25 +2676,25 @@ main {
 }
 
 .calendar-context-title {
-    padding: 5px 7px 9px;
+    padding: var(--space-1) var(--space-2) var(--space-2);
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--font-small);
     font-weight: 700;
     line-height: 1.35;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 6px;
+    margin-bottom: var(--space-1);
 }
 
 .calendar-context-action {
     width: 100%;
     border: 1px solid transparent;
     border-radius: 8px;
-    padding: 9px 10px;
+    padding: var(--space-2) var(--space-2);
     background: transparent;
     color: var(--text);
     text-align: left;
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .calendar-context-action:hover {
@@ -2689,26 +2710,26 @@ main {
 
 .calendar-context-move {
     display: grid;
-    gap: 7px;
-    padding: 7px 0;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
 }
 
 .calendar-context-move label {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--font-small);
 }
 
 .calendar-context-move-row {
     display: flex;
-    gap: 6px;
+    gap: var(--space-1);
 }
 
 .calendar-context-date {
     min-width: 0;
     flex: 1;
     height: 34px;
-    padding: 0 8px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--border);
     border-radius: 8px;
     background: #3a3c3f;
@@ -2730,8 +2751,8 @@ main {
 .calendar-context-colours {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-    padding: 7px;
+    gap: var(--space-1);
+    padding: var(--space-2);
 }
 
 .calendar-context-colour {
@@ -2772,7 +2793,7 @@ main {
     align-items: center;
     justify-content: center;
     z-index: 500;
-    padding: 20px;
+    padding: var(--space-4);
 }
 
 .calendar-day-modal.open {
@@ -2783,7 +2804,7 @@ main {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 22px;
+    padding: var(--space-6);
     width: min(420px, 100%);
     max-height: 80vh;
     overflow-y: auto;
@@ -2792,14 +2813,14 @@ main {
 
 .calendar-modal-entries {
     display: grid;
-    gap: 4px;
-    margin: 14px 0;
+    gap: var(--space-1);
+    margin: var(--space-3) 0;
 }
 
 .calendar-add-form {
     display: flex;
-    gap: 8px;
-    margin-top: 10px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
 }
 
 .calendar-add-form .attempt-input {
@@ -2807,8 +2828,8 @@ main {
 }
 
 .calendar-modal-error {
-    margin-top: 8px;
-    font-size: 12px;
+    margin-top: var(--space-2);
+    font-size: var(--font-small);
     color: var(--primary);
     min-height: 14px;
 }
@@ -2817,25 +2838,25 @@ main {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 18px;
-    margin-bottom: 16px;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
 }
 
 .calendar-tabs {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
 }
 
 .calendar-tab {
     height: 38px;
-    padding: 0 15px;
+    padding: 0 var(--space-4);
     border: 1px solid var(--border);
     border-radius: 9px;
     background: #3a3c3f;
     color: var(--muted);
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--font-body);
     transition:
         background 0.15s ease,
         color 0.15s ease,
@@ -2864,12 +2885,12 @@ main {
 .calendar-help-box {
     position: relative;
     width: min(300px, 100%);
-    padding: 11px 38px 11px 13px;
+    padding: var(--space-3) var(--space-8) var(--space-3) var(--space-3);
     border: 1px solid var(--border);
     border-radius: 12px;
     background: #2c2e31;
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--font-small);
     line-height: 1.5;
     box-shadow: var(--shadow);
     transition:
@@ -2885,13 +2906,13 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .calendar-help-box strong {
     display: block;
     color: var(--text);
-    font-size: 11px;
+    font-size: var(--font-small);
     font-weight: 400;
 }
 
@@ -2906,7 +2927,7 @@ main {
     background: transparent;
     color: var(--muted);
     cursor: pointer;
-    font-size: 17px;
+    font-size: var(--font-heading);
     line-height: 1;
     display: flex;
     align-items: center;
@@ -2930,9 +2951,9 @@ main {
 }
 
 .calendar-mode-note {
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     text-align: center;
 }
 
@@ -2991,7 +3012,7 @@ main {
     bottom: 24px;
     z-index: 1900;
     width: min(560px, calc(100vw - 40px));
-    padding: 13px 14px;
+    padding: var(--space-3) var(--space-3);
     border: 1px solid var(--border);
     border-radius: 13px;
     background: #2c2e31;
@@ -3001,7 +3022,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: var(--space-3);
     transform: translate(-50%, 20px);
     opacity: 0;
     animation: completionToastIn 0.28s ease forwards;
@@ -3017,7 +3038,7 @@ main {
 .completion-toast-message {
     min-width: 0;
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1.4;
 }
 
@@ -3025,11 +3046,11 @@ main {
     flex-shrink: 0;
     border: none;
     border-radius: 8px;
-    padding: 9px 12px;
+    padding: var(--space-2) var(--space-3);
     background: var(--primary);
     color: white;
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--font-small);
 }
 
 .completion-toast-button:hover {
@@ -3081,7 +3102,7 @@ body:has(.native-pdf-page) main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 8px 24px;
+    padding: var(--space-2) var(--space-6);
     overflow: visible;
 }
 
@@ -3106,7 +3127,7 @@ body:has(.native-pdf-page) main {
     box-shadow: var(--shadow);
     aspect-ratio: auto;
     max-height: none;
-    margin-bottom: 48px;
+    margin-bottom: var(--space-12);
 }
 
 .native-pdf-window iframe {
@@ -3125,7 +3146,7 @@ body:has(.native-pdf-page) main {
 
     body:has(.native-pdf-page) main {
         height: calc(100dvh - 96px);
-        padding: 6px 10px;
+        padding: var(--space-1) var(--space-2);
         overflow: hidden;
     }
 
@@ -3144,8 +3165,8 @@ body:has(.native-pdf-page) main {
     align-items: center;
     min-height: 34px;
     flex-shrink: 0;
-    margin-bottom: 8px;
-    gap: 10px;
+    margin-bottom: var(--space-2);
+    gap: var(--space-2);
 }
 
 .native-pdf-return {
@@ -3153,12 +3174,12 @@ body:has(.native-pdf-page) main {
     align-items: center;
     justify-content: center;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 8px;
     background: transparent;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -3175,12 +3196,12 @@ body:has(.native-pdf-page) main {
     align-items: center;
     justify-content: center;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 8px;
     background: #3a3c3f;
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -3195,7 +3216,7 @@ body:has(.native-pdf-page) main {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .native-pdf-mark-scheme,
@@ -3205,12 +3226,12 @@ body:has(.native-pdf-page) main {
     align-items: center;
     justify-content: center;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border);
     border-radius: 8px;
     background: #3a3c3f;
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -3230,7 +3251,7 @@ body:has(.native-pdf-page) main {
     width: 100vw;
     height: 100vh;
     min-height: 0;
-    padding: 12px 24px;
+    padding: var(--space-3) var(--space-6);
     background: var(--bg);
 }
 
@@ -3245,7 +3266,7 @@ body:has(.native-pdf-page) main {
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: var(--space-4);
     background: rgba(0, 0, 0, 0.55);
 }
 
@@ -3257,7 +3278,7 @@ body:has(.native-pdf-page) main {
     width: min(680px, 100%);
     max-height: min(80vh, 720px);
     overflow-y: auto;
-    padding: 20px;
+    padding: var(--space-4);
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--card);
@@ -3268,19 +3289,19 @@ body:has(.native-pdf-page) main {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
 }
 
 .mcq-scan-title {
     color: var(--primary);
-    font-size: 22px;
+    font-size: var(--font-heading);
 }
 
 .mcq-scan-paper {
-    margin-top: 5px;
+    margin-top: var(--space-1);
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: var(--font-small);
 }
 
 .mcq-scan-close {
@@ -3292,7 +3313,7 @@ body:has(.native-pdf-page) main {
     border-radius: 50%;
     background: transparent;
     color: var(--muted);
-    font-size: 22px;
+    font-size: var(--font-heading);
     line-height: 1;
     cursor: pointer;
 }
@@ -3303,13 +3324,13 @@ body:has(.native-pdf-page) main {
 }
 
 .mcq-scan-status {
-    margin-top: 16px;
-    padding: 10px 12px;
+    margin-top: var(--space-4);
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
     border-radius: 10px;
     background: #3a3c3f;
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .mcq-scan-status.success {
@@ -3324,23 +3345,23 @@ body:has(.native-pdf-page) main {
 }
 
 .mcq-scan-answer-preview {
-    margin-top: 12px;
+    margin-top: var(--space-3);
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.6;
     word-break: break-word;
 }
 
 .mcq-scan-output {
-    margin: 12px 0 0;
-    padding: 12px;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3);
     border: 1px solid var(--border);
     border-radius: 10px;
     background: #242528;
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: var(--font-small);
     line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -3350,21 +3371,21 @@ body:has(.native-pdf-page) main {
 
 .mark-page {
     width: min(1400px, 100%);
-    margin: -30px auto 0;
+    margin: calc(var(--space-8) * -1) auto 0;
 }
 
 .mark-page-header {
-    margin-bottom: 22px;
+    margin-bottom: var(--space-6);
 }
 
 .mark-page-header .native-pdf-return {
-    margin-bottom: 30px;
+    margin-bottom: var(--space-8);
 }
 
 .mark-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 20px;
+    gap: var(--space-4);
     align-items: stretch;
     min-height: 650px;
     height: calc(100dvh - 230px);
@@ -3377,7 +3398,7 @@ body:has(.native-pdf-page) main {
 
 .mark-controls-panel {
     overflow-y: auto;
-    padding-right: 4px;
+    padding-right: var(--space-1);
 }
 
 .mark-card,
@@ -3389,7 +3410,7 @@ body:has(.native-pdf-page) main {
 }
 
 .mark-card {
-    padding: 24px;
+    padding: var(--space-6);
 }
 
 .mark-pdf-card {
@@ -3411,16 +3432,16 @@ body:has(.native-pdf-page) main {
 .mark-paper-meta {
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
-    margin-bottom: 22px;
+    font-size: var(--font-small);
+    margin-bottom: var(--space-6);
     overflow-wrap: anywhere;
 }
 
 .mark-answer-label {
     display: block;
     color: var(--text);
-    font-size: 14px;
-    margin-bottom: 8px;
+    font-size: var(--font-body);
+    margin-bottom: var(--space-2);
 }
 
 .mark-answer-entry {
@@ -3431,14 +3452,14 @@ body:has(.native-pdf-page) main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 14px;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
 }
 
 .mark-answer-mode-toggle {
     display: flex;
-    gap: 5px;
-    padding: 4px;
+    gap: var(--space-1);
+    padding: var(--space-1);
     border: 1px solid var(--border);
     border-radius: 10px;
     background: #242528;
@@ -3446,12 +3467,12 @@ body:has(.native-pdf-page) main {
 
 .mark-answer-mode-button {
     height: 32px;
-    padding: 0 11px;
+    padding: 0 var(--space-3);
     border: none;
     border-radius: 7px;
     background: transparent;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     cursor: pointer;
 }
 
@@ -3467,7 +3488,7 @@ body:has(.native-pdf-page) main {
 
 .mark-question-grid {
     display: grid;
-    gap: 9px;
+    gap: var(--space-2);
 }
 
 .mark-question-grid[hidden],
@@ -3479,8 +3500,8 @@ body:has(.native-pdf-page) main {
     display: grid;
     grid-template-columns: 82px minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
-    padding: 9px 10px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     border: 1px solid var(--border);
     border-radius: 10px;
     background: #242528;
@@ -3488,14 +3509,14 @@ body:has(.native-pdf-page) main {
 
 .mark-question-number {
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     white-space: nowrap;
 }
 
 .mark-question-options {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--space-1);
 }
 
 .mark-answer-option {
@@ -3505,7 +3526,7 @@ body:has(.native-pdf-page) main {
     background: #3a3c3f;
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: var(--font-body);
     cursor: pointer;
     transition:
         background 0.15s ease,
@@ -3537,7 +3558,7 @@ body:has(.native-pdf-page) main {
 .mark-answer-input {
     width: 100%;
     min-height: 170px;
-    padding: 14px;
+    padding: var(--space-3);
     border: 1px solid var(--border);
     border-radius: 12px;
     background: #242528;
@@ -3545,7 +3566,7 @@ body:has(.native-pdf-page) main {
     outline: none;
     resize: vertical;
     font-family: "JetBrains Mono", monospace;
-    font-size: 16px;
+    font-size: var(--font-heading);
     line-height: 1.6;
     text-transform: uppercase;
 }
@@ -3556,21 +3577,21 @@ body:has(.native-pdf-page) main {
 }
 
 .mark-answer-help {
-    margin-top: 8px;
+    margin-top: var(--space-2);
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.5;
 }
 
 .mark-submit {
     width: 100%;
-    margin-top: 18px;
+    margin-top: var(--space-4);
     height: 44px;
     border: 1px solid var(--primary);
     border-radius: 10px;
     background: var(--primary);
     color: white;
-    font-size: 14px;
+    font-size: var(--font-body);
     cursor: pointer;
 }
 
@@ -3586,14 +3607,14 @@ body:has(.native-pdf-page) main {
 
 .mark-status {
     position: relative;
-    margin-top: 14px;
-    padding: 32px 14px 12px;
+    margin-top: var(--space-3);
+    padding: var(--space-8) var(--space-3) var(--space-3);
     border: 1px solid #4b4d50;
     border-radius: 10px;
     background: #242528;
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1.4;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.03),
@@ -3607,7 +3628,7 @@ body:has(.native-pdf-page) main {
     left: 12px;
     color: var(--muted);
     font-family: "Questrial", Arial, Helvetica, sans-serif;
-    font-size: 11px;
+    font-size: var(--font-small);
     letter-spacing: 0.4px;
     text-transform: lowercase;
 }
@@ -3625,8 +3646,8 @@ body:has(.native-pdf-page) main {
 
 .mark-result {
     position: relative;
-    margin-top: 14px;
-    padding: 36px 20px 18px;
+    margin-top: var(--space-3);
+    padding: var(--space-8) var(--space-4) var(--space-4);
     border: 1px solid var(--subdued);
     border-radius: 14px;
     background: #3a3127;
@@ -3642,43 +3663,43 @@ body:has(.native-pdf-page) main {
     top: 12px;
     left: 14px;
     color: var(--subdued);
-    font-size: 11px;
+    font-size: var(--font-small);
     letter-spacing: 0.4px;
 }
 
 .mark-result-score {
     color: var(--primary);
-    font-size: 42px;
+    font-size: var(--font-display);
     line-height: 1.1;
 }
 
 .mark-result-detail {
-    margin-top: 7px;
+    margin-top: var(--space-2);
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .mark-answer-review {
-    margin-top: 18px;
-    padding-top: 16px;
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
     border-top: 1px solid rgba(147, 107, 60, 0.45);
     text-align: left;
 }
 
 .mark-answer-review-title {
-    margin-bottom: 9px;
+    margin-bottom: var(--space-2);
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--font-small);
     letter-spacing: 0.2px;
 }
 
 .mark-answer-review-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--space-1);
     max-height: 220px;
     overflow-y: auto;
-    padding-right: 2px;
+    padding-right: var(--space-1);
     scrollbar-width: thin;
     scrollbar-color: #646669 #3a3127;
 }
@@ -3700,8 +3721,8 @@ body:has(.native-pdf-page) main {
     display: grid;
     grid-template-columns: 38px 1fr;
     align-items: center;
-    gap: 8px;
-    padding: 8px 9px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     border: 1px solid var(--border);
     border-radius: 9px;
     background: #2c2e31;
@@ -3721,14 +3742,14 @@ body:has(.native-pdf-page) main {
 .mark-answer-review-number {
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: var(--font-small);
 }
 
 .mark-answer-review-answer {
     min-width: 0;
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.35;
 }
 
@@ -3775,7 +3796,7 @@ body:has(.native-pdf-page) main {
 @media (max-width: 700px) {
 
     .mark-card {
-        padding: 18px;
+        padding: var(--space-4);
     }
 
     .mark-answer-input {
@@ -3790,7 +3811,7 @@ body:has(.native-pdf-page) main {
     background: var(--card);
     border: 1px dashed var(--border);
     border-radius: 15px;
-    padding: 50px 20px;
+    padding: var(--space-12) var(--space-4);
     text-align: center;
     color: var(--muted);
 }
@@ -3799,17 +3820,17 @@ body:has(.native-pdf-page) main {
 
 footer {
     text-align: center;
-    padding: 35px;
+    padding: var(--space-8);
     border-top: 1px solid var(--border);
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 /* ---------------- HOME PAGE DESKTOP LAYOUT ---------------- */
 
 .home-page {
     min-height: calc(100dvh - 118px);
-    padding-top: 8px;
+    padding-top: var(--space-2);
     overflow: hidden;
 }
 
@@ -3823,14 +3844,14 @@ footer {
 
 .home-page .hero {
     width: 100%;
-    margin-bottom: 30px;
+    margin-bottom: var(--space-8);
     text-align: center;
 }
 
 .home-page .hero h1 {
-    font-size: clamp(38px, 4.5vw, 54px);
+    font-size: var(--font-display);
     letter-spacing: -2px;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
     line-height: 1.12;
     min-height: 1.12em;
 }
@@ -3838,7 +3859,7 @@ footer {
 .home-page .typing-cursor {
     color: var(--text);
     display: inline-block;
-    margin-left: 2px;
+    margin-left: var(--space-1);
     animation: typingCursor 0.8s steps(1, end) infinite;
 }
 
@@ -3856,14 +3877,14 @@ footer {
 }
 
 .home-page .hero p {
-    font-size: 13px;
+    font-size: var(--font-body);
     line-height: 1.35;
-    margin-top: 3px;
+    margin-top: var(--space-1);
 }
 
 .home-page .version {
-    margin-top: 7px;
-    font-size: 11px;
+    margin-top: var(--space-2);
+    font-size: var(--font-small);
 }
 
 .home-page .subject-grid.subjects-loading {
@@ -3878,7 +3899,7 @@ footer {
     align-items: center;
     justify-content: center;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-body);
     pointer-events: none;
 }
 
@@ -3891,7 +3912,7 @@ footer {
     margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: var(--space-4);
 }
 
 .home-page .subject-card {
@@ -3899,7 +3920,7 @@ footer {
     height: 145px;
     min-height: 145px;
     border-radius: 14px;
-    padding: 18px;
+    padding: var(--space-4);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -3910,14 +3931,14 @@ footer {
 .guide-page {
     max-width: 1080px;
     margin: 0 auto;
-    padding-bottom: 30px;
+    padding-bottom: var(--space-8);
 }
 
 .guide-hero {
     position: relative;
     overflow: hidden;
     min-height: 390px;
-    padding: 42px 46px;
+    padding: var(--space-12) var(--space-12);
     border: 1px solid #42454a;
     background:
         radial-gradient(circle at 85% 12%, rgba(255, 150, 79, 0.15), transparent 30%),
@@ -3942,7 +3963,7 @@ footer {
     z-index: 1;
     color: var(--primary);
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: var(--font-small);
     letter-spacing: 1.2px;
 }
 
@@ -3950,9 +3971,9 @@ footer {
     position: relative;
     z-index: 1;
     max-width: 800px;
-    margin-top: 24px;
+    margin-top: var(--space-6);
     color: #f0f0eb;
-    font-size: clamp(46px, 6vw, 82px);
+    font-size: var(--font-display);
     font-weight: 400;
     letter-spacing: -4px;
     line-height: 0.98;
@@ -3966,9 +3987,9 @@ footer {
     position: relative;
     z-index: 1;
     max-width: 560px;
-    margin-top: 24px;
+    margin-top: var(--space-6);
     color: #aeb0ad;
-    font-size: 17px;
+    font-size: var(--font-heading);
     line-height: 1.55;
 }
 
@@ -3977,16 +3998,16 @@ footer {
     z-index: 1;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 30px;
+    gap: var(--space-2);
+    margin-top: var(--space-8);
 }
 
 .guide-jump-links a {
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid #44474b;
     border-radius: 999px;
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--font-body);
     transition: 0.2s ease;
 }
 
@@ -3996,9 +4017,9 @@ footer {
 }
 
 .guide-section {
-    scroll-margin-top: 28px;
-    margin-top: 20px;
-    padding: 38px 42px;
+    scroll-margin-top: var(--space-6);
+    margin-top: var(--space-4);
+    padding: var(--space-8) var(--space-12);
     border: 1px solid var(--border);
     background: #292b2e;
 }
@@ -4006,21 +4027,21 @@ footer {
 .guide-section-heading {
     display: grid;
     grid-template-columns: 86px 1fr;
-    gap: 20px;
+    gap: var(--space-4);
     align-items: start;
-    margin-bottom: 30px;
+    margin-bottom: var(--space-8);
 }
 
 .guide-number {
     color: var(--primary);
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    padding-top: 7px;
+    font-size: var(--font-body);
+    padding-top: var(--space-2);
 }
 
 .guide-section h2 {
     color: #f0f0eb;
-    font-size: clamp(30px, 4vw, 46px);
+    font-size: var(--font-display);
     font-weight: 400;
     letter-spacing: -2px;
     line-height: 1;
@@ -4028,7 +4049,7 @@ footer {
 
 .guide-section-heading p {
     max-width: 650px;
-    margin-top: 12px;
+    margin-top: var(--space-3);
     color: #9b9da0;
     line-height: 1.55;
 }
@@ -4036,23 +4057,23 @@ footer {
 .guide-card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--space-3);
 }
 
 .guide-card {
     min-height: 190px;
-    padding: 24px;
+    padding: var(--space-6);
     border: 1px solid #3f4246;
     background: #1d1f22;
 }
 
 .guide-card h3 {
-    margin-top: 18px;
+    margin-top: var(--space-4);
 }
 
 .guide-example {
-    margin-top: 20px;
-    padding: 14px;
+    margin-top: var(--space-4);
+    padding: var(--space-3);
     border: 1px solid #383b3f;
     background: #191b1e;
 }
@@ -4063,12 +4084,12 @@ footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--space-2);
 }
 
 .guide-example-row {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: var(--font-small);
     color: #aeb0ad;
 }
 
@@ -4078,7 +4099,7 @@ footer {
 
 .guide-example-progress {
     height: 6px;
-    margin-top: 12px;
+    margin-top: var(--space-3);
     background: #303236;
     border: 1px solid #3b3e42;
 }
@@ -4089,17 +4110,17 @@ footer {
 }
 
 .guide-example-meta {
-    margin-top: 6px;
+    margin-top: var(--space-1);
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--font-small);
 }
 
 .guide-example-attempt {
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
     border-top: 1px solid #34373b;
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--font-small);
 }
 
 .guide-example-attempt span {
@@ -4110,23 +4131,23 @@ footer {
 .guide-calendar-head {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: var(--space-1);
+    margin-bottom: var(--space-1);
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 9px;
+    font-size: var(--font-small);
     text-align: center;
 }
 
 .guide-calendar-days {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
+    gap: var(--space-1);
 }
 
 .guide-calendar-day {
     min-height: 63px;
-    padding: 6px;
+    padding: var(--space-1);
     border: 1px solid #34373b;
     background: #202226;
     overflow: hidden;
@@ -4135,15 +4156,15 @@ footer {
 .guide-calendar-day > span {
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 9px;
+    font-size: var(--font-small);
 }
 
 .guide-calendar-pill {
-    margin-top: 7px;
-    padding: 3px 4px;
+    margin-top: var(--space-2);
+    padding: var(--space-1) var(--space-1);
     border-radius: 4px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 8px;
+    font-size: var(--font-small);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4167,27 +4188,27 @@ footer {
 
 .guide-mcq-question {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
 }
 
 .guide-mcq-question > span {
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: var(--font-small);
 }
 
 .guide-mcq-options {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    gap: var(--space-1);
 }
 
 .guide-mcq-options span {
-    padding: 7px 4px;
+    padding: var(--space-2) var(--space-1);
     border: 1px solid #3b3e42;
     background: #2b2d30;
     color: var(--muted);
-    font-size: 11px;
+    font-size: var(--font-small);
     text-align: center;
 }
 
@@ -4200,12 +4221,12 @@ footer {
 .guide-mcq-result {
     display: flex;
     justify-content: space-between;
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
     border-top: 1px solid #34373b;
     color: var(--primary);
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: var(--font-small);
 }
 
 
@@ -4213,30 +4234,30 @@ footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 9px 10px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     border: 1px solid #3b3e42;
     background: #242629;
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: var(--font-small);
 }
 
 .guide-search-button {
     color: var(--primary);
-    font-size: 14px;
+    font-size: var(--font-body);
 }
 
 .guide-search-result {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 7px;
-    padding: 8px 10px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     border: 1px solid #34373b;
     background: #202226;
     color: var(--muted);
-    font-size: 10px;
+    font-size: var(--font-small);
 }
 
 .guide-search-result span:last-child {
@@ -4246,20 +4267,20 @@ footer {
 
 .guide-account-example {
     display: grid;
-    gap: 7px;
+    gap: var(--space-2);
 }
 
 .guide-account-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 7px 9px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2);
     border: 1px solid #34373b;
     background: #202226;
     color: var(--muted);
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: var(--font-small);
 }
 
 .guide-account-item strong {
@@ -4275,21 +4296,21 @@ footer {
     border: 1px solid rgba(255, 150, 79, 0.45);
     border-radius: 9px;
     color: var(--primary);
-    font-size: 17px;
+    font-size: var(--font-heading);
 }
 
 .guide-card h3 {
-    margin-top: 18px;
+    margin-top: var(--space-4);
     color: #ecece7;
-    font-size: 21px;
+    font-size: var(--font-heading);
     font-weight: 400;
     letter-spacing: -0.8px;
 }
 
 .guide-card p {
-    margin-top: 9px;
+    margin-top: var(--space-2);
     color: #999b9e;
-    font-size: 14px;
+    font-size: var(--font-body);
     line-height: 1.55;
 }
 
@@ -4297,13 +4318,13 @@ footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    padding: 22px 24px;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-6);
     border: 1px solid #45484c;
     background: #202225;
     color: #c2c3bf;
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: var(--font-body);
 }
 
 .guide-path strong {
@@ -4318,16 +4339,16 @@ footer {
 .guide-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 28px;
-    margin-top: 22px;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-6);
     list-style: none;
 }
 
 .guide-list li {
     position: relative;
-    padding-left: 20px;
+    padding-left: var(--space-4);
     color: #a7a8a6;
-    font-size: 14px;
+    font-size: var(--font-body);
     line-height: 1.5;
 }
 
@@ -4339,12 +4360,12 @@ footer {
 }
 
 .guide-callout {
-    margin-top: 20px;
-    padding: 18px 20px;
+    margin-top: var(--space-4);
+    padding: var(--space-4) var(--space-4);
     border-left: 2px solid var(--primary);
     background: #302b27;
     color: #bcbcb6;
-    font-size: 14px;
+    font-size: var(--font-body);
     line-height: 1.55;
 }
 
@@ -4352,33 +4373,33 @@ footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    margin-top: 20px;
-    padding: 32px 38px;
+    gap: var(--space-6);
+    margin-top: var(--space-4);
+    padding: var(--space-8) var(--space-8);
     border: 1px solid var(--subdued);
     background: linear-gradient(110deg, #352d26, #242629);
 }
 
 .guide-start h2 {
     color: #f0f0eb;
-    font-size: 30px;
+    font-size: var(--font-display);
     font-weight: 400;
     letter-spacing: -1px;
 }
 
 .guide-start p {
-    margin-top: 7px;
+    margin-top: var(--space-2);
     color: #a5a49f;
-    font-size: 14px;
+    font-size: var(--font-body);
 }
 
 .guide-start a {
     flex: none;
-    padding: 11px 15px;
+    padding: var(--space-3) var(--space-4);
     border-radius: 9px;
     background: var(--primary);
     color: white;
-    font-size: 14px;
+    font-size: var(--font-body);
 }
 
 .guide-start a:hover {
@@ -4388,7 +4409,7 @@ footer {
 @media (max-width: 700px) {
     .guide-hero,
     .guide-section {
-        padding: 28px 24px;
+        padding: var(--space-6) var(--space-6);
     }
 
     .guide-section-heading,
@@ -4398,40 +4419,40 @@ footer {
     }
 
     .guide-section-heading {
-        gap: 8px;
+        gap: var(--space-2);
     }
 
     .guide-calendar-days,
 .guide-calendar-head {
-    gap: 3px;
+    gap: var(--space-1);
 }
 
 .guide-calendar-day {
     min-height: 58px;
-    padding: 4px;
+    padding: var(--space-1);
 }
 
 .guide-calendar-pill {
-    font-size: 7px;
+    font-size: var(--font-small);
 }
 
     .guide-start {
         align-items: flex-start;
         flex-direction: column;
-        padding: 28px 24px;
+        padding: var(--space-6) var(--space-6);
     }
 }
 
 .home-page .subject-card h2 {
-    margin-top: 11px;
-    font-size: 20px;
+    margin-top: var(--space-3);
+    font-size: var(--font-heading);
 }
 
 .home-page .card-icon {
     width: 46px;
     height: 46px;
     border-radius: 12px;
-    font-size: 20px;
+    font-size: var(--font-heading);
     flex-shrink: 0;
 }
 
@@ -4441,8 +4462,8 @@ footer {
 }
 
 .home-page .subject-card .muted {
-    margin-top: 4px;
-    font-size: 12px;
+    margin-top: var(--space-1);
+    font-size: var(--font-small);
 }
 
 body:has(.home-page) {
@@ -4452,7 +4473,7 @@ body:has(.home-page) {
 body:has(.home-page) main {
     min-height: calc(100dvh - 118px);
     overflow: hidden;
-    padding-bottom: 8px;
+    padding-bottom: var(--space-2);
 }
 
 body:has(.home-page) footer {
@@ -4461,7 +4482,7 @@ body:has(.home-page) footer {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 10px 20px;
+    padding: var(--space-2) var(--space-4);
     height: 40px;
     background: var(--bg);
     border-top: 1px solid var(--border);
@@ -4473,7 +4494,7 @@ body:has(.home-page) footer {
 @media (max-width: 700px) {
 
     main {
-        padding: 40px 16px 60px;
+        padding: var(--space-8) var(--space-4) var(--space-12);
     }
 
     .subject-grid,
@@ -4490,11 +4511,11 @@ body:has(.home-page) footer {
     }
 
     .year-session-card {
-        padding: 20px;
+        padding: var(--space-4);
     }
 
     .year-session-name {
-        font-size: 16px;
+        font-size: var(--font-heading);
     }
 
     .progress-overview-content {
@@ -4502,7 +4523,7 @@ body:has(.home-page) footer {
     }
 
     .progress-overview-title {
-        font-size: 27px;
+        font-size: var(--font-display);
     }
 
     .year-session-card .progress-overview-content {
@@ -4537,11 +4558,11 @@ body:has(.home-page) footer {
     }
 
     .nav-actions {
-        gap: 10px;
+        gap: var(--space-2);
     }
 
     .nav-account {
-        font-size: 12px;
+        font-size: var(--font-small);
     }
 
     .calendar-shell {
@@ -4554,15 +4575,96 @@ body:has(.home-page) footer {
     }
 
     .calendar-card {
-        padding: 18px;
+        padding: var(--space-4);
         width: 100%;
     }
 
     .calendar-cell {
         min-height: 72px;
-        padding: 6px;
+        padding: var(--space-1);
     }
 
+}
+
+
+/* ============================================================
+   SHARED DESIGN SYSTEM
+   Centralized rules applied consistently across generated pages.
+   ============================================================ */
+
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    color: var(--text);
+    font-size: var(--font-body);
+    text-transform: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--heading) !important;
+    text-transform: lowercase;
+}
+
+h1 {
+    font-size: var(--font-display) !important;
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-size: var(--font-heading) !important;
+}
+
+small,
+.muted,
+[class~="muted"],
+.subject-code,
+.paper-code,
+.paper-attempts,
+.progress-overview-label,
+.paper-status,
+.paper-search input::placeholder {
+    color: var(--muted);
+}
+
+*,
+*::before,
+*::after {
+    border-radius: 0 !important;
+}
+
+:where([class*="card"], [class*="panel"], [class*="tile"]) {
+    border-radius: var(--radius-card) !important;
+}
+
+:where(button, input, select, textarea, [role="button"], [class*="button"], [class*="control"], [class*="tab"], [class*="-btn"]) {
+    border-radius: var(--radius-control) !important;
+}
+
+:where(.primary, button.primary, a.primary, .paper-button.primary, .auth-submit, [class*="submit"]) {
+    color: var(--button-text) !important;
+}
+
+:where(.page-header h1, .back, .breadcrumb-item:hover, .subject-card h2, .category-card h2, .progress-overview-title) {
+    color: var(--heading) !important;
+}
+
+:where(.paper-search input, .auth-field input, input, select, textarea) {
+    color: var(--text);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 `;
