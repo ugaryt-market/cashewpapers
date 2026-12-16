@@ -7023,7 +7023,7 @@ function generateHome(subjects, database) {
             for (const [year, sessions] of Object.entries(subjectData?.years || {})) {
                 for (const session of Object.values(sessions || {})) {
                     for (const paper of Object.values(session.papers || {})) {
-                        progressKeys.push([subject.code, session.categoryKey || "", year, session.sessionCode, paper.paper].join("-"));
+                        progressKeys.push([subject.code, hasCategories(key) ? inferFlatCategory(key, paper.paper) : "", year, session.sessionCode, paper.paper].join("-"));
                     }
                 }
             }
@@ -7050,7 +7050,7 @@ function generateHome(subjects, database) {
 
                 <div class="muted">Cambridge ${subject.code}</div>
                 <div class="subject-card-progress">
-                    <div class="subject-card-progress-track"><div class="subject-card-progress-fill" data-overview-progress-fill></div></div>
+                    <div class="subject-card-progress-track" role="progressbar" aria-label="${subject.name} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="subject-card-progress-fill" data-overview-progress-fill></div></div>
                     <div class="subject-card-progress-label" data-overview-progress-label>0/${progressKeys.length} papers completed</div>
                 </div>
             </a>
@@ -10131,6 +10131,7 @@ function generatePdfReaderPage() {
     let pdfDocument = null;
     let currentPage = 1;
     let zoom = 1;
+    let fitScale = 1;
     let renderTask = null;
 
     async function renderCurrentPage() {
@@ -10138,7 +10139,11 @@ function generatePdfReaderPage() {
         if (renderTask) { try { renderTask.cancel(); } catch (_) {} }
         const page = await pdfDocument.getPage(currentPage);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: zoom * dpr });
+        if (currentPage === 1 && zoom === 1 && pdfWindow) {
+            const natural = page.getViewport({ scale: 1 });
+            fitScale = Math.min(1, Math.max(0.35, (pdfWindow.clientWidth - 32) / natural.width));
+        }
+        const viewport = page.getViewport({ scale: zoom * fitScale * dpr });
         const context = canvas.getContext("2d", { alpha: false });
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
