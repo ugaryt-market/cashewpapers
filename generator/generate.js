@@ -3255,6 +3255,99 @@ body:has(.native-pdf-page) main {
     border-color: var(--subdued);
 }
 
+.native-pdf-grade-boundaries-panel {
+    width: 100%;
+    flex: 0 0 auto;
+    margin-bottom: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #303236;
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.native-pdf-grade-boundaries-panel[hidden] {
+    display: none !important;
+}
+
+.native-pdf-grade-boundaries-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.native-pdf-grade-boundaries-session {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.native-pdf-grade-boundaries-component {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--font-body);
+    font-weight: 600;
+}
+
+.native-pdf-grade-boundaries-close {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--font-small);
+    cursor: pointer;
+}
+
+.native-pdf-grade-boundaries-close:hover {
+    border-color: var(--subdued);
+    color: var(--text);
+    background: #3a3c3f;
+}
+
+.native-pdf-grade-boundaries-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.native-pdf-grade-boundaries-table th,
+.native-pdf-grade-boundaries-table td {
+    padding: 9px 6px;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.native-pdf-grade-boundaries-table th {
+    color: var(--muted);
+    font-size: var(--font-small);
+    font-weight: 600;
+}
+
+.native-pdf-grade-boundaries-table td {
+    color: var(--text);
+    font-size: var(--font-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.native-pdf-grade-boundaries-message {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--font-body);
+    line-height: 1.5;
+}
+
+.native-pdf-controls,
+.native-pdf-control-actions {
+    flex-wrap: wrap;
+}
+
 
 /* ---------------- PDF FULLSCREEN ---------------- */
 
@@ -10416,9 +10509,49 @@ function generatePdfReaderPage() {
                             go to fullscreen
                         </a>
 
+                        <button
+                            type="button"
+                            class="native-pdf-mark-scheme"
+                            id="nativePdfGradeBoundaries"
+                            aria-controls="nativePdfGradeBoundariesPanel"
+                            aria-expanded="false"
+                        >
+                            grade boundaries
+                        </button>
+
                     </div>
 
                 </div>
+
+                <section
+                    class="native-pdf-grade-boundaries-panel"
+                    id="nativePdfGradeBoundariesPanel"
+                    aria-live="polite"
+                    hidden
+                >
+                    <div class="native-pdf-grade-boundaries-heading">
+                        <div>
+                            <p
+                                class="native-pdf-grade-boundaries-session"
+                                id="nativePdfGradeBoundariesSession"
+                            ></p>
+                            <p
+                                class="native-pdf-grade-boundaries-component"
+                                id="nativePdfGradeBoundariesComponent"
+                            >Component thresholds</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="native-pdf-grade-boundaries-close"
+                            id="nativePdfGradeBoundariesClose"
+                        >
+                            close
+                        </button>
+                    </div>
+
+                    <div id="nativePdfGradeBoundariesContent"></div>
+                </section>
 
                 <div class="native-pdf-window">
 
@@ -10501,6 +10634,38 @@ function generatePdfReaderPage() {
             "nativePdfSourceFile"
         );
 
+    const gradeBoundariesButton =
+        document.getElementById(
+            "nativePdfGradeBoundaries"
+        );
+
+    const gradeBoundariesPanel =
+        document.getElementById(
+            "nativePdfGradeBoundariesPanel"
+        );
+
+    const gradeBoundariesSession =
+        document.getElementById(
+            "nativePdfGradeBoundariesSession"
+        );
+
+    const gradeBoundariesComponent =
+        document.getElementById(
+            "nativePdfGradeBoundariesComponent"
+        );
+
+    const gradeBoundariesContent =
+        document.getElementById(
+            "nativePdfGradeBoundariesContent"
+        );
+
+    const gradeBoundariesClose =
+        document.getElementById(
+            "nativePdfGradeBoundariesClose"
+        );
+
+    let gradeBoundaryDatabasePromise = null;
+
 
     function hideMarkButton() {
 
@@ -10540,12 +10705,22 @@ function generatePdfReaderPage() {
 
     }
 
+    function hideGradeBoundariesButton() {
+
+        if (gradeBoundariesButton) {
+            gradeBoundariesButton.style.display =
+                "none";
+        }
+
+    }
+
 
     if (!fileParam) {
 
         hideMarkButton();
         hideMarkSchemeButton();
         hideSourceFileButton();
+        hideGradeBoundariesButton();
 
         return;
 
@@ -10606,6 +10781,7 @@ function generatePdfReaderPage() {
         hideMarkButton();
         hideMarkSchemeButton();
         hideSourceFileButton();
+        hideGradeBoundariesButton();
 
         return;
 
@@ -10772,6 +10948,289 @@ if (questionPaperButton) {
 
         hideSourceFileButton();
 
+    }
+
+
+    /*
+       Grade boundaries.
+
+       The PDF filename identifies the syllabus, session and component.
+       The generated JSON contains the validated component thresholds
+       extracted during the website build.
+    */
+
+    function getGradeBoundaryPaperInfo(file) {
+
+        const filename =
+            String(file || "").split("/").pop() || "";
+
+        const match =
+            filename.match(
+                /^(\d{4})_([msw]\d{2})_(?:qp|ms)_(\d+)\.pdf$/i
+            );
+
+        if (!match) {
+            return null;
+        }
+
+        return {
+            syllabusCode: match[1],
+            sessionCode: match[2].toLowerCase(),
+            componentNumber: match[3]
+        };
+
+    }
+
+    async function loadGradeBoundaryDatabase() {
+
+        if (!gradeBoundaryDatabasePromise) {
+
+            gradeBoundaryDatabasePromise =
+                fetch("../data/grade-boundaries.json")
+                    .then(response => {
+
+                        if (!response.ok) {
+                            throw new Error(
+                                "Grade boundary data could not be loaded."
+                            );
+                        }
+
+                        return response.json();
+
+                    })
+                    .catch(error => {
+
+                        gradeBoundaryDatabasePromise = null;
+                        throw error;
+
+                    });
+
+        }
+
+        return await gradeBoundaryDatabasePromise;
+
+    }
+
+    function showGradeBoundaryMessage(message) {
+
+        if (!gradeBoundariesContent) {
+            return;
+        }
+
+        const paragraph =
+            document.createElement("p");
+
+        paragraph.className =
+            "native-pdf-grade-boundaries-message";
+
+        paragraph.textContent =
+            message;
+
+        gradeBoundariesContent.replaceChildren(
+            paragraph
+        );
+
+    }
+
+    function renderGradeBoundaryTable(record, componentNumber, component) {
+
+        if (gradeBoundariesSession) {
+            gradeBoundariesSession.textContent =
+                record.subjectName + " · " + record.session;
+        }
+
+        if (gradeBoundariesComponent) {
+            gradeBoundariesComponent.textContent =
+                "Component " + componentNumber +
+                " · Maximum raw mark: " + component.maximumMark;
+        }
+
+        const table =
+            document.createElement("table");
+
+        table.className =
+            "native-pdf-grade-boundaries-table";
+
+        const head =
+            document.createElement("thead");
+
+        const headRow =
+            document.createElement("tr");
+
+        const body =
+            document.createElement("tbody");
+
+        const markRow =
+            document.createElement("tr");
+
+        ["A", "B", "C", "D", "E"].forEach(grade => {
+
+            const cell =
+                document.createElement("th");
+
+            cell.scope = "col";
+            cell.textContent = grade;
+            headRow.appendChild(cell);
+
+            const markCell =
+                document.createElement("td");
+
+            markCell.textContent =
+                String(component.grades[grade]);
+
+            markRow.appendChild(markCell);
+
+        });
+
+        head.appendChild(headRow);
+        body.appendChild(markRow);
+        table.appendChild(head);
+        table.appendChild(body);
+
+        if (gradeBoundariesContent) {
+            gradeBoundariesContent.replaceChildren(table);
+        }
+
+    }
+
+    async function openGradeBoundaries() {
+
+        if (
+            !gradeBoundariesPanel ||
+            !gradeBoundariesContent
+        ) {
+            return;
+        }
+
+        gradeBoundariesPanel.hidden = false;
+
+        if (gradeBoundariesButton) {
+            gradeBoundariesButton.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+        }
+
+        if (gradeBoundariesContent.dataset.loaded === "true") {
+            return;
+        }
+
+        showGradeBoundaryMessage("Loading grade boundaries...");
+
+        const paperInfo =
+            getGradeBoundaryPaperInfo(decodedFile);
+
+        if (!paperInfo) {
+
+            showGradeBoundaryMessage(
+                "Grade boundaries are not available for this paper format."
+            );
+
+            gradeBoundariesContent.dataset.loaded = "true";
+            return;
+
+        }
+
+        try {
+
+            const database =
+                await loadGradeBoundaryDatabase();
+
+            const key =
+                paperInfo.syllabusCode + "_" +
+                paperInfo.sessionCode;
+
+            const record =
+                database.gradeBoundaries &&
+                database.gradeBoundaries[key];
+
+            if (!record) {
+
+                showGradeBoundaryMessage(
+                    "Grade boundaries are not available for this examination session yet."
+                );
+
+                gradeBoundariesContent.dataset.loaded = "true";
+                return;
+
+            }
+
+            const component =
+                record.components &&
+                record.components[paperInfo.componentNumber];
+
+            if (!component) {
+
+                showGradeBoundaryMessage(
+                    "No threshold row was found for Component " +
+                    paperInfo.componentNumber + "."
+                );
+
+                gradeBoundariesContent.dataset.loaded = "true";
+                return;
+
+            }
+
+            renderGradeBoundaryTable(
+                record,
+                paperInfo.componentNumber,
+                component
+            );
+
+            gradeBoundariesContent.dataset.loaded = "true";
+
+        } catch (error) {
+
+            console.error(
+                "cashewpapers: unable to load grade boundaries",
+                error
+            );
+
+            showGradeBoundaryMessage(
+                "Unable to load grade boundaries. Please refresh the page and try again."
+            );
+
+        }
+
+    }
+
+    function closeGradeBoundaries() {
+
+        if (gradeBoundariesPanel) {
+            gradeBoundariesPanel.hidden = true;
+        }
+
+        if (gradeBoundariesButton) {
+            gradeBoundariesButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+        }
+
+    }
+
+    if (gradeBoundariesButton) {
+
+        gradeBoundariesButton.addEventListener(
+            "click",
+            () => {
+
+                if (gradeBoundariesPanel && !gradeBoundariesPanel.hidden) {
+                    closeGradeBoundaries();
+                } else {
+                    openGradeBoundaries();
+                }
+
+            }
+        );
+
+    }
+
+    if (gradeBoundariesClose) {
+        gradeBoundariesClose.addEventListener(
+            "click",
+            closeGradeBoundaries
+        );
     }
 
 
