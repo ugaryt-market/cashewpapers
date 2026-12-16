@@ -6257,7 +6257,7 @@ function generateHome(subjects) {
 
             <section class="hero">
 
-                <h1 aria-label="by students, for students.">
+                <h1 aria-label="Your study prompt for today.">
                     <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
                 </h1>
 
@@ -6283,7 +6283,66 @@ function generateHome(subjects) {
 
 const heroTyping = document.getElementById("heroTyping");
 const heroCursor = document.querySelector(".typing-cursor");
-const heroText = "by students, for students.";
+const studyPrompts = [
+    "what are we working on today?",
+    "ready to make some progress?",
+    "one paper at a time. let's go.",
+    "let's turn plans into progress.",
+    "a little practice goes a long way.",
+    "your next breakthrough starts here.",
+    "time to get those papers done.",
+    "what shall we tackle first?",
+    "small steps. solid progress.",
+    "let's make this study session count.",
+    "another day, another chance to improve.",
+    "pick a paper and get started.",
+    "your future self will thank you.",
+    "focus up. you've got this.",
+    "let's get into the books.",
+    "today is a good day to learn something.",
+    "find your focus and begin.",
+    "progress starts with the first question.",
+    "make every practice session count.",
+    "let's build some exam confidence.",
+    "what topic are we conquering today?",
+    "time to put your knowledge to work.",
+    "start where you are. keep moving.",
+    "a fresh session, a fresh start.",
+    "let's get one step closer to your goals.",
+    "your next study win is waiting.",
+    "take a breath, then take on a paper.",
+    "let's make revision feel rewarding.",
+    "ready when you are. let's begin.",
+    "show those past papers what you've got.",
+    "today's effort builds tomorrow's confidence.",
+    "choose a subject and find your rhythm.",
+    "keep curious. keep practising.",
+    "let's make this time count.",
+    "every question is a chance to improve.",
+    "settle in. it's study time.",
+    "what are we figuring out today?",
+    "make room for a little progress.",
+    "let's get those ideas flowing.",
+    "one focused session can change a lot.",
+    "bring your curiosity. we'll take it from there.",
+    "you've got goals. let's work towards them.",
+    "turn a spare moment into a study win.",
+    "start with one question. build from there.",
+    "ready to sharpen your skills?",
+    "let's make learning happen.",
+    "your study space is ready.",
+    "keep going. every paper teaches you something.",
+    "what will you learn today?",
+    "let's make today a productive one."
+];
+
+const heroText =
+    studyPrompts[
+        Math.floor(
+            Math.random() *
+            studyPrompts.length
+        )
+    ];
 
 if (heroTyping) {
 
