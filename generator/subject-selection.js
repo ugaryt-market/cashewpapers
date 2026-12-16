@@ -164,9 +164,9 @@ function generateSubjectSelectionPage(subjects) {
         }
 
         .nav-inner {
-            max-width: 1200px;
+            max-width: var(--container-width);
             margin: auto;
-            padding: 18px 24px;
+            padding: var(--space-4) var(--space-6);
             display: flex;
             align-items: center;
         }
@@ -185,27 +185,27 @@ function generateSubjectSelectionPage(subjects) {
         }
 
         main {
-            max-width: 1000px;
+            max-width: var(--container-width);
             margin: auto;
-            padding: 60px 24px 90px;
+            padding: var(--space-12) var(--space-6) var(--space-12);
         }
 
         .hero {
             text-align: center;
-            margin-bottom: 45px;
+            margin-bottom: var(--space-12);
         }
 
         .hero h1 {
-            font-size: clamp(36px, 6vw, 56px);
+            font-size: var(--font-display);
             letter-spacing: -2px;
-            margin-bottom: 14px;
+            margin-bottom: var(--space-3);
             color: var(--primary);
             font-weight: 400;
         }
 
         .hero p {
             color: var(--muted);
-            font-size: 17px;
+            font-size: var(--font-heading);
             line-height: 1.6;
             font-weight: 400;
         }
@@ -213,7 +213,7 @@ function generateSubjectSelectionPage(subjects) {
         .subject-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: var(--space-4);
         }
 
         .subject-card {
@@ -221,8 +221,8 @@ function generateSubjectSelectionPage(subjects) {
             background: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 26px;
+            border-radius: 0;
+            padding: var(--space-6);
             box-shadow: var(--shadow);
             cursor: pointer;
             text-align: left;
@@ -243,13 +243,13 @@ function generateSubjectSelectionPage(subjects) {
         .subject-icon {
             width: 52px;
             height: 52px;
-            border-radius: 14px;
+            border-radius: 0;
             background: #3a3c3f;
             border: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 18px;
+            margin-bottom: var(--space-4);
         }
 
         .subject-icon-image {
@@ -261,22 +261,22 @@ function generateSubjectSelectionPage(subjects) {
         }
 
         .subject-info h2 {
-            font-size: 22px;
-            margin-bottom: 5px;
+            font-size: var(--font-heading);
+            margin-bottom: var(--space-1);
             color: var(--primary);
             font-weight: 400;
         }
 
         .subject-code {
             color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 10px;
+            font-size: var(--font-body);
+            margin-bottom: var(--space-2);
             font-weight: 400;
         }
 
         .subject-info p {
             color: var(--text);
-            font-size: 14px;
+            font-size: var(--font-body);
             line-height: 1.5;
             font-weight: 400;
         }
@@ -288,7 +288,7 @@ function generateSubjectSelectionPage(subjects) {
             width: 30px;
             height: 30px;
             border: 1px solid var(--border);
-            border-radius: 50%;
+            border-radius: 0;
             background: #3a3c3f;
             color: transparent;
             display: flex;
@@ -304,7 +304,7 @@ function generateSubjectSelectionPage(subjects) {
         }
 
         .continue-wrapper {
-            margin-top: 35px;
+            margin-top: var(--space-8);
             text-align: center;
         }
 
@@ -312,9 +312,9 @@ function generateSubjectSelectionPage(subjects) {
             border: none;
             background: var(--primary);
             color: #333438;
-            padding: 13px 26px;
-            border-radius: 10px;
-            font-size: 16px;
+            padding: var(--space-3) var(--space-6);
+            border-radius: 0;
+            font-size: var(--font-heading);
             font-weight: 400;
             cursor: pointer;
             transition: 0.15s ease;
@@ -333,15 +333,15 @@ function generateSubjectSelectionPage(subjects) {
 
         .selection-count {
             color: var(--muted);
-            margin-top: 12px;
-            font-size: 13px;
+            margin-top: var(--space-3);
+            font-size: var(--font-body);
             font-weight: 400;
         }
 
         @media (max-width: 700px) {
 
             main {
-                padding: 40px 16px 70px;
+                padding: var(--space-8) var(--space-4) var(--space-12);
             }
 
             .subject-grid {
@@ -349,7 +349,7 @@ function generateSubjectSelectionPage(subjects) {
             }
 
             .hero h1 {
-                font-size: 40px;
+                font-size: var(--font-display);
             }
 
         }
