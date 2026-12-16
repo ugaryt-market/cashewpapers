@@ -10678,21 +10678,45 @@ if (
    mark scheme and the matching question paper exists.
 */
 
-if (
-    questionPaperButton &&
-    questionPaperParam
-) {
+if (questionPaperButton) {
 
     try {
 
-        const questionPaperTarget =
-            "./?file=" +
-            encodeURIComponent(
-                questionPaperParam
+        /*
+           Older viewer tabs may open a mark scheme without
+           the questionPaper query parameter. Cambridge paper
+           filenames use the same identifier for both files,
+           so infer the matching question paper as a fallback.
+        */
+        const matchingQuestionPaper =
+            questionPaperParam ||
+            decodedFile.replace(
+                /_ms_(?=[^/]+\.pdf$)/i,
+                "_qp_"
             );
 
-        questionPaperButton.href =
-            preserveViewerReturnContext(questionPaperTarget);
+        if (
+            !matchingQuestionPaper ||
+            matchingQuestionPaper === decodedFile
+        ) {
+
+            hideQuestionPaperButton();
+
+        } else {
+
+            const questionPaperTarget =
+                "./?file=" +
+                encodeURIComponent(
+                    matchingQuestionPaper
+                );
+
+            questionPaperButton.href =
+                preserveViewerReturnContext(questionPaperTarget);
+
+            questionPaperButton.style.display =
+                "inline-flex";
+
+        }
 
     } catch (error) {
 
