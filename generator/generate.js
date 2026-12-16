@@ -1344,10 +1344,10 @@ const CSS = `
     --space-8: 32px;
     --space-12: 48px;
 
-    --font-small: 12px;
-    --font-body: 14px;
-    --font-heading: 16px;
-    --font-display: 24px;
+    --font-small: 14px;
+    --font-body: 16px;
+    --font-heading: 20px;
+    --font-display: 32px;
 
     --radius-control: 8px;
     --radius-card: 12px;
@@ -5061,18 +5061,116 @@ small,
 /* Sentence case by default; reserve lowercase styling for the brand and headings. */
 body,
 body * {
-    text-transform: none !important;
+    text-transform: lowercase !important;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.logo,
-.logo * {
-    text-transform: lowercase !important;
+
+/* ============================================================
+   SCALE AND DENSITY REFINEMENT
+   ============================================================ */
+
+.brand-logo {
+    width: 176px;
+    height: 44px;
+}
+
+.nav-inner .logo {
+    min-height: 44px;
+}
+
+.paper-search input {
+    height: 44px;
+    padding-left: var(--space-4);
+    font-size: var(--font-small);
+}
+
+.paper-search button {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control) !important;
+}
+
+.nav-text-link {
+    min-height: 44px;
+    font-size: var(--font-body);
+}
+
+.nav-profile-button {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+}
+
+.home-page .hero {
+    margin-bottom: var(--space-8);
+}
+
+.home-page .hero h1 {
+    font-size: var(--font-display) !important;
+    letter-spacing: -1px;
+}
+
+.home-page .hero p {
+    font-size: var(--font-body);
+    line-height: 1.5;
+}
+
+.home-page .subject-grid {
+    width: min(100%, 1350px);
+    gap: var(--space-4);
+}
+
+.home-page .subject-card {
+    min-height: 160px;
+    height: 160px;
+    padding: var(--space-6);
+}
+
+.home-page .card-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.home-page .card-icon-image {
+    width: 40px;
+    height: 40px;
+}
+
+.page-header {
+    margin-bottom: var(--space-8);
+}
+
+.page-header h1 {
+    font-size: var(--font-display) !important;
+}
+
+.page-header p {
+    font-size: var(--font-body);
+}
+
+@media (max-width: 900px) {
+    .nav-inner .nav-actions {
+        gap: var(--space-3);
+    }
+
+    .nav-text-link {
+        font-size: var(--font-small);
+    }
+
+    .home-page .subject-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .home-page .subject-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-page .subject-card {
+        height: auto;
+        min-height: 144px;
+    }
 }
 
 `;
@@ -5225,15 +5323,15 @@ function documentHTML(title, body, depth = 0) {
                     inputmode="text"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="Search paper code…"
-                    aria-label="Search paper code"
+                    placeholder="search paper code…"
+                    aria-label="search paper code"
                 >
 
                 <button
                     type="button"
                     id="paperSearchButton"
-                    aria-label="Search"
-                    title="Search"
+                    aria-label="search"
+                    title="search"
                 >
                     →
                 </button>
@@ -5262,8 +5360,8 @@ function documentHTML(title, body, depth = 0) {
                 id="authNav"
                 href="${prefix}login/"
                 class="nav-profile-button"
-                aria-label="Log in or sign up"
-                title="Log in or sign up"
+                aria-label="log in or sign up"
+                title="log in or sign up"
             >
                 <svg
                     viewBox="0 0 24 24"
@@ -5315,14 +5413,14 @@ async function updateAuthNavigation() {
     if (user) {
 
         authNav.href = "${prefix}account/";
-        authNav.setAttribute("aria-label", "Profile");
-        authNav.title = "Profile";
+        authNav.setAttribute("aria-label", "profile");
+        authNav.title = "profile";
 
     } else {
 
         authNav.href = "${prefix}login/";
-        authNav.setAttribute("aria-label", "Log in or sign up");
-        authNav.title = "Log in or sign up";
+        authNav.setAttribute("aria-label", "log in or sign up");
+        authNav.title = "log in or sign up";
 
     }
 
@@ -6153,7 +6251,7 @@ function openAttemptForm(progress, key) {
     closeButton.type = "button";
     closeButton.className = "attempt-form-close";
     closeButton.textContent = "×";
-    closeButton.setAttribute("aria-label", "Close add attempt");
+    closeButton.setAttribute("aria-label", "close add attempt");
 
     closeButton.addEventListener("click", event => {
         event.preventDefault();
@@ -6172,7 +6270,7 @@ function openAttemptForm(progress, key) {
     input.max = "100";
     input.inputMode = "numeric";
     input.placeholder = "score";
-    input.setAttribute("aria-label", "Attempt score");
+    input.setAttribute("aria-label", "attempt score");
     input.required = true;
 
     const saveButton = document.createElement("button");
@@ -6787,7 +6885,7 @@ function generateHome(subjects) {
 
             <section class="hero">
 
-                <h1 aria-label="Your study prompt for today.">
+                <h1 aria-label="your study prompt for today.">
                     <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
                 </h1>
 
@@ -8951,8 +9049,8 @@ function generateAllPapersPage(
                                         <a
                                             class="paper-calendar-button"
                                             href="${schedulerHref}"
-                                            title="Schedule this paper"
-                                            aria-label="Schedule this paper"
+                                            title="schedule this paper"
+                                            aria-label="schedule this paper"
                                         >
                                             📅
                                         </a>
@@ -9395,8 +9493,8 @@ function generateSessionPage(
                         <a
     class="paper-calendar-button"
     href="${schedulerHref}"
-    title="Schedule this paper"
-    aria-label="Schedule this paper"
+    title="schedule this paper"
+    aria-label="schedule this paper"
 >
     <img
         src="${assetPath("calendar.svg", pageDepth)}"
@@ -9631,7 +9729,7 @@ function generatePdfReaderPage() {
 
                     <iframe
                         id="nativePdfFrame"
-                        title="PDF viewer"
+                        title="pdf viewer"
                         src="about:blank"
                     ></iframe>
 
@@ -10215,7 +10313,7 @@ function generateMarkingPage() {
             spellcheck="false"
             autocomplete="off"
             autocapitalize="characters"
-            placeholder="ABCDABCD..."
+            placeholder="abcdabcd..."
             rows="7"
         ></textarea>
 
