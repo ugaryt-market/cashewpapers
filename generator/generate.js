@@ -5423,6 +5423,335 @@ body:has(.home-page) footer {
     }
 }
 
+
+/* ============================================================
+   COMPLETION AND SCORE-ENTRY EXPERIENCE
+   ============================================================ */
+
+.completion-confetti {
+    z-index: 2100;
+}
+
+.completion-confetti::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 8%,
+        rgba(255, 150, 79, 0.16),
+        transparent 48%
+    );
+    animation: completionCelebrationGlow 1.2s ease-out forwards;
+}
+
+@keyframes completionCelebrationGlow {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.completion-confetti-piece {
+    top: -28px;
+    width: 9px;
+    height: 15px;
+    opacity: 0;
+    border-radius: 2px;
+    will-change: transform, opacity;
+    animation-name: completionConfettiFall;
+    animation-timing-function: cubic-bezier(0.18, 0.62, 0.28, 1);
+    animation-fill-mode: forwards;
+}
+
+.completion-confetti-piece.is-dot {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50% !important;
+}
+
+@keyframes completionConfettiFall {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -18px, 0) rotate(0deg);
+    }
+    9% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform:
+            translate3d(var(--confetti-x), 112vh, 0)
+            rotate(var(--confetti-rotation));
+    }
+}
+
+.completion-toast {
+    z-index: 2200;
+    width: min(680px, calc(100vw - 32px));
+    padding: var(--space-6);
+    gap: var(--space-6);
+    align-items: center;
+    border-radius: var(--radius-card) !important;
+    border-color: #55585c;
+    background: #292b2e;
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(255, 150, 79, 0.08);
+}
+
+.completion-toast-content {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.completion-toast-eyebrow {
+    margin-bottom: var(--space-1);
+    color: var(--primary);
+    font-size: var(--font-small);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.completion-toast-heading {
+    margin: 0 0 var(--space-2);
+    color: var(--heading);
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.completion-toast-message {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--font-body);
+    line-height: 1.55;
+}
+
+.completion-toast-next-step {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.4;
+}
+
+.completion-toast-score-pill {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--subdued);
+    border-radius: var(--radius-control) !important;
+    background: #3a3127;
+    color: var(--primary);
+    font-size: var(--font-body);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.completion-toast-actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: var(--space-2);
+}
+
+.completion-toast-button {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--font-small);
+    white-space: nowrap;
+}
+
+.completion-toast-button:hover {
+    background: #45484c;
+    border-color: var(--muted);
+    color: var(--heading);
+}
+
+.completion-toast-dismiss {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--muted);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.completion-toast-dismiss:hover {
+    background: var(--surface-raised);
+    color: var(--heading);
+    border-color: var(--border);
+}
+
+/* A cleaner, more spacious score-entry popover. */
+.attempt-form {
+    z-index: 1500;
+    width: min(420px, calc(100vw - 32px));
+    max-width: min(420px, calc(100vw - 32px));
+    padding: var(--space-6);
+    gap: var(--space-3);
+    border-radius: var(--radius-card) !important;
+    border-color: #55585c;
+    background: #292b2e;
+    box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(255, 150, 79, 0.06);
+}
+
+.attempt-form-title {
+    min-height: 32px;
+    color: var(--heading);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.attempt-form-close {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control);
+}
+
+.attempt-form-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--font-body);
+    line-height: 1.5;
+}
+
+.attempt-input-label {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text);
+    font-size: var(--font-body);
+    font-weight: 600;
+}
+
+.attempt-input {
+    height: 48px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+    font-size: var(--font-heading);
+}
+
+.attempt-form-actions {
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+.attempt-save,
+.attempt-cancel {
+    min-width: 88px;
+    min-height: 44px;
+    height: auto;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+}
+
+.attempt-save {
+    background: var(--primary);
+    color: var(--button-text);
+    font-weight: 600;
+}
+
+.attempt-save:hover {
+    background: #ffa86c;
+}
+
+.attempt-cancel {
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text);
+}
+
+.attempt-cancel:hover {
+    background: #45484c;
+}
+
+/* The score button is gently highlighted immediately after completion. */
+.attempt-button {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--text);
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.attempt-button:hover {
+    background: #45484c;
+    border-color: var(--muted);
+}
+
+.attempt-button-guided {
+    border-color: var(--subdued);
+    background: #3a3127;
+    color: var(--primary);
+    animation: scoreActionPulse 1.8s ease-in-out 3;
+}
+
+@keyframes scoreActionPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 150, 79, 0);
+        transform: translateY(0);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(255, 150, 79, 0.13);
+        transform: translateY(-1px);
+    }
+}
+
+@media (max-width: 700px) {
+    .completion-toast {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-4);
+        padding: var(--space-4);
+    }
+
+    .completion-toast-actions {
+        justify-content: space-between;
+    }
+
+    .attempt-form {
+        right: 0;
+        width: min(420px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .completion-confetti {
+        display: none !important;
+    }
+
+    .completion-toast {
+        animation: none !important;
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+
+    .attempt-button-guided {
+        animation: none !important;
+    }
+}
+
 `;
 
 
@@ -5953,6 +6282,8 @@ function launchCompletionConfetti() {
     container.className =
         "completion-confetti";
 
+    container.setAttribute("aria-hidden", "true");
+
     const colours = [
         "var(--primary)",
         "#ffca8a",
@@ -5963,7 +6294,7 @@ function launchCompletionConfetti() {
 
     for (
         let i = 0;
-        i < 48;
+        i < 72;
         i++
     ) {
 
@@ -5983,22 +6314,32 @@ function launchCompletionConfetti() {
 
         const rotation =
             (
-                Math.random() * 1200 -
-                600
+                Math.random() * 1800 -
+                900
             ) + "deg";
 
         const left =
             Math.random() * 100;
 
         const delay =
-            Math.random() * 0.18;
+            Math.random() * 0.9;
 
         const duration =
-            1.1 +
-            Math.random() * 0.55;
+            2.7 +
+            Math.random() * 1.4;
 
         piece.style.left =
             left + "%";
+
+        piece.style.width =
+            (7 + Math.random() * 5) + "px";
+
+        piece.style.height =
+            (10 + Math.random() * 10) + "px";
+
+        if (i % 5 === 0) {
+            piece.classList.add("is-dot");
+        }
 
         piece.style.background =
             colours[
@@ -6037,7 +6378,7 @@ function launchCompletionConfetti() {
         () => {
             container.remove();
         },
-        2200
+        5400
     );
 }
 
@@ -6052,78 +6393,84 @@ function showCompletionToast() {
         existing.remove();
     }
 
-    const toast =
-        document.createElement(
-            "div"
-        );
+    const toast = document.createElement("section");
+    toast.className = "completion-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.setAttribute("aria-atomic", "true");
 
-    toast.className =
-        "completion-toast";
+    const content = document.createElement("div");
+    content.className = "completion-toast-content";
 
-    const message =
-        document.createElement(
-            "div"
-        );
+    const eyebrow = document.createElement("div");
+    eyebrow.className = "completion-toast-eyebrow";
+    eyebrow.textContent = "nice work";
 
-    message.className =
-        "completion-toast-message";
+    const heading = document.createElement("h2");
+    heading.className = "completion-toast-heading";
+    heading.textContent = "paper completed!";
 
+    const message = document.createElement("p");
+    message.className = "completion-toast-message";
     message.textContent =
-        "paper marked as completed! see all completed papers here:";
+        "Your paper is marked complete. Add your score to keep track of your marks over time — it’s optional, and you can do it now or later.";
 
-    const button =
-        document.createElement(
-            "button"
-        );
+    const nextStep = document.createElement("div");
+    nextStep.className = "completion-toast-next-step";
 
-    button.type =
-        "button";
+    const nextStepLabel = document.createElement("span");
+    nextStepLabel.textContent = "next step";
 
-    button.className =
-        "completion-toast-button";
+    const scorePill = document.createElement("span");
+    scorePill.className = "completion-toast-score-pill";
+    scorePill.textContent = "+ add score";
 
-    button.textContent =
-        "completed papers →";
+    const nextStepText = document.createElement("span");
+    nextStepText.textContent =
+        "beside the completed status on this paper.";
 
-    button.addEventListener(
-        "click",
-        () => {
+    nextStep.appendChild(nextStepLabel);
+    nextStep.appendChild(scorePill);
+    nextStep.appendChild(nextStepText);
 
-            const prefix =
-                document.body.dataset.searchPrefix ||
-                "";
+    content.appendChild(eyebrow);
+    content.appendChild(heading);
+    content.appendChild(message);
+    content.appendChild(nextStep);
 
-            window.location.href =
-                prefix +
-                "scheduler/?tab=completed";
+    const actions = document.createElement("div");
+    actions.className = "completion-toast-actions";
 
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "completion-toast-button";
+    button.textContent = "view completed papers →";
+    button.addEventListener("click", () => {
+        const prefix =
+            document.body.dataset.searchPrefix || "";
+        window.location.href =
+            prefix + "scheduler/?tab=completed";
+    });
+
+    const dismissButton = document.createElement("button");
+    dismissButton.type = "button";
+    dismissButton.className = "completion-toast-dismiss";
+    dismissButton.textContent = "×";
+    dismissButton.setAttribute("aria-label", "dismiss completion message");
+    dismissButton.addEventListener("click", () => toast.remove());
+
+    actions.appendChild(button);
+    actions.appendChild(dismissButton);
+
+    toast.appendChild(content);
+    toast.appendChild(actions);
+    document.body.appendChild(toast);
+
+    window.setTimeout(() => {
+        if (toast.isConnected) {
+            toast.remove();
         }
-    );
-
-    toast.appendChild(
-        message
-    );
-
-    toast.appendChild(
-        button
-    );
-
-    document.body.appendChild(
-        toast
-    );
-
-    window.setTimeout(
-        () => {
-
-            if (
-                toast.isConnected
-            ) {
-                toast.remove();
-            }
-
-        },
-        7000
-    );
+    }, 10000);
 }
 
 function showCompletionFeedback() {
@@ -6266,7 +6613,15 @@ async function renderPaperAttempts(
         "attempt-button";
 
     addButton.textContent =
-        "+ Add attempt";
+        "+ add score";
+
+    addButton.setAttribute(
+        "aria-label",
+        "add a score for this completed paper"
+    );
+
+    addButton.title =
+        "record the marks you earned on this paper";
 
     addButton.addEventListener(
         "click",
@@ -6274,6 +6629,8 @@ async function renderPaperAttempts(
 
             event.preventDefault();
             event.stopPropagation();
+
+            addButton.classList.remove("attempt-button-guided");
 
             openAttemptForm(
                 progress,
@@ -6513,13 +6870,13 @@ function openAttemptForm(progress, key) {
     title.className = "attempt-form-title";
 
     const titleText = document.createElement("span");
-    titleText.textContent = "add attempt";
+    titleText.textContent = "add score";
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "attempt-form-close";
     closeButton.textContent = "×";
-    closeButton.setAttribute("aria-label", "close add attempt");
+    closeButton.setAttribute("aria-label", "close add score");
 
     closeButton.addEventListener("click", event => {
         event.preventDefault();
@@ -6530,15 +6887,26 @@ function openAttemptForm(progress, key) {
     title.appendChild(titleText);
     title.appendChild(closeButton);
 
+    const formHint = document.createElement("p");
+    formHint.className = "attempt-form-hint";
+    formHint.textContent =
+        "Record the marks you earned. You can add another score after a future attempt.";
+
+    const inputLabel = document.createElement("label");
+    inputLabel.className = "attempt-input-label";
+    inputLabel.htmlFor = "attemptScoreInput";
+    inputLabel.textContent = "your score (marks)";
+
     const input = document.createElement("input");
+    input.id = "attemptScoreInput";
     input.className = "attempt-input";
     input.type = "number";
     input.step = "1";
     input.min = "0";
     input.max = "100";
     input.inputMode = "numeric";
-    input.placeholder = "score";
-    input.setAttribute("aria-label", "attempt score");
+    input.placeholder = "e.g. 58";
+    input.setAttribute("aria-label", "your score in marks");
     input.required = true;
 
     const saveButton = document.createElement("button");
@@ -6562,6 +6930,8 @@ function openAttemptForm(progress, key) {
     actions.appendChild(cancelButton);
 
     form.appendChild(title);
+    form.appendChild(formHint);
+    form.appendChild(inputLabel);
     form.appendChild(input);
     form.appendChild(actions);
 
@@ -7058,6 +7428,18 @@ async function togglePaperStatus(button) {
             next ===
             "completed"
         ) {
+            const addScoreButton =
+                progress.querySelector(".attempt-button");
+
+            if (addScoreButton) {
+                addScoreButton.classList.add("attempt-button-guided");
+                addScoreButton.title =
+                    "next step (optional): add your score in marks";
+                addScoreButton.setAttribute(
+                    "aria-label",
+                    "next step: add your score in marks"
+                );
+            }
 
             const completionEntry =
                 getPaperCompletionReference(
