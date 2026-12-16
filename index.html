@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#333438">
+  <meta name="description" content="Cashew Papers 2.0 — an interactive UI structure preview.">
+  <title>Cashew Papers 2.0 — Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Questrial&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/home" aria-label="Cashew Papers home">
+        <span class="brand-word">cashew papers<span class="brand-dot">.</span></span>
+        <span class="preview-pill">2.0 preview</span>
+      </a>
+
+      <div class="sidebar-label">workspace</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="#/home" data-nav="home"><span data-icon="home"></span><span>Home</span></a>
+        <a href="#/subjects" data-nav="subjects"><span data-icon="book"></span><span>Subjects</span></a>
+        <a href="#/calendar" data-nav="calendar"><span data-icon="calendar"></span><span>Calendar</span></a>
+        <a href="#/progress" data-nav="progress"><span data-icon="chart"></span><span>Progress</span></a>
+      </nav>
+
+      <div class="sidebar-label sidebar-label-spaced">discover</div>
+      <nav class="side-nav" aria-label="Resources navigation">
+        <a href="#/resources" data-nav="resources"><span data-icon="layers"></span><span>Resources</span><span class="nav-count">soon</span></a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <div class="note-icon"><span data-icon="sparkles"></span></div>
+        <div>
+          <strong>A calmer way to revise.</strong>
+          <p>Your papers, progress and plans in one place.</p>
+        </div>
+      </div>
+      <a href="#/settings" class="profile-link" data-nav="settings">
+        <span class="avatar">JC</span>
+        <span class="profile-copy"><strong>John Clark</strong><small>Student account</small></span>
+        <span class="profile-chevron" data-icon="chevron"></span>
+      </a>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation"><span data-icon="menu"></span></button>
+        <div class="topbar-context"><span class="context-dot"></span><span>your workspace</span><span class="context-divider">/</span><span id="topbarPage">home</span></div>
+        <div class="topbar-search">
+          <span data-icon="search"></span>
+          <input id="globalSearch" type="search" placeholder="Search subjects, papers and resources..." autocomplete="off" aria-label="Search">
+          <kbd>/</kbd>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="quickCalendar" aria-label="Open calendar" title="Calendar"><span data-icon="calendar"></span></button>
+          <button class="icon-button notification-button" id="notifications" aria-label="Notifications" title="Notifications"><span data-icon="bell"></span><i></i></button>
+          <button class="topbar-avatar" id="profileButton" aria-label="Open profile">JC</button>
+        </div>
+      </header>
+
+      <main id="appView" class="page-content" tabindex="-1"></main>
+      <footer class="app-footer"><span>cashew papers<span class="brand-dot">.</span></span><span>made for focused study</span><span class="footer-version">2.0.0 · interface preview</span></footer>
+    </div>
+  </div>
+
+  <div class="mobile-scrim" id="mobileScrim"></div>
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
