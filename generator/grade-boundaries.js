@@ -398,6 +398,75 @@ function walkFiles(directory, baseDirectory = directory) {
     return results;
 }
 
+/*
+    Prefer the shared gradethresholds folder when an identical copy of an
+    existing subject-folder PDF is present. If the files differ, fail rather
+    than silently choosing one set of thresholds.
+*/
+function selectUniqueThresholdFiles(files) {
+    const selectedByKey = new Map();
+
+    for (const file of files) {
+        const filename = path.basename(file.relativePath);
+        const metadata = parseGradeBoundaryFilename(filename);
+
+        if (!metadata) {
+            continue;
+        }
+
+        const key =
+            metadata.syllabusCode + "_" + metadata.sessionCode;
+
+        const existing = selectedByKey.get(key);
+
+        if (!existing) {
+            selectedByKey.set(key, file);
+            continue;
+        }
+
+        const existingBytes =
+            fs.readFileSync(existing.absolutePath);
+
+        const currentBytes =
+            fs.readFileSync(file.absolutePath);
+
+        if (!existingBytes.equals(currentBytes)) {
+            throw new Error(
+                "Different grade threshold PDFs were found for " + key +
+                ": papers/" + existing.relativePath +
+                " and papers/" + file.relativePath +
+                ". Keep only one version or make sure the files are identical."
+            );
+        }
+
+        const existingIsCentral =
+            existing.relativePath.split("/")[0].toLowerCase() ===
+            "gradethresholds";
+
+        const currentIsCentral =
+            file.relativePath.split("/")[0].toLowerCase() ===
+            "gradethresholds";
+
+        if (currentIsCentral && !existingIsCentral) {
+            selectedByKey.set(key, file);
+            console.log(
+                "Using shared-folder copy of " + key +
+                "; identical copy also exists at papers/" +
+                existing.relativePath + "."
+            );
+        } else {
+            console.log(
+                "Ignoring identical duplicate for " + key +
+                " at papers/" + file.relativePath + "."
+            );
+        }
+    }
+
+    return [...selectedByKey.values()].sort(function (left, right) {
+        return left.relativePath.localeCompare(right.relativePath);
+    });
+}
+
 async function buildGradeBoundaryDatabase(options = {}) {
     const papersDirectory =
         options.papersDirectory || DEFAULT_PAPERS_DIR;
@@ -409,15 +478,14 @@ async function buildGradeBoundaryDatabase(options = {}) {
         JSON.parse(fs.readFileSync(subjectsFile, "utf8"));
 
     const thresholdFiles =
-        walkFiles(papersDirectory)
-            .filter(function (file) {
-                return parseGradeBoundaryFilename(
-                    path.basename(file.relativePath)
-                );
-            })
-            .sort(function (left, right) {
-                return left.relativePath.localeCompare(right.relativePath);
-            });
+        selectUniqueThresholdFiles(
+            walkFiles(papersDirectory)
+                .filter(function (file) {
+                    return parseGradeBoundaryFilename(
+                        path.basename(file.relativePath)
+                    );
+                })
+        );
 
     if (thresholdFiles.length === 0) {
         throw new Error(
@@ -579,6 +647,7 @@ module.exports = {
     parseComponentRows,
     groupTextItemsIntoLines,
     validateComponent,
+    selectUniqueThresholdFiles,
     buildGradeBoundaryDatabase,
     generateGradeBoundaryDatabase
 };

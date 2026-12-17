@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 // coconut
 
@@ -479,6 +480,38 @@ function inferFlatCategory(subjectKey, paperNumber) {
 }
 
 
+function resolveSourceFileCollision(existingPath, candidatePath, existingIsFlat, candidateIsFlat) {
+
+    if (!existingPath) {
+        return candidatePath;
+    }
+
+    const hashFile = relativePath =>
+        crypto
+            .createHash("sha256")
+            .update(fs.readFileSync(path.join(ROOT, relativePath)))
+            .digest("hex");
+
+    if (hashFile(existingPath) !== hashFile(candidatePath)) {
+        throw new Error(
+            `Conflicting Computer Science source-file ZIPs for ${path.basename(candidatePath)}: ` +
+            `${existingPath} and ${candidatePath}. Keep one version or make the files identical.`
+        );
+    }
+
+    // Identical duplicates are safe: prefer the established nested layout over flat uploads.
+    if (existingIsFlat && !candidateIsFlat) {
+        return candidatePath;
+    }
+
+    if (!existingIsFlat && candidateIsFlat) {
+        return existingPath;
+    }
+
+    // Stable selection when both copies use the same layout.
+    return [existingPath, candidatePath].sort()[0];
+}
+
 function buildDatabase(subjects) {
 
     const database = {};
@@ -824,9 +857,12 @@ function buildDatabase(subjects) {
                 subjectKey === "computer-science"
             ) {
 
-                if (!paper.sourceFile || !isFlatFile) {
-                    paper.sourceFile = publicPath;
-                }
+                paper.sourceFile = resolveSourceFileCollision(
+                    paper.sourceFile,
+                    publicPath,
+                    Boolean(paper.sourceFile) && paper.sourceFile.split("/").length === 3,
+                    isFlatFile
+                );
 
             }
 
@@ -1142,10 +1178,38 @@ let cashewPaperSearchIndex =
 
 function normalizePaperSearchCode(value) {
 
-    return String(value || "")
+    const compact = String(value || "")
         .trim()
         .toLowerCase()
-        .replace(/\\\\s+/g, "");
+        .replace(/\\s+/g, "");
+
+    /*
+       Also accept Cambridge's printed component format:
+       9618/41/M/J/24 -> 9618_s24_qp_41
+
+       F/M = February/March, M/J = May/June,
+       O/N = October/November.
+    */
+    const slashCode = compact.match(
+        /^(\\d{4})\\/(\\d{1,2})\\/(f\\/m|m\\/j|o\\/n)\\/(\\d{2}|\\d{4})$/
+    );
+
+    if (slashCode) {
+        const seriesCodes = {
+            "f/m": "m",
+            "m/j": "s",
+            "o/n": "w"
+        };
+
+        const year = slashCode[4].slice(-2);
+        const component = slashCode[2].padStart(2, "0");
+
+        return slashCode[1] + "_" +
+            seriesCodes[slashCode[3]] + year +
+            "_qp_" + component;
+    }
+
+    return compact;
 
 }
 
@@ -3180,8 +3244,77 @@ body:has(.native-pdf-page) main {
     align-items: center;
     min-height: 34px;
     flex-shrink: 0;
-    margin-bottom: var(--space-2);
-    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    gap: var(--space-4);
+}
+
+.native-pdf-return {
+    flex: 0 0 auto;
+    margin-right: auto;
+    background: #303236;
+    border-color: #55585d;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.native-pdf-control-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.native-pdf-mark,
+.native-pdf-mark-scheme,
+.native-pdf-source-file,
+.native-pdf-grade-boundaries {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 34px;
+    border-radius: 8px !important;
+    appearance: none;
+    -webkit-appearance: none;
+    white-space: nowrap;
+}
+
+.native-pdf-grade-boundaries {
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    background: #3a3c3f;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-body);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.native-pdf-grade-boundaries:hover {
+    background: #414346;
+    border-color: var(--subdued);
+}
+
+.native-pdf-fullscreen {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .native-pdf-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .native-pdf-return {
+        margin-right: 0;
+    }
+
+    .native-pdf-control-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 .native-pdf-return {
@@ -3346,6 +3479,61 @@ body:has(.native-pdf-page) main {
 .native-pdf-controls,
 .native-pdf-control-actions {
     flex-wrap: wrap;
+}
+
+/* Final toolbar overrides: keep the return link distinct and controls spacious. */
+.native-pdf-controls {
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.native-pdf-return {
+    flex: 0 0 auto;
+    margin-right: auto;
+    background: #303236;
+    border-color: #55585d;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.native-pdf-control-actions {
+    gap: 10px;
+    min-width: 0;
+}
+
+.native-pdf-mark,
+.native-pdf-mark-scheme,
+.native-pdf-source-file,
+.native-pdf-grade-boundaries {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 34px;
+    border-radius: 8px !important;
+    appearance: none;
+    -webkit-appearance: none;
+    white-space: nowrap;
+}
+
+.native-pdf-fullscreen {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .native-pdf-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .native-pdf-return {
+        margin-right: 0;
+    }
+
+    .native-pdf-control-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 
@@ -5882,6 +6070,178 @@ body:has(.home-page) footer {
     }
 }
 
+
+/* ------------------------------------------------------------
+   SUBTLE INTERACTION POLISH
+   Motion is intentionally limited to opacity, transforms and
+   shadows so existing page geometry and component layout stay
+   unchanged. Respect reduced-motion preferences.
+   ------------------------------------------------------------ */
+
+@keyframes cashewPageEnter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+body {
+    animation: cashewPageEnter 180ms ease-out both;
+}
+
+.subject-card,
+.category-card,
+.session-card,
+.paper-card,
+.year-session-card,
+.calendar-card,
+.guide-card,
+.auth-card {
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+button,
+a,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .subject-card:hover,
+    .category-card:hover,
+    .session-card:hover,
+    .paper-card:hover,
+    .year-session-card:hover,
+    .calendar-card:hover,
+    .guide-card:hover,
+    .auth-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    button:hover,
+    a[role="button"]:hover,
+    [role="button"]:hover {
+        transform: translateY(-1px);
+    }
+
+    button:active,
+    a[role="button"]:active,
+    [role="button"]:active {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body {
+        animation: none !important;
+    }
+
+    .subject-card,
+    .category-card,
+    .session-card,
+    .paper-card,
+    .year-session-card,
+    .calendar-card,
+    .guide-card,
+    .auth-card,
+    button,
+    a,
+    [role="button"] {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .subject-card:hover,
+    .category-card:hover,
+    .session-card:hover,
+    .paper-card:hover,
+    .year-session-card:hover,
+    .calendar-card:hover,
+    .guide-card:hover,
+    .auth-card:hover,
+    button:hover,
+    a[role="button"]:hover,
+    [role="button"]:hover {
+        transform: none !important;
+    }
+}
+
+/* ============================================================
+   PDF VIEWER TOOLBAR — navigation emphasis and single-row layout
+   ============================================================ */
+
+@media (min-width: 761px) {
+    .native-pdf-controls {
+        display: flex;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .native-pdf-return {
+        flex: 0 1 auto;
+        margin: 0;
+        padding-inline: 9px;
+        white-space: nowrap;
+    }
+
+    .native-pdf-control-actions {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .native-pdf-mark,
+    .native-pdf-mark-scheme,
+    .native-pdf-source-file,
+    .native-pdf-grade-boundaries,
+    .native-pdf-fullscreen {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding-inline: 9px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+}
+
+/* Restore the original orange-accented navigation treatment. */
+.native-pdf-toolbar-emphasis,
+.native-pdf-toolbar-emphasis.native-pdf-return-ready {
+    background: transparent !important;
+    border: 1px solid var(--primary) !important;
+    border-radius: 8px !important;
+    color: var(--primary) !important;
+    font-weight: 400 !important;
+    box-shadow: none !important;
+}
+
+.native-pdf-toolbar-emphasis:hover,
+.native-pdf-toolbar-emphasis.native-pdf-return-ready:hover {
+    background: rgba(255, 150, 79, 0.08) !important;
+    border-color: #ffa86c !important;
+    color: #ffa86c !important;
+}
+
+.native-pdf-toolbar-emphasis:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+
 `;
 
 
@@ -5913,7 +6273,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.84">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.85">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9439,7 +9799,8 @@ function paperViewerHref(
     markScheme = null,
     questionPaper = null,
     returnTo = null,
-    returnLabel = null
+    returnLabel = null,
+    insertFile = null
 ) {
 
     let href =
@@ -9485,11 +9846,18 @@ function paperViewerHref(
         href += "&returnLabel=" + encodeURIComponent(returnLabel);
     }
 
-    /*
-        Computer Science source files are displayed as their
-        own paper card, so they are no longer passed into
-        the PDF viewer URL.
-    */
+    if (sourceFile) {
+
+        href +=
+            "&sourceFile=" +
+            encodeURIComponent(sourceFile);
+
+    }
+
+    if (insertFile) {
+        href += "&insertFile=" + encodeURIComponent(insertFile);
+    }
+
     return href;
 }
 
@@ -9660,9 +10028,13 @@ function generateAllPapersPage(
                                             paper.paper
                                         ].join("-");
 
-                                    const paperDisplayCode =
+const paperDisplayCode =
                                         paper.code ||
                                         `Paper ${paper.paper}`;
+
+                                    const insertFile =
+                                        paper.insert ||
+                                        sharedPaperInsertHref(subjectKey, paper, "");
 
                                     const schedulerHref =
                                         resourcePrefix +
@@ -9790,7 +10162,8 @@ function generateAllPapersPage(
                                                             paper.markScheme,
                                                             null,
                                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                                            insertFile
                                                             )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
@@ -9813,7 +10186,8 @@ function generateAllPapersPage(
                                                             null,
                                                             paper.question,
                                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                                            insertFile
                                                             )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
@@ -9843,7 +10217,12 @@ function generateAllPapersPage(
                                             title="schedule this paper"
                                             aria-label="schedule this paper"
                                         >
-                                            📅
+                                            <img
+                                                src="${assetPath("calendar.svg", pageDepth)}"
+                                                alt=""
+                                                width="20"
+                                                height="20"
+                                            >
                                         </a>
 
                                     </div>
@@ -10105,9 +10484,13 @@ function generateSessionPage(
                             paper.paper
                         ].join("-");
 
-                    const paperDisplayCode =
+const paperDisplayCode =
                         paper.code ||
                         `Paper ${paper.paper}`;
+
+                    const insertFile =
+                        paper.insert ||
+                        sharedPaperInsertHref(subjectKey, paper, "");
 
                     const schedulerHref =
                         resourcePrefix +
@@ -10239,7 +10622,8 @@ function generateSessionPage(
                                             paper.markScheme,
                                             null,
                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                            insertFile
                                             )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -10262,12 +10646,27 @@ function generateSessionPage(
                                             null,
                                             paper.question,
                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                            insertFile
                                             )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
                                         Mark Scheme
+                                    </a>
+                                `
+                                : ""
+                        }
+
+                        ${
+                            paper.sourceFile
+                                ? `
+                                    <a
+                                        class="paper-button"
+                                        href="${resourcePrefix}${paper.sourceFile}"
+                                        download
+                                    >
+                                        Source Files
                                     </a>
                                 `
                                 : ""
@@ -10307,22 +10706,6 @@ function generateSessionPage(
             `;
 
                 }
-            )
-            .join("");
-
-    const sourceCards =
-        papers
-            .filter(
-                paper =>
-                    paper.sourceFile
-            )
-            .map(
-                paper =>
-                    sourceFileCardHTML(
-                        subjectKey,
-                        paper,
-                        resourcePrefix
-                    )
             )
             .join("");
 
@@ -10416,19 +10799,6 @@ function generateSessionPage(
 
             </div>
 
-            ${
-                sourceCards
-                    ? `
-                        <div
-                            class="paper-list"
-                            style="margin-top: var(--space-3);"
-                        >
-                            ${sourceCards}
-                        </div>
-                    `
-                    : ""
-            }
-
         `,
 
         pageDepth
@@ -10455,7 +10825,7 @@ function generatePdfReaderPage() {
                 <div class="native-pdf-controls">
 
                     <a
-                        class="native-pdf-return"
+                        class="native-pdf-return native-pdf-toolbar-emphasis"
                         id="nativePdfReturn"
                         href="#"
                     >
@@ -10500,24 +10870,32 @@ function generatePdfReaderPage() {
 </a>
 
                         <a
-                            class="native-pdf-fullscreen"
-                            id="nativePdfFullscreen"
+                            class="native-pdf-mark-scheme"
+                            id="nativePdfInsert"
                             href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
                         >
-                            go to fullscreen
+                            insert
                         </a>
 
                         <button
                             type="button"
-                            class="native-pdf-mark-scheme"
+                            class="native-pdf-grade-boundaries"
                             id="nativePdfGradeBoundaries"
                             aria-controls="nativePdfGradeBoundariesPanel"
                             aria-expanded="false"
                         >
                             grade boundaries
                         </button>
+
+                        <a
+                            class="native-pdf-fullscreen native-pdf-toolbar-emphasis"
+                            id="nativePdfFullscreen"
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            go to fullscreen ↗
+                        </a>
 
                     </div>
 
@@ -10582,6 +10960,9 @@ function generatePdfReaderPage() {
     const sourceFileParam =
         params.get("sourceFile");
 
+    const insertFileParam =
+        params.get("insertFile");
+
     const markSchemeParam =
         params.get("markScheme");
 
@@ -10632,6 +11013,11 @@ function generatePdfReaderPage() {
     const sourceFileButton =
         document.getElementById(
             "nativePdfSourceFile"
+        );
+
+    const insertButton =
+        document.getElementById(
+            "nativePdfInsert"
         );
 
     const gradeBoundariesButton =
@@ -10696,6 +11082,10 @@ function generatePdfReaderPage() {
 }
 
 
+    function hideInsertButton() {
+        if (insertButton) insertButton.style.display = "none";
+    }
+
     function hideSourceFileButton() {
 
         if (sourceFileButton) {
@@ -10720,6 +11110,7 @@ function generatePdfReaderPage() {
         hideMarkButton();
         hideMarkSchemeButton();
         hideSourceFileButton();
+        hideInsertButton();
         hideGradeBoundariesButton();
 
         return;
@@ -10762,11 +11153,18 @@ function generatePdfReaderPage() {
                 "../" + decodeURIComponent(returnToParam),
                 window.location.href
             ).href;
+            const seriesLabel = String(returnLabelParam || "paper list")
+                .replace(/\\s*\\/\\s*/g, "/")
+                .replace(/^February\\/March/i, "feb/mar")
+                .replace(/^May\\/June/i, "may/june")
+                .replace(/^October\\/November/i, "oct/nov")
+                .toLowerCase();
+
             returnButton.textContent =
-                "← back to " + (returnLabelParam || "paper list");
+                "← back to " + seriesLabel;
             returnButton.setAttribute(
                 "aria-label",
-                "back to " + (returnLabelParam || "paper list")
+                "back to " + seriesLabel
             );
             returnButton.classList.add("native-pdf-return-ready");
         }
@@ -10824,7 +11222,8 @@ if (
             "&questionPaper=" +
             encodeURIComponent(
                 decodedFile
-            );
+            ) +
+            (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
         markSchemeButton.href =
             preserveViewerReturnContext(markSchemeUrl);
@@ -10884,7 +11283,8 @@ if (questionPaperButton) {
                 "./?file=" +
                 encodeURIComponent(matchingQuestionPaper) +
                 "&markScheme=" +
-                encodeURIComponent(decodedFile);
+                encodeURIComponent(decodedFile) +
+                (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
             questionPaperButton.href =
                 preserveViewerReturnContext(questionPaperTarget);
@@ -10950,6 +11350,20 @@ if (questionPaperButton) {
 
     }
 
+
+    /*
+       Insert button. Only shown when this paper has a matching insert.
+    */
+    if (insertButton && insertFileParam) {
+        try {
+            insertButton.href = new URL("../" + decodeURIComponent(insertFileParam), window.location.href).href;
+        } catch (error) {
+            console.error("cashewpapers: unable to load insert", error);
+            hideInsertButton();
+        }
+    } else {
+        hideInsertButton();
+    }
 
     /*
        Grade boundaries.

@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
 const {
     parseGradeBoundaryFilename,
@@ -7,7 +10,8 @@ const {
     parseDocumentSyllabusCode,
     findSubjectBySyllabusCode,
     parseComponentRows,
-    groupTextItemsIntoLines
+    groupTextItemsIntoLines,
+    selectUniqueThresholdFiles
 } = require("./grade-boundaries");
 
 test("recognises Cambridge grade threshold filenames", function () {
@@ -182,6 +186,102 @@ test("does not mistake overall qualification rows for components", function () {
         },
         /No component threshold rows/
     );
+});
+
+test("prefers an identical shared-folder threshold PDF over the legacy subject copy", function () {
+    const temporaryDirectory =
+        fs.mkdtempSync(path.join(os.tmpdir(), "cashew-grade-boundaries-"));
+
+    try {
+        const legacyDirectory =
+            path.join(temporaryDirectory, "business");
+
+        const sharedDirectory =
+            path.join(temporaryDirectory, "gradethresholds");
+
+        fs.mkdirSync(legacyDirectory, { recursive: true });
+        fs.mkdirSync(sharedDirectory, { recursive: true });
+
+        const legacyPath =
+            path.join(legacyDirectory, "9609_m25_gt.pdf");
+
+        const sharedPath =
+            path.join(sharedDirectory, "9609_m25_gt.pdf");
+
+        const pdfBytes =
+            Buffer.from("%PDF-1.4 identical test file");
+
+        fs.writeFileSync(legacyPath, pdfBytes);
+        fs.writeFileSync(sharedPath, pdfBytes);
+
+        const selected = selectUniqueThresholdFiles([
+            {
+                absolutePath: legacyPath,
+                relativePath: "business/9609_m25_gt.pdf"
+            },
+            {
+                absolutePath: sharedPath,
+                relativePath: "gradethresholds/9609_m25_gt.pdf"
+            }
+        ]);
+
+        assert.equal(selected.length, 1);
+        assert.equal(
+            selected[0].relativePath,
+            "gradethresholds/9609_m25_gt.pdf"
+        );
+    } finally {
+        fs.rmSync(temporaryDirectory, {
+            recursive: true,
+            force: true
+        });
+    }
+});
+
+test("rejects different threshold PDFs for the same syllabus and session", function () {
+    const temporaryDirectory =
+        fs.mkdtempSync(path.join(os.tmpdir(), "cashew-grade-boundaries-"));
+
+    try {
+        const legacyDirectory =
+            path.join(temporaryDirectory, "business");
+
+        const sharedDirectory =
+            path.join(temporaryDirectory, "gradethresholds");
+
+        fs.mkdirSync(legacyDirectory, { recursive: true });
+        fs.mkdirSync(sharedDirectory, { recursive: true });
+
+        const legacyPath =
+            path.join(legacyDirectory, "9609_m25_gt.pdf");
+
+        const sharedPath =
+            path.join(sharedDirectory, "9609_m25_gt.pdf");
+
+        fs.writeFileSync(legacyPath, Buffer.from("%PDF-1.4 old file"));
+        fs.writeFileSync(sharedPath, Buffer.from("%PDF-1.4 different file"));
+
+        assert.throws(
+            function () {
+                selectUniqueThresholdFiles([
+                    {
+                        absolutePath: legacyPath,
+                        relativePath: "business/9609_m25_gt.pdf"
+                    },
+                    {
+                        absolutePath: sharedPath,
+                        relativePath: "gradethresholds/9609_m25_gt.pdf"
+                    }
+                ]);
+            },
+            /Different grade threshold PDFs were found for 9609_m25/
+        );
+    } finally {
+        fs.rmSync(temporaryDirectory, {
+            recursive: true,
+            force: true
+        });
+    }
 });
 
 test("groups PDF.js text items into lines in reading order", function () {
