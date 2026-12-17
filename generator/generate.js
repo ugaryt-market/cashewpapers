@@ -9987,7 +9987,12 @@ function generateAllPapersPage(
                                             title="schedule this paper"
                                             aria-label="schedule this paper"
                                         >
-                                            📅
+                                            <img
+                                                src="${assetPath("calendar.svg", pageDepth)}"
+                                                alt=""
+                                                width="20"
+                                                height="20"
+                                            >
                                         </a>
 
                                     </div>
