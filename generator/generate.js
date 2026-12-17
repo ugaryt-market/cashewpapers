@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 // coconut
 
@@ -479,6 +480,38 @@ function inferFlatCategory(subjectKey, paperNumber) {
 }
 
 
+function resolveSourceFileCollision(existingPath, candidatePath, existingIsFlat, candidateIsFlat) {
+
+    if (!existingPath) {
+        return candidatePath;
+    }
+
+    const hashFile = relativePath =>
+        crypto
+            .createHash("sha256")
+            .update(fs.readFileSync(path.join(ROOT, relativePath)))
+            .digest("hex");
+
+    if (hashFile(existingPath) !== hashFile(candidatePath)) {
+        throw new Error(
+            `Conflicting Computer Science source-file ZIPs for ${path.basename(candidatePath)}: ` +
+            `${existingPath} and ${candidatePath}. Keep one version or make the files identical.`
+        );
+    }
+
+    // Identical duplicates are safe: prefer the established nested layout over flat uploads.
+    if (existingIsFlat && !candidateIsFlat) {
+        return candidatePath;
+    }
+
+    if (!existingIsFlat && candidateIsFlat) {
+        return existingPath;
+    }
+
+    // Stable selection when both copies use the same layout.
+    return [existingPath, candidatePath].sort()[0];
+}
+
 function buildDatabase(subjects) {
 
     const database = {};
@@ -824,9 +857,12 @@ function buildDatabase(subjects) {
                 subjectKey === "computer-science"
             ) {
 
-                if (!paper.sourceFile || !isFlatFile) {
-                    paper.sourceFile = publicPath;
-                }
+                paper.sourceFile = resolveSourceFileCollision(
+                    paper.sourceFile,
+                    publicPath,
+                    Boolean(paper.sourceFile) && !paper.sourceFile.includes("/"),
+                    isFlatFile
+                );
 
             }
 
@@ -9485,11 +9521,14 @@ function paperViewerHref(
         href += "&returnLabel=" + encodeURIComponent(returnLabel);
     }
 
-    /*
-        Computer Science source files are displayed as their
-        own paper card, so they are no longer passed into
-        the PDF viewer URL.
-    */
+    if (sourceFile) {
+
+        href +=
+            "&sourceFile=" +
+            encodeURIComponent(sourceFile);
+
+    }
+
     return href;
 }
 
@@ -10274,6 +10313,20 @@ function generateSessionPage(
                         }
 
                         ${
+                            paper.sourceFile
+                                ? `
+                                    <a
+                                        class="paper-button"
+                                        href="${resourcePrefix}${paper.sourceFile}"
+                                        download
+                                    >
+                                        Source Files
+                                    </a>
+                                `
+                                : ""
+                        }
+
+                        ${
                             paper.examinerReport
                                 ? `
                                     <a
@@ -10307,22 +10360,6 @@ function generateSessionPage(
             `;
 
                 }
-            )
-            .join("");
-
-    const sourceCards =
-        papers
-            .filter(
-                paper =>
-                    paper.sourceFile
-            )
-            .map(
-                paper =>
-                    sourceFileCardHTML(
-                        subjectKey,
-                        paper,
-                        resourcePrefix
-                    )
             )
             .join("");
 
@@ -10415,19 +10452,6 @@ function generateSessionPage(
                 ${cards}
 
             </div>
-
-            ${
-                sourceCards
-                    ? `
-                        <div
-                            class="paper-list"
-                            style="margin-top: var(--space-3);"
-                        >
-                            ${sourceCards}
-                        </div>
-                    `
-                    : ""
-            }
 
         `,
 
