@@ -1178,10 +1178,38 @@ let cashewPaperSearchIndex =
 
 function normalizePaperSearchCode(value) {
 
-    return String(value || "")
+    const compact = String(value || "")
         .trim()
         .toLowerCase()
-        .replace(/\\\\s+/g, "");
+        .replace(/\\s+/g, "");
+
+    /*
+       Also accept Cambridge's printed component format:
+       9618/41/M/J/24 -> 9618_s24_qp_41
+
+       F/M = February/March, M/J = May/June,
+       O/N = October/November.
+    */
+    const slashCode = compact.match(
+        /^(\\d{4})\\/(\\d{1,2})\\/(f\\/m|m\\/j|o\\/n)\\/(\\d{2}|\\d{4})$/
+    );
+
+    if (slashCode) {
+        const seriesCodes = {
+            "f/m": "m",
+            "m/j": "s",
+            "o/n": "w"
+        };
+
+        const year = slashCode[4].slice(-2);
+        const component = slashCode[2].padStart(2, "0");
+
+        return slashCode[1] + "_" +
+            seriesCodes[slashCode[3]] + year +
+            "_qp_" + component;
+    }
+
+    return compact;
 
 }
 
@@ -6190,25 +6218,26 @@ a:focus-visible,
     }
 }
 
-/* The return and fullscreen actions share the same highlighted treatment. */
+/* Emphasise navigation through typography, not a competing accent colour. */
 .native-pdf-toolbar-emphasis,
 .native-pdf-toolbar-emphasis.native-pdf-return-ready {
-    background: rgba(255, 150, 79, 0.14) !important;
-    border: 1px solid var(--primary) !important;
+    background: #3a3c3f !important;
+    border: 1px solid #55585d !important;
     border-radius: 8px !important;
-    color: #ffb27f !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 150, 79, 0.05);
+    color: var(--heading) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
 }
 
 .native-pdf-toolbar-emphasis:hover,
 .native-pdf-toolbar-emphasis.native-pdf-return-ready:hover {
-    background: rgba(255, 150, 79, 0.23) !important;
-    border-color: #ffad75 !important;
-    color: #ffd0ad !important;
+    background: #414346 !important;
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
 }
 
 .native-pdf-toolbar-emphasis:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--muted);
     outline-offset: 3px;
 }
 
@@ -11125,9 +11154,10 @@ function generatePdfReaderPage() {
                 window.location.href
             ).href;
             const seriesLabel = String(returnLabelParam || "paper list")
-                .replace(/^February\s*\/\s*March/i, "feb/mar")
-                .replace(/^May\s*\/\s*June/i, "may/june")
-                .replace(/^October\s*\/\s*November/i, "oct/nov")
+                .replace(/\\s*\\/\\s*/g, "/")
+                .replace(/^February\\/March/i, "feb/mar")
+                .replace(/^May\\/June/i, "may/june")
+                .replace(/^October\\/November/i, "oct/nov")
                 .toLowerCase();
 
             returnButton.textContent =
