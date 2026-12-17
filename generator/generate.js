@@ -3453,6 +3453,61 @@ body:has(.native-pdf-page) main {
     flex-wrap: wrap;
 }
 
+/* Final toolbar overrides: keep the return link distinct and controls spacious. */
+.native-pdf-controls {
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.native-pdf-return {
+    flex: 0 0 auto;
+    margin-right: auto;
+    background: #303236;
+    border-color: #55585d;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.native-pdf-control-actions {
+    gap: 10px;
+    min-width: 0;
+}
+
+.native-pdf-mark,
+.native-pdf-mark-scheme,
+.native-pdf-source-file,
+.native-pdf-grade-boundaries {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 34px;
+    border-radius: 8px !important;
+    appearance: none;
+    -webkit-appearance: none;
+    white-space: nowrap;
+}
+
+.native-pdf-fullscreen {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .native-pdf-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .native-pdf-return {
+        margin-right: 0;
+    }
+
+    .native-pdf-control-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
 
 /* ---------------- PDF FULLSCREEN ---------------- */
 
