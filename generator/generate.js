@@ -6147,6 +6147,72 @@ a:focus-visible,
     }
 }
 
+/* ============================================================
+   PDF VIEWER TOOLBAR — navigation emphasis and single-row layout
+   ============================================================ */
+
+@media (min-width: 761px) {
+    .native-pdf-controls {
+        display: flex;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .native-pdf-return {
+        flex: 0 1 auto;
+        margin: 0;
+        padding-inline: 9px;
+        white-space: nowrap;
+    }
+
+    .native-pdf-control-actions {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .native-pdf-mark,
+    .native-pdf-mark-scheme,
+    .native-pdf-source-file,
+    .native-pdf-grade-boundaries,
+    .native-pdf-fullscreen {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding-inline: 9px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+}
+
+/* The return and fullscreen actions share the same highlighted treatment. */
+.native-pdf-toolbar-emphasis,
+.native-pdf-toolbar-emphasis.native-pdf-return-ready {
+    background: rgba(255, 150, 79, 0.14) !important;
+    border: 1px solid var(--primary) !important;
+    border-radius: 8px !important;
+    color: #ffb27f !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 150, 79, 0.05);
+}
+
+.native-pdf-toolbar-emphasis:hover,
+.native-pdf-toolbar-emphasis.native-pdf-return-ready:hover {
+    background: rgba(255, 150, 79, 0.23) !important;
+    border-color: #ffad75 !important;
+    color: #ffd0ad !important;
+}
+
+.native-pdf-toolbar-emphasis:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+
 `;
 
 
@@ -10730,7 +10796,7 @@ function generatePdfReaderPage() {
                 <div class="native-pdf-controls">
 
                     <a
-                        class="native-pdf-return"
+                        class="native-pdf-return native-pdf-toolbar-emphasis"
                         id="nativePdfReturn"
                         href="#"
                     >
@@ -10793,7 +10859,7 @@ function generatePdfReaderPage() {
                         </button>
 
                         <a
-                            class="native-pdf-fullscreen"
+                            class="native-pdf-fullscreen native-pdf-toolbar-emphasis"
                             id="nativePdfFullscreen"
                             href="#"
                             target="_blank"
@@ -11058,11 +11124,17 @@ function generatePdfReaderPage() {
                 "../" + decodeURIComponent(returnToParam),
                 window.location.href
             ).href;
+            const seriesLabel = String(returnLabelParam || "paper list")
+                .replace(/^February\s*\/\s*March/i, "feb/mar")
+                .replace(/^May\s*\/\s*June/i, "may/june")
+                .replace(/^October\s*\/\s*November/i, "oct/nov")
+                .toLowerCase();
+
             returnButton.textContent =
-                "← back to " + (returnLabelParam || "paper list");
+                "← back to " + seriesLabel;
             returnButton.setAttribute(
                 "aria-label",
-                "back to " + (returnLabelParam || "paper list")
+                "back to " + seriesLabel
             );
             returnButton.classList.add("native-pdf-return-ready");
         }
