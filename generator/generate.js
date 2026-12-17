@@ -860,7 +860,7 @@ function buildDatabase(subjects) {
                 paper.sourceFile = resolveSourceFileCollision(
                     paper.sourceFile,
                     publicPath,
-                    Boolean(paper.sourceFile) && !paper.sourceFile.includes("/"),
+                    Boolean(paper.sourceFile) && paper.sourceFile.split("/").length === 3,
                     isFlatFile
                 );
 
