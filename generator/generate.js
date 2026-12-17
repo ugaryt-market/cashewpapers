@@ -9580,7 +9580,8 @@ function paperViewerHref(
     markScheme = null,
     questionPaper = null,
     returnTo = null,
-    returnLabel = null
+    returnLabel = null,
+    insertFile = null
 ) {
 
     let href =
@@ -9632,6 +9633,10 @@ function paperViewerHref(
             "&sourceFile=" +
             encodeURIComponent(sourceFile);
 
+    }
+
+    if (insertFile) {
+        href += "&insertFile=" + encodeURIComponent(insertFile);
     }
 
     return href;
@@ -9804,9 +9809,13 @@ function generateAllPapersPage(
                                             paper.paper
                                         ].join("-");
 
-                                    const paperDisplayCode =
+const paperDisplayCode =
                                         paper.code ||
                                         `Paper ${paper.paper}`;
+
+                                    const insertFile =
+                                        paper.insert ||
+                                        sharedPaperInsertHref(subjectKey, paper, "");
 
                                     const schedulerHref =
                                         resourcePrefix +
@@ -9934,7 +9943,8 @@ function generateAllPapersPage(
                                                             paper.markScheme,
                                                             null,
                                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                                            insertFile
                                                             )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
@@ -9957,7 +9967,8 @@ function generateAllPapersPage(
                                                             null,
                                                             paper.question,
                                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                                            insertFile
                                                             )}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
@@ -10254,9 +10265,13 @@ function generateSessionPage(
                             paper.paper
                         ].join("-");
 
-                    const paperDisplayCode =
+const paperDisplayCode =
                         paper.code ||
                         `Paper ${paper.paper}`;
+
+                    const insertFile =
+                        paper.insert ||
+                        sharedPaperInsertHref(subjectKey, paper, "");
 
                     const schedulerHref =
                         resourcePrefix +
@@ -10388,7 +10403,8 @@ function generateSessionPage(
                                             paper.markScheme,
                                             null,
                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                            insertFile
                                             )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -10411,7 +10427,8 @@ function generateSessionPage(
                                             null,
                                             paper.question,
                                             `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`,
-                                            sessionName(session.sessionCode, year).replace(" / ", "/")
+                                            sessionName(session.sessionCode, year).replace(" / ", "/"),
+                            insertFile
                                             )}"
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -10634,6 +10651,14 @@ function generatePdfReaderPage() {
 </a>
 
                         <a
+                            class="native-pdf-mark-scheme"
+                            id="nativePdfInsert"
+                            href="#"
+                        >
+                            insert
+                        </a>
+
+                        <a
                             class="native-pdf-fullscreen"
                             id="nativePdfFullscreen"
                             href="#"
@@ -10716,6 +10741,9 @@ function generatePdfReaderPage() {
     const sourceFileParam =
         params.get("sourceFile");
 
+    const insertFileParam =
+        params.get("insertFile");
+
     const markSchemeParam =
         params.get("markScheme");
 
@@ -10766,6 +10794,11 @@ function generatePdfReaderPage() {
     const sourceFileButton =
         document.getElementById(
             "nativePdfSourceFile"
+        );
+
+    const insertButton =
+        document.getElementById(
+            "nativePdfInsert"
         );
 
     const gradeBoundariesButton =
@@ -10830,6 +10863,10 @@ function generatePdfReaderPage() {
 }
 
 
+    function hideInsertButton() {
+        if (insertButton) insertButton.style.display = "none";
+    }
+
     function hideSourceFileButton() {
 
         if (sourceFileButton) {
@@ -10854,6 +10891,7 @@ function generatePdfReaderPage() {
         hideMarkButton();
         hideMarkSchemeButton();
         hideSourceFileButton();
+        hideInsertButton();
         hideGradeBoundariesButton();
 
         return;
@@ -10958,7 +10996,8 @@ if (
             "&questionPaper=" +
             encodeURIComponent(
                 decodedFile
-            );
+            ) +
+            (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
         markSchemeButton.href =
             preserveViewerReturnContext(markSchemeUrl);
@@ -11018,7 +11057,8 @@ if (questionPaperButton) {
                 "./?file=" +
                 encodeURIComponent(matchingQuestionPaper) +
                 "&markScheme=" +
-                encodeURIComponent(decodedFile);
+                encodeURIComponent(decodedFile) +
+                (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
             questionPaperButton.href =
                 preserveViewerReturnContext(questionPaperTarget);
@@ -11084,6 +11124,20 @@ if (questionPaperButton) {
 
     }
 
+
+    /*
+       Insert button. Only shown when this paper has a matching insert.
+    */
+    if (insertButton && insertFileParam) {
+        try {
+            insertButton.href = new URL("../" + decodeURIComponent(insertFileParam), window.location.href).href;
+        } catch (error) {
+            console.error("cashewpapers: unable to load insert", error);
+            hideInsertButton();
+        }
+    } else {
+        hideInsertButton();
+    }
 
     /*
        Grade boundaries.
