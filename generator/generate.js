@@ -6218,26 +6218,26 @@ a:focus-visible,
     }
 }
 
-/* Emphasise navigation through typography, not a competing accent colour. */
+/* Restore the original orange-accented navigation treatment. */
 .native-pdf-toolbar-emphasis,
 .native-pdf-toolbar-emphasis.native-pdf-return-ready {
-    background: #3a3c3f !important;
-    border: 1px solid #55585d !important;
+    background: transparent !important;
+    border: 1px solid var(--primary) !important;
     border-radius: 8px !important;
-    color: var(--heading) !important;
-    font-weight: 700 !important;
+    color: var(--primary) !important;
+    font-weight: 400 !important;
     box-shadow: none !important;
 }
 
 .native-pdf-toolbar-emphasis:hover,
 .native-pdf-toolbar-emphasis.native-pdf-return-ready:hover {
-    background: #414346 !important;
-    border-color: var(--muted) !important;
-    color: var(--heading) !important;
+    background: rgba(255, 150, 79, 0.08) !important;
+    border-color: #ffa86c !important;
+    color: #ffa86c !important;
 }
 
 .native-pdf-toolbar-emphasis:focus-visible {
-    outline: 2px solid var(--muted);
+    outline: 2px solid var(--primary);
     outline-offset: 3px;
 }
 
