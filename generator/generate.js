@@ -3216,8 +3216,77 @@ body:has(.native-pdf-page) main {
     align-items: center;
     min-height: 34px;
     flex-shrink: 0;
-    margin-bottom: var(--space-2);
-    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    gap: var(--space-4);
+}
+
+.native-pdf-return {
+    flex: 0 0 auto;
+    margin-right: auto;
+    background: #303236;
+    border-color: #55585d;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.native-pdf-control-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.native-pdf-mark,
+.native-pdf-mark-scheme,
+.native-pdf-source-file,
+.native-pdf-grade-boundaries {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-height: 34px;
+    border-radius: 8px !important;
+    appearance: none;
+    -webkit-appearance: none;
+    white-space: nowrap;
+}
+
+.native-pdf-grade-boundaries {
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    background: #3a3c3f;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-body);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.native-pdf-grade-boundaries:hover {
+    background: #414346;
+    border-color: var(--subdued);
+}
+
+.native-pdf-fullscreen {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .native-pdf-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .native-pdf-return {
+        margin-right: 0;
+    }
+
+    .native-pdf-control-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 .native-pdf-return {
@@ -10658,6 +10727,16 @@ function generatePdfReaderPage() {
                             insert
                         </a>
 
+                        <button
+                            type="button"
+                            class="native-pdf-grade-boundaries"
+                            id="nativePdfGradeBoundaries"
+                            aria-controls="nativePdfGradeBoundariesPanel"
+                            aria-expanded="false"
+                        >
+                            grade boundaries
+                        </button>
+
                         <a
                             class="native-pdf-fullscreen"
                             id="nativePdfFullscreen"
@@ -10665,18 +10744,8 @@ function generatePdfReaderPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            go to fullscreen
+                            go to fullscreen ↗
                         </a>
-
-                        <button
-                            type="button"
-                            class="native-pdf-mark-scheme"
-                            id="nativePdfGradeBoundaries"
-                            aria-controls="nativePdfGradeBoundariesPanel"
-                            aria-expanded="false"
-                        >
-                            grade boundaries
-                        </button>
 
                     </div>
 
