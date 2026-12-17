@@ -5918,6 +5918,111 @@ body:has(.home-page) footer {
     }
 }
 
+
+/* ------------------------------------------------------------
+   SUBTLE INTERACTION POLISH
+   Motion is intentionally limited to opacity, transforms and
+   shadows so existing page geometry and component layout stay
+   unchanged. Respect reduced-motion preferences.
+   ------------------------------------------------------------ */
+
+@keyframes cashewPageEnter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+body {
+    animation: cashewPageEnter 180ms ease-out both;
+}
+
+.subject-card,
+.category-card,
+.session-card,
+.paper-card,
+.year-session-card,
+.calendar-card,
+.guide-card,
+.auth-card {
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+button,
+a,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .subject-card:hover,
+    .category-card:hover,
+    .session-card:hover,
+    .paper-card:hover,
+    .year-session-card:hover,
+    .calendar-card:hover,
+    .guide-card:hover,
+    .auth-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    button:hover,
+    a[role="button"]:hover,
+    [role="button"]:hover {
+        transform: translateY(-1px);
+    }
+
+    button:active,
+    a[role="button"]:active,
+    [role="button"]:active {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body {
+        animation: none !important;
+    }
+
+    .subject-card,
+    .category-card,
+    .session-card,
+    .paper-card,
+    .year-session-card,
+    .calendar-card,
+    .guide-card,
+    .auth-card,
+    button,
+    a,
+    [role="button"] {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .subject-card:hover,
+    .category-card:hover,
+    .session-card:hover,
+    .paper-card:hover,
+    .year-session-card:hover,
+    .calendar-card:hover,
+    .guide-card:hover,
+    .auth-card:hover,
+    button:hover,
+    a[role="button"]:hover,
+    [role="button"]:hover {
+        transform: none !important;
+    }
+}
+
 `;
 
 
@@ -5949,7 +6054,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.84">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.85">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
