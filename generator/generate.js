@@ -14,6 +14,8 @@ const {
     generateAccountPage
 } = require("./auth-pages");
 
+const pdfStorage = require("./pdf-storage");
+
 /*
     Cashew Papers Static Site Generator
     Version Alpha 0.1.96
@@ -365,7 +367,259 @@ function isPaperResourceFilename(filename) {
    REPOSITORY SCANNER
    ============================================================ */
 
+/*
+    External PDFs (pdf-manifest.json) are not on disk, so discovery merges
+    them in here. Every caller of scanFiles() therefore sees the same file
+    list it saw when all PDFs were stored locally. External entries have
+    absolute: null and external: true. If a manifest file is also still on
+    disk (e.g. before the local copies are removed) the external entry wins,
+    so the build output does not depend on whether local copies exist.
+*/
+const EXTERNAL_PDFS = pdfStorage.loadManifest().files;
+
+function isExternalRepositoryPath(absolutePath) {
+    return EXTERNAL_PDFS.has(
+        pdfStorage.toPosix(path.relative(ROOT, absolutePath))
+    );
+}
+
 function scanFiles(dir, base = dir) {
+
+    const results = scanLocalFiles(dir, base)
+        .filter(file => !isExternalRepositoryPath(file.absolute));
+
+    const dirPrefix =
+        pdfStorage.toPosix(path.relative(ROOT, dir)) + "/";
+
+    for (const repositoryPath of EXTERNAL_PDFS.keys()) {
+
+        if (!repositoryPath.startsWith(dirPrefix)) {
+            continue;
+        }
+
+        const fullPath = path.join(ROOT, ...repositoryPath.split("/"));
+
+        results.push({
+            absolute: null,
+            relative: path.relative(base, fullPath),
+            external: true
+        });
+    }
+
+    /*
+        readdirSync returns sorted entries, so the original scan was a
+        depth-first walk in sorted order. Comparing path components
+        reproduces exactly that order for the merged list.
+    */
+    return results.sort((a, b) => {
+
+        const aParts = a.relative.split(path.sep);
+        const bParts = b.relative.split(path.sep);
+
+        for (let i = 0; i < Math.min(aParts.length, bParts.length); i += 1) {
+            if (aParts[i] !== bParts[i]) {
+                return aParts[i] < bParts[i] ? -1 : 1;
+            }
+        }
+
+        return aParts.length - bParts.length;
+    });
+}
+
+/* True if a directory exists locally or contains external PDFs. */
+function repositoryDirExists(dir) {
+
+    if (fs.existsSync(dir)) {
+        return true;
+    }
+
+    const dirPrefix =
+        pdfStorage.toPosix(path.relative(ROOT, dir)) + "/";
+
+    for (const repositoryPath of EXTERNAL_PDFS.keys()) {
+        if (repositoryPath.startsWith(dirPrefix)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+    The path stored in the paper database for a discovered file:
+    - local files keep their site-relative path ("papers/...")
+    - external files get their full storage URL
+*/
+function filePublicPath(subjectKey, file) {
+
+    const repositoryPath =
+        path
+            .join("papers", subjectKey, file.relative)
+            .split(path.sep)
+            .join("/");
+
+    return file.external
+        ? pdfStorage.externalUrl(repositoryPath)
+        : repositoryPath;
+}
+
+/*
+    Builds an href for a database path from a generated page. Relative
+    (local) paths get the page's "../" prefix; absolute storage URLs must
+    be used unchanged.
+*/
+function resourceHref(resourcePath, resourcePrefix) {
+
+    return pdfStorage.isAbsoluteUrl(resourcePath)
+        ? resourcePath
+        : resourcePrefix + resourcePath;
+}
+
+/*
+    Browser helper for externally stored PDFs, embedded in every page by
+    documentHTML() as window.cashewPdf.
+
+    raw.githubusercontent.com allows cross-origin fetches
+    (Access-Control-Allow-Origin: *), but it serves PDFs as
+    application/octet-stream with X-Frame-Options: deny. Pointing an
+    <iframe> or a link straight at it would download the file instead of
+    displaying it. So the PDF is fetched and shown from a same-origin
+    blob: URL typed application/pdf, which the browser's built-in PDF
+    viewer displays exactly as it displayed the old local files.
+
+    This function is serialized with toString(), so it must not reference
+    anything outside its own body.
+*/
+function cashewPdfClient(storageBase) {
+
+    var blobUrls = {};
+
+    function resourceUrl(resourcePath, base) {
+        return new URL(
+            resourcePath,
+            new URL(base || "../", window.location.href)
+        ).href;
+    }
+
+    function needsBlob(url) {
+        var parsed = new URL(url, window.location.href);
+        return (
+            url.indexOf(storageBase + "/") === 0 ||
+            (
+                parsed.origin === window.location.origin &&
+                parsed.pathname.indexOf("/papers/") !== -1 &&
+                /\.pdf$/i.test(parsed.pathname)
+            )
+        );
+    }
+
+    function blobUrl(url) {
+
+        if (!blobUrls[url]) {
+
+            blobUrls[url] = fetch(url)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("PDF request failed: HTTP " + response.status);
+                    }
+                    return response.blob();
+                })
+                .then(function (blob) {
+                    return URL.createObjectURL(
+                        new Blob([blob], { type: "application/pdf" })
+                    );
+                })
+                .catch(function (error) {
+                    delete blobUrls[url];
+                    throw error;
+                });
+        }
+
+        return blobUrls[url];
+    }
+
+    /* Resolves to the URL actually displayed (blob: or the original). */
+    function loadIntoFrame(frame, url, hash) {
+
+        if (!needsBlob(url)) {
+            frame.src = url + (hash || "");
+            return Promise.resolve(url);
+        }
+
+        return blobUrl(url).then(
+            function (objectUrl) {
+                frame.src = objectUrl + (hash || "");
+                return objectUrl;
+            },
+            function (error) {
+                console.error("cashewpapers: unable to load pdf", error);
+                frame.src = url + (hash || "");
+                return url;
+            }
+        );
+    }
+
+    /* Plain links to external PDFs (examiner reports, inserts, ...). */
+    document.addEventListener("click", function (event) {
+
+        var link = event.target && event.target.closest
+            ? event.target.closest("a[href]")
+            : null;
+
+        if (
+            !link ||
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            link.hasAttribute("download") ||
+            link.href.indexOf(storageBase + "/") !== 0
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        var url = link.href;
+        var openInNewTab = link.target === "_blank";
+        var newTab = openInNewTab ? window.open("about:blank", "_blank") : null;
+
+        document.documentElement.style.cursor = "progress";
+
+        blobUrl(url).then(
+            function (objectUrl) {
+                if (newTab) newTab.location.href = objectUrl;
+                else window.location.href = objectUrl;
+            },
+            function (error) {
+                console.error("cashewpapers: unable to open pdf", error);
+                if (newTab) newTab.location.href = url;
+                else window.location.href = url;
+            }
+        ).then(function () {
+            document.documentElement.style.cursor = "";
+        });
+    });
+
+    window.cashewPdf = {
+        storageBase: storageBase,
+        resourceUrl: resourceUrl,
+        loadIntoFrame: loadIntoFrame,
+        blobUrl: blobUrl
+    };
+}
+
+function cashewPdfClientScript() {
+
+    return (
+        "<script>\n(" +
+        cashewPdfClient.toString() +
+        ")(" +
+        JSON.stringify(pdfStorage.PDF_STORAGE_BASE) +
+        ");\n</script>"
+    );
+}
+
+function scanLocalFiles(dir, base = dir) {
 
     const results = [];
 
@@ -379,7 +633,7 @@ function scanFiles(dir, base = dir) {
 
         if (entry.isDirectory()) {
 
-            results.push(...scanFiles(fullPath, base));
+            results.push(...scanLocalFiles(fullPath, base));
 
         } else {
 
@@ -521,7 +775,7 @@ function buildDatabase(subjects) {
         const subjectPath =
             path.join(PAPERS_DIR, subjectKey);
 
-        if (!fs.existsSync(subjectPath)) {
+        if (!repositoryDirExists(subjectPath)) {
             continue;
         }
 
@@ -779,14 +1033,10 @@ function buildDatabase(subjects) {
                 session.papers[parsed.paper];
 
             const publicPath =
-                path
-                    .join(
-                        "papers",
-                        subjectKey,
-                        file.relative
-                    )
-                    .split(path.sep)
-                    .join("/");
+                filePublicPath(
+                    subjectKey,
+                    file
+                );
 
             /*
                 Existing manually-organized files always
@@ -6294,6 +6544,8 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="${prefix}search.js?v=0.1.84"></script>
 
+    ${cashewPdfClientScript()}
+
 
 <script>
 (function () {
@@ -9899,7 +10151,7 @@ function sourceFileCardHTML(
 
                 <a
                     class="paper-button"
-                    href="${resourcePrefix}${paper.sourceFile}"
+                    href="${resourceHref(paper.sourceFile, resourcePrefix)}"
                     download
                 >
                     download
@@ -10120,7 +10372,7 @@ const paperDisplayCode =
                                                 ? `
                                                     <a
                                                         class="paper-button"
-                                                        href="${resourcePrefix}${paper.insert}"
+                                                        href="${resourceHref(paper.insert, resourcePrefix)}"
                                                     >
                                                         Insert
                                                     </a>
@@ -10203,7 +10455,7 @@ const paperDisplayCode =
                                                 ? `
                                                     <a
                                                         class="paper-button"
-                                                        href="${resourcePrefix}${paper.examinerReport}"
+                                                        href="${resourceHref(paper.examinerReport, resourcePrefix)}"
                                                     >
                                                         Examiner Report
                                                     </a>
@@ -10580,7 +10832,7 @@ const paperDisplayCode =
                                 ? `
                                     <a
                                         class="paper-button"
-                                        href="${resourcePrefix}${paper.insert}"
+                                        href="${resourceHref(paper.insert, resourcePrefix)}"
                                     >
                                         Insert
                                     </a>
@@ -10663,7 +10915,7 @@ const paperDisplayCode =
                                 ? `
                                     <a
                                         class="paper-button"
-                                        href="${resourcePrefix}${paper.sourceFile}"
+                                        href="${resourceHref(paper.sourceFile, resourcePrefix)}"
                                         download
                                     >
                                         Source Files
@@ -10677,7 +10929,7 @@ const paperDisplayCode =
                                 ? `
                                     <a
                                         class="paper-button"
-                                        href="${resourcePrefix}${paper.examinerReport}"
+                                        href="${resourceHref(paper.examinerReport, resourcePrefix)}"
                                     >
                                         Examiner Report
                                     </a>
@@ -11129,23 +11381,30 @@ function generatePdfReaderPage() {
                 fileParam
             );
 
+        /* Local paths resolve from the site root; storage URLs are absolute. */
         questionPaperUrl =
-            new URL(
-                "../" +
-                decodedFile,
-                window.location.href
-            ).href;
-
-        if (frame) {
-
-            frame.src =
-                questionPaperUrl +
-                "#zoom=page-fit&page=1";
-
-        }
+            window.cashewPdf.resourceUrl(
+                decodedFile
+            );
 
         if (fullscreen) {
             fullscreen.href = questionPaperUrl;
+        }
+
+        if (frame) {
+
+            window.cashewPdf
+                .loadIntoFrame(
+                    frame,
+                    questionPaperUrl,
+                    "#zoom=page-fit&page=1"
+                )
+                .then(displayedUrl => {
+                    if (fullscreen) {
+                        fullscreen.href = displayedUrl;
+                    }
+                });
+
         }
 
         if (returnButton && returnToParam) {
@@ -11325,13 +11584,11 @@ if (questionPaperButton) {
         try {
 
             sourceFileButton.href =
-                new URL(
-                    "../" +
+                window.cashewPdf.resourceUrl(
                     decodeURIComponent(
                         sourceFileParam
-                    ),
-                    window.location.href
-                ).href;
+                    )
+                );
 
         } catch (error) {
 
@@ -11356,7 +11613,7 @@ if (questionPaperButton) {
     */
     if (insertButton && insertFileParam) {
         try {
-            insertButton.href = new URL("../" + decodeURIComponent(insertFileParam), window.location.href).href;
+            insertButton.href = window.cashewPdf.resourceUrl(decodeURIComponent(insertFileParam));
         } catch (error) {
             console.error("cashewpapers: unable to load insert", error);
             hideInsertButton();
@@ -12745,24 +13002,23 @@ if (!supportedMcq) {
             );
         }
 
+        /* Local paths resolve from the site root; storage URLs are absolute. */
         markSchemeUrl =
-            new URL(
-                "../" +
-                markSchemeFile,
-                window.location.href
-            ).href;
+            window.cashewPdf.resourceUrl(
+                markSchemeFile
+            );
 
         const questionPaperUrl =
-            new URL(
-                "../" +
-                decodedFile,
-                window.location.href
-            ).href;
+            window.cashewPdf.resourceUrl(
+                decodedFile
+            );
 
         if (pdfFrame) {
-            pdfFrame.src =
-                questionPaperUrl +
-                "#navpanes=0&zoom=page-fit&page=1";
+            window.cashewPdf.loadIntoFrame(
+                pdfFrame,
+                questionPaperUrl,
+                "#navpanes=0&zoom=page-fit&page=1"
+            );
         }
 
         setStatus(
@@ -15381,14 +15637,10 @@ function buildCategoryYears(subjectKey, categoryKey, gradeBoundaries = {}) {
             session.papers[parsed.paper];
 
         const publicPath =
-            path
-                .join(
-                    "papers",
-                    subjectKey,
-                    file.relative
-                )
-                .split(path.sep)
-                .join("/");
+            filePublicPath(
+                subjectKey,
+                file
+            );
 
         /*
             Existing nested files take priority over
@@ -15679,9 +15931,15 @@ function generate() {
 
     writeFile(path.join(DIST_DIR, "scheduler", "index.html"), generateSchedulerPage());
 
-    /* Copy PDFs */
+    /* Copy local paper resources (grade thresholds, source ZIPs, the shared
+       CS insert). PDFs listed in pdf-manifest.json are served from the
+       external storage repository and are never copied into dist/. */
 
     for (const file of scanFiles(PAPERS_DIR)) {
+
+        if (file.external) {
+            continue;
+        }
 
         const target = path.join(DIST_DIR, "papers", file.relative);
 
