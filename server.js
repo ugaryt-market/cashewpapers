@@ -63,15 +63,32 @@ app.use(
 /*
     Unknown addresses still show the home page, but with a 404 status so
     search engines do not index them as duplicate copies of it.
-*/
-app.use(
-    (req, res) => {
 
-        res.status(404).sendFile(
-            path.join(
-                DIST_DIR,
-                "index.html"
-            )
+    The home page links its styles and scripts relatively ("style.css"),
+    which would resolve against the unknown address (/nope/style.css) and
+    leave the page unstyled. <base href="/"> makes them load from the
+    site root instead.
+*/
+const fs = require("fs");
+
+app.use(
+    (req, res, next) => {
+
+        fs.readFile(
+            path.join(DIST_DIR, "index.html"),
+            "utf8",
+            (error, html) => {
+
+                if (error) {
+                    return next(error);
+                }
+
+                res
+                    .status(404)
+                    .type("html")
+                    .send(html.replace("<head>", '<head>\n    <base href="/">'));
+
+            }
         );
 
     }
