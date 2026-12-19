@@ -7168,7 +7168,23 @@ a:focus-visible,
     display: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
+.cp-touch .calendar-tip-mouse {
+    display: none;
+}
+
+.cp-touch .calendar-tip-touch {
+    display: inline;
+}
+
+.cp-touch .calendar-intro-cursor {
+    display: none;
+}
+
+.calendar-grid:not(.is-scheduling) .calendar-cell {
+    cursor: default;
+}
+
+@media (pointer: coarse) {
 
     .calendar-tip-mouse {
         display: none;
@@ -16157,7 +16173,7 @@ function generateSchedulerPage() {
 
                     <p class="calendar-hint">
                         <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
-                        a paper or a day for more options.
+                        a paper for more options.
                     </p>
 
                 </div>
@@ -16222,9 +16238,6 @@ function generateSchedulerPage() {
                 </div>
 
                 <div class="ccm-group">
-                    <button type="button" class="ccm-item ccm-schedule-only" id="calendarContextAdd" role="menuitem">
-                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>add a paper to this day</span>
-                    </button>
                     <button type="button" class="ccm-item" id="calendarContextToday" role="menuitem">
                         <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>go to today</span>
                     </button>
@@ -16244,7 +16257,7 @@ function generateSchedulerPage() {
                     <p>
                         <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
                         a paper on your calendar to open, move, recolour or remove it.
-                        do the same on an empty day to add a paper there.
+                        to add a paper, use the calendar button next to it on any paper page.
                     </p>
                     <div class="calendar-intro-demo" aria-hidden="true">
                         <span class="calendar-intro-pill">physics p12</span>
@@ -16252,66 +16265,6 @@ function generateSchedulerPage() {
                     </div>
                     <button type="button" class="cp-button calendar-intro-ok" data-intro-close>got it</button>
                 </div>
-            </div>
-
-            <div
-                class="calendar-day-modal"
-                id="calendarDayModal"
-            >
-
-                <div class="calendar-day-modal-content">
-
-                    <div class="attempt-form-title">
-
-                        <span id="calendarModalTitle">
-                            schedule
-                        </span>
-
-                        <button
-                            type="button"
-                            class="attempt-form-close"
-                            id="calendarModalClose"
-                            aria-label="close"
-                        >
-                            ×
-                        </button>
-
-                    </div>
-
-                    <div
-                        id="calendarModalEntries"
-                        class="calendar-modal-entries"
-                    ></div>
-
-                    <form
-                        id="calendarAddForm"
-                        class="calendar-add-form"
-                    >
-
-                        <input
-                            id="calendarAddInput"
-                            class="attempt-input"
-                            type="text"
-                            placeholder="enter paper code, e.g. 9709_w25_qp_12"
-                            autocomplete="off"
-                        >
-
-                        <button
-                            type="submit"
-                            class="attempt-save"
-                        >
-                            add
-                        </button>
-
-                    </form>
-
-                    <div
-                        id="calendarModalError"
-                        class="calendar-modal-error"
-                    ></div>
-
-                </div>
-
             </div>
 
             <script>
@@ -16361,7 +16314,6 @@ function generateSchedulerPage() {
     currentMonth.setDate(1);
     currentMonth.setHours(0, 0, 0, 0);
 
-    let selectedDateKey = null;
     let schedule = {};
     let completedSchedule = {};
     let calendarUserId = null;
@@ -16687,12 +16639,6 @@ function generateSchedulerPage() {
         renderModeNote();
         renderGrid();
 
-        if (
-            selectedDateKey &&
-            activeTab === "scheduled"
-        ) {
-            renderModalEntries();
-        }
 
     }
 
@@ -16733,7 +16679,7 @@ function generateSchedulerPage() {
                 paper:
                     schedulingPaper
             }) +
-            " — click a date to add it.";
+            ". click a date to add it.";
 
     }
 
@@ -16896,6 +16842,21 @@ function generateSchedulerPage() {
     */
     function initializeCalendarTip() {
 
+        /*
+            Phones say "press and hold" instead of "right click". Some
+            phones don't report a touch pointer to CSS, so check here too,
+            and switch the moment the screen is touched.
+        */
+        const root = document.documentElement;
+        const coarse = window.matchMedia && (window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(any-pointer: coarse)").matches);
+        const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+        if (coarse || (navigator.maxTouchPoints > 0 && !finePointer)) {
+            root.classList.add("cp-touch");
+        }
+
+        window.addEventListener("touchstart", () => root.classList.add("cp-touch"), { once: true, passive: true });
+
         const intro = document.getElementById("calendarIntro");
         const storageKey = "cashewpapers:calendar-intro-seen";
 
@@ -17031,12 +16992,6 @@ function generateSchedulerPage() {
             button.setAttribute("aria-checked", current ? "true" : "false");
         });
 
-        const addButton = document.getElementById("calendarContextAdd");
-        addButton.disabled = !scheduledTab || !dateKeyValue;
-        addButton.querySelector("span").textContent = dateKeyValue
-            ? "add a paper to this day"
-            : "add a paper";
-
         menu.classList.add("open");
         menu.setAttribute("aria-hidden", "false");
 
@@ -17056,7 +17011,6 @@ function generateSchedulerPage() {
     async function afterScheduleChange() {
         await loadSchedule();
         renderGrid();
-        if (selectedDateKey) renderModalEntries();
     }
 
     async function deleteContextEntry() {
@@ -17151,12 +17105,6 @@ function generateSchedulerPage() {
         document.getElementById("calendarContextColours").addEventListener("click", event => {
             const button = event.target.closest("[data-color]");
             if (button && !button.disabled) setContextEntryColor(button.dataset.color);
-        });
-
-        document.getElementById("calendarContextAdd").addEventListener("click", () => {
-            const date = contextSourceDate;
-            closeCalendarContextMenu();
-            if (date) openDayModal(date);
         });
 
         document.getElementById("calendarContextToday").addEventListener("click", () => {
@@ -17617,6 +17565,8 @@ function generateSchedulerPage() {
         grid.innerHTML =
             html;
 
+        grid.classList.toggle("is-scheduling", schedulingActive && !completedMode);
+
         grid.querySelectorAll(
             ".calendar-cell"
         ).forEach(
@@ -17705,9 +17655,10 @@ function generateSchedulerPage() {
 
                         }
 
-                        openDayModal(
-                            cell.dataset.date
-                        );
+                        /* A day only takes a click while scheduling a paper from its calendar button. */
+                        if (schedulingActive) {
+                            addSchedulingPaperToDate(cell.dataset.date);
+                        }
 
                     }
                 );
@@ -17716,231 +17667,6 @@ function generateSchedulerPage() {
         );
 
         renderCompletedList();
-
-    }
-
-    async function openDayModal(
-        key
-    ) {
-
-        if (
-            activeTab !==
-            "scheduled"
-        ) {
-            return;
-        }
-
-        selectedDateKey =
-            key;
-
-        const modal =
-            document.getElementById(
-                "calendarDayModal"
-            );
-
-        const modalTitle =
-            document.getElementById(
-                "calendarModalTitle"
-            );
-
-        const errorBox =
-            document.getElementById(
-                "calendarModalError"
-            );
-
-        errorBox.textContent =
-            "";
-
-        const parsed =
-            new Date(
-                key +
-                "T00:00:00"
-            );
-
-        modalTitle.textContent =
-            parsed.toLocaleDateString(
-                "en-US",
-                {
-                    weekday:
-                        "long",
-                    month:
-                        "long",
-                    day:
-                        "numeric",
-                    year:
-                        "numeric"
-                }
-            );
-
-        if (
-            schedulingActive
-        ) {
-            await addSchedulingPaperToDate(
-                key
-            );
-        }
-
-        renderModalEntries();
-
-        modal.classList.add(
-            "open"
-        );
-
-    }
-
-    function closeDayModal() {
-
-        document
-            .getElementById(
-                "calendarDayModal"
-            )
-            .classList.remove(
-                "open"
-            );
-
-        document
-            .getElementById(
-                "calendarModalError"
-            )
-            .textContent =
-            "";
-
-        const input =
-            document.getElementById(
-                "calendarAddInput"
-            );
-
-        if (input) {
-            input.value =
-                "";
-        }
-
-    }
-
-    function renderModalEntries() {
-
-        const entries =
-            schedule[
-                selectedDateKey
-            ] || [];
-
-        const container =
-            document.getElementById(
-                "calendarModalEntries"
-            );
-
-        if (!entries.length) {
-
-            container.innerHTML =
-                '<div class="muted">Nothing scheduled yet.</div>';
-
-            return;
-        }
-
-        container.innerHTML =
-            entries
-                .map(
-                    entry => {
-
-                        const href =
-                            getScheduledPaperHref(
-                                entry
-                            );
-
-                        const label =
-                            formatScheduledEntryLabel(
-                                entry
-                            );
-
-                        const detail =
-                            entry.code ||
-                            "";
-
-                        return (
-                            '<div class="attempt-row">' +
-                            '<div class="attempt-row-text">' +
-                            (
-                                href
-                                    ? '<a href="' +
-                                      escapeHtml(
-                                          href
-                                      ) +
-                                      '" class="scheduled-paper-link">' +
-                                      escapeHtml(
-                                          label
-                                      ) +
-                                      "</a>"
-                                    : escapeHtml(
-                                          label
-                                      )
-                            ) +
-                            (
-                                detail
-                                    ? '<div class="muted">' +
-                                      escapeHtml(
-                                          detail
-                                      ) +
-                                      "</div>"
-                                    : ""
-                            ) +
-                            "</div>" +
-                            '<button type="button" class="attempt-remove" ' +
-                            'data-event-id="' +
-                            escapeHtml(
-                                entry.id
-                            ) +
-                            '" aria-label="remove">×</button>' +
-                            "</div>"
-                        );
-
-                    }
-                )
-                .join("");
-
-        container
-            .querySelectorAll(
-                ".attempt-remove"
-            )
-            .forEach(
-                button => {
-
-                    button.addEventListener(
-                        "click",
-                        async event => {
-
-                            event.preventDefault();
-                            event.stopPropagation();
-
-                            try {
-
-                                await CashewUserData
-                                    .deleteCalendarEvent(
-                                        button.dataset
-                                            .eventId
-                                    );
-
-                                await loadSchedule();
-
-                                renderGrid();
-
-                                renderModalEntries();
-
-                            } catch (error) {
-
-                                document
-                                    .getElementById(
-                                        "calendarModalError"
-                                    )
-                                    .textContent =
-                                    "couldn't remove that paper.";
-
-                            }
-
-                        }
-                    );
-
-                }
-            );
 
     }
 
@@ -18049,106 +17775,6 @@ function generateSchedulerPage() {
 
     }
 
-    async function handleAddFormSubmit(
-        event
-    ) {
-
-        event.preventDefault();
-
-        const input =
-            document.getElementById(
-                "calendarAddInput"
-            );
-
-        const errorBox =
-            document.getElementById(
-                "calendarModalError"
-            );
-
-        const value =
-            input.value
-                .trim()
-                .toLowerCase();
-
-        if (!value) {
-            return;
-        }
-
-        const user =
-            await getCurrentUser();
-
-        if (!user) {
-            window.location.href =
-                "../login/";
-
-            return;
-        }
-
-        const index =
-            typeof cashewPaperSearchIndex !==
-            "undefined"
-                ? cashewPaperSearchIndex
-                : {};
-
-        const match =
-            index[value];
-
-        if (!match) {
-
-            errorBox.textContent =
-                "couldn't find a paper with that code.";
-
-            return;
-        }
-
-        try {
-
-            await addEntryToDate(
-                selectedDateKey,
-                {
-                    code:
-                        match.code,
-
-                    subject:
-                        match.subject ||
-                        "",
-
-                    paper:
-                        match.paper ||
-                        "",
-
-                    path:
-                        match.path ||
-                        "",
-
-                    questionPath:
-                        match.questionPath ||
-                        "",
-
-                    paperKey:
-                        match.code ||
-                        ""
-                }
-            );
-
-            input.value =
-                "";
-
-            errorBox.textContent =
-                "";
-
-            renderModalEntries();
-            renderGrid();
-
-        } catch (error) {
-
-            errorBox.textContent =
-                "couldn't add that paper.";
-
-        }
-
-    }
-
     document
         .getElementById(
             "calendarTabScheduled"
@@ -18209,42 +17835,6 @@ function generateSchedulerPage() {
                 renderGrid();
 
             }
-        );
-
-    document
-        .getElementById(
-            "calendarModalClose"
-        )
-        .addEventListener(
-            "click",
-            closeDayModal
-        );
-
-    document
-        .getElementById(
-            "calendarDayModal"
-        )
-        .addEventListener(
-            "click",
-            event => {
-
-                if (
-                    event.target.id ===
-                    "calendarDayModal"
-                ) {
-                    closeDayModal();
-                }
-
-            }
-        );
-
-    document
-        .getElementById(
-            "calendarAddForm"
-        )
-        .addEventListener(
-            "submit",
-            handleAddFormSubmit
         );
 
     window.addEventListener(
