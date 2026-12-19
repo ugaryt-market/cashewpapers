@@ -110,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.87"
+        href="../style.css?v=0.1.88"
     >
 
     <link
@@ -134,9 +134,9 @@ function generateSubjectSelectionPage(subjects) {
 
     <script src="../auth.js?v=0.1.86"></script>
 
-    <script src="../user-data.js?v=0.1.87"></script>
+    <script src="../user-data.js?v=0.1.88"></script>
 
-    <script src="../profile.js?v=0.1.87"></script>
+    <script src="../profile.js?v=0.1.88"></script>
 
     <style>
 
@@ -490,10 +490,14 @@ async function loadSubjects() {
 
         updateUI();
 
+        const studyProfile =
+            CashewUserData.getExamProfile(user);
+
         mathsPapers =
             CashewProfile.mountMathsPapers(
                 document.getElementById("mathsPapers"),
-                CashewUserData.getExamProfile(user).mathsPapers || []
+                studyProfile.mathsPapers || [],
+                { level: studyProfile.level }
             );
 
         updateUI();

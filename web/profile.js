@@ -15,11 +15,12 @@
  */
 (function () {
 
+    /* Optional maths papers, and the year each can be sat in. */
     const MATHS_OPTIONS = [
-        ["2", "pure 2", "paper 2 · as only"],
-        ["4", "mechanics", "paper 4"],
-        ["5", "probability & statistics 1", "paper 5"],
-        ["6", "probability & statistics 2", "paper 6"]
+        ["2", "pure 2", "paper 2", ["as"]],
+        ["4", "mechanics", "paper 4", ["as", "a2"]],
+        ["5", "probability & statistics 1", "paper 5", ["as", "a2"]],
+        ["6", "probability & statistics 2", "paper 6", ["a2"]]
     ];
 
     const FEB_MARCH_COUNTRIES = ["IN"];
@@ -203,8 +204,12 @@
         return { read, ready };
     }
 
-    /* The optional maths papers; pure 1 and pure 3 are always taken. */
-    function mountMathsPapers(container, selected) {
+    /*
+        The optional maths papers. Pure 1 and pure 3 are always
+        included, so they're shown ticked and locked. Only the papers
+        that can be sat in the student's year (as or a2) are offered.
+    */
+    function mountMathsPapers(container, selected, options) {
 
         const chosen = (selected || []).map(String);
         const id = "cpMaths" + (++fieldCount);
@@ -214,11 +219,25 @@
 
         const set = make("fieldset", "cp-field");
         set.appendChild(make("legend", "cp-field-label", "which maths papers are you taking?"));
-        set.appendChild(make("p", "cp-field-hint", "pure 1 and pure 3 are always included. tick the others you sit, and we'll only show you those."));
+
+        const always = make("div", "cp-maths-always");
+        always.appendChild(make("span", "cp-maths-always-label", "always included"));
+        [["pure 1", "paper 1"], ["pure 3", "paper 3"]].forEach(([label, hint]) => {
+            const chip = make("span", "cp-maths-locked");
+            chip.appendChild(make("span", "cp-maths-locked-tick", "✓"));
+            chip.appendChild(make("span", "cp-choice-title", label));
+            chip.appendChild(make("span", "cp-choice-hint", hint));
+            always.appendChild(chip);
+        });
+        set.appendChild(always);
+
+        const hint = make("p", "cp-field-hint");
+        set.appendChild(hint);
 
         const grid = make("div", "cp-check-grid");
+        const rows = [];
 
-        MATHS_OPTIONS.forEach(([value, label, hint]) => {
+        MATHS_OPTIONS.forEach(([value, label, paper, levels]) => {
             const choice = make("label", "cp-check");
             const input = make("input");
             input.type = "checkbox";
@@ -227,21 +246,39 @@
             input.checked = chosen.indexOf(value) !== -1;
             const text = make("span", "cp-choice-text");
             text.appendChild(make("span", "cp-choice-title", label));
-            text.appendChild(make("span", "cp-choice-hint", hint));
+            text.appendChild(make("span", "cp-choice-hint", paper));
             choice.appendChild(input);
             choice.appendChild(text);
             grid.appendChild(choice);
+            rows.push({ choice, input, levels });
         });
 
         set.appendChild(grid);
         container.appendChild(set);
 
+        function setLevel(level) {
+            const known = level === "as" || level === "a2";
+            rows.forEach(row => {
+                row.choice.hidden = known && row.levels.indexOf(level) === -1;
+            });
+            hint.textContent = level === "as"
+                ? "for as level, tick the other paper you sit."
+                : level === "a2"
+                    ? "for a2, tick the other papers you sit."
+                    : "tick the other papers you sit, and we'll only show you those.";
+        }
+
+        setLevel(options && options.level);
+
         /* Clicks inside must not toggle a card around it. */
         container.addEventListener("click", event => event.stopPropagation());
 
         return {
+            setLevel,
             read() {
-                return Array.from(container.querySelectorAll('input[name="' + id + '"]:checked')).map(input => input.value);
+                return rows
+                    .filter(row => !row.choice.hidden && row.input.checked)
+                    .map(row => row.input.value);
             }
         };
     }

@@ -1008,6 +1008,17 @@
             .slice(0, 20);
     }
 
+    /* Dates students picked where their school chooses between two: {"2027-06/9702/3": "2027-05-18"} */
+    function cleanExamSlots(value) {
+        const out = {};
+        if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+        Object.keys(value).slice(0, 80).forEach(key => {
+            const date = String(value[key] || "");
+            if (/^\d{4}-\d{2}\/\d{4}\/\d$/.test(key) && /^\d{4}-\d{2}-\d{2}$/.test(date)) out[key] = date;
+        });
+        return out;
+    }
+
     function getExamProfile(user) {
 
         const meta =
@@ -1023,6 +1034,7 @@
             series: meta.exam_series === "march" ? "march" : "june",
             mathsPapers: Array.isArray(meta.maths_papers) ? meta.maths_papers.map(String).filter(value => MATHS_PAPERS.indexOf(value) !== -1) : null,
             retakes: cleanRetakes(meta.retakes),
+            examSlots: cleanExamSlots(meta.exam_slots),
             promptDismissed: meta.exam_prompt_dismissed === true
         };
     }
@@ -1040,6 +1052,7 @@
         if ("series" in changes) data.exam_series = changes.series === "march" ? "march" : "june";
         if ("mathsPapers" in changes) data.maths_papers = (changes.mathsPapers || []).map(String).filter(value => MATHS_PAPERS.indexOf(value) !== -1);
         if ("retakes" in changes) data.retakes = cleanRetakes(changes.retakes);
+        if ("examSlots" in changes) data.exam_slots = cleanExamSlots(changes.examSlots);
         if ("promptDismissed" in changes) data.exam_prompt_dismissed = changes.promptDismissed === true;
 
         const { data: result, error } =

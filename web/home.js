@@ -902,7 +902,8 @@
     /*
         Every exam the student sits next: one entry per component,
         with its possible dates (across zones when the zone isn't
-        known, and the two practical slots some zones have).
+        known, and the two slots some zones have, where the school
+        chooses). A slot the student picked replaces the others.
     */
     function collectExams(subjectKeys, profile) {
 
@@ -945,7 +946,7 @@
                     }
 
                     if (!exams[key].slots.some(slot => slot.date === row.date && slot.session === row.session)) {
-                        exams[key].slots.push({ date: row.date, session: row.session });
+                        exams[key].slots.push({ date: row.date, session: row.session, duration: row.duration || "" });
                     }
                 });
             });
@@ -973,17 +974,30 @@
             }, true);
         });
 
+        const choices = profile.examSlots || {};
+
         const upcoming = Object.values(exams)
             .map(exam => {
-                exam.slots.sort((x, y) => x.date.localeCompare(y.date));
-                exam.future = exam.slots.filter(slot => slot.date >= today);
+                exam.slots.sort((x, y) => x.date.localeCompare(y.date) || String(x.session).localeCompare(String(y.session)));
+                const chosen = exam.slots.length > 1
+                    ? exam.slots.find(slot => slot.date === choices[exam.key]) || null
+                    : null;
+                exam.chosen = chosen;
+                exam.future = (chosen ? [chosen] : exam.slots).filter(slot => slot.date >= today);
                 exam.next = exam.future[0] || null;
+                /* With a zone, two dates mean the school picks; without one, the dates are per zone. */
+                exam.choosable = Boolean(profile.zone) && exam.slots.length > 1;
                 return exam;
             })
             .filter(exam => exam.next)
             .sort((x, y) => x.next.date.localeCompare(y.next.date) || x.name.localeCompare(y.name));
 
         return { upcoming, pending };
+    }
+
+    function slotText(slot) {
+        return DAY_NAMES[dateFromKey(slot.date).getDay()].slice(0, 3) + " " + shortDate(slot.date) +
+            " · " + (slot.session ? SESSION_WORDS[slot.session] : "test window");
     }
 
     function renderExam() {
@@ -998,8 +1012,8 @@
         const profile = examProfile || {};
 
         if (!profile.level) {
-            panel.appendChild(make("p", "cp-panel-text", "tell us which part of your a level you're studying for, and we'll count down to your next exam."));
-            const button = make("button", "cp-panel-button", "set up my exams");
+            panel.appendChild(make("p", "cp-panel-text", "add a few quick details and we'll count down to your next exam."));
+            const button = make("button", "cp-panel-button", "add my details");
             button.type = "button";
             button.addEventListener("click", () => showExamPrompt(true));
             panel.appendChild(button);
@@ -1032,44 +1046,182 @@
             panel.appendChild(count);
 
             panel.appendChild(make("p", "cp-exam-name", first.name));
-            panel.appendChild(make("p", "cp-panel-text", longDate(first.next.date) + (first.next.session ? " · " + SESSION_WORDS[first.next.session] : " · test window")));
+            panel.appendChild(make("p", "cp-panel-text", longDate(first.next.date) + " · " + (first.next.session ? SESSION_WORDS[first.next.session] : "test window")));
 
-            const otherDates = first.future.slice(1).map(slot => shortDate(slot.date));
-
-            if (otherDates.length) {
-                panel.appendChild(make("p", "cp-panel-note",
-                    profile.zone
-                        ? "or " + otherDates.join(" or ") + ", your school chooses the slot"
-                        : "the date depends on where you sit your exams. add your country for the exact day."
-                ));
-            }
-
-            const later = exams.slice(1, 3);
-
-            if (later.length) {
-                const listNode = make("ul", "cp-exam-later");
-                later.forEach(exam => {
-                    const item = make("li");
-                    item.appendChild(make("span", "", exam.name));
-                    item.appendChild(make("span", "cp-exam-later-date", shortDate(exam.next.date)));
-                    listNode.appendChild(item);
-                });
-                panel.appendChild(listNode);
+            if (first.choosable && !first.chosen) {
+                const pick = make("button", "cp-exam-pick", "your school picks one of " + first.slots.length + " dates. choose yours");
+                pick.type = "button";
+                pick.addEventListener("click", () => showExamList());
+                panel.appendChild(pick);
+            } else if (!profile.zone && first.slots.length > 1) {
+                panel.appendChild(make("p", "cp-panel-note", "add your country in your profile for the exact date."));
             }
         }
 
-        result.pending
-            .filter(key => key !== mainSeries(profile))
-            .forEach(key => {
-                panel.appendChild(make("p", "cp-panel-note", "your " + seriesLabel(key) + " retakes will be added once cambridge publishes that timetable."));
+        const all = make("button", "cp-panel-link cp-exam-all", "see all my exams");
+        all.type = "button";
+        all.addEventListener("click", () => showExamList());
+        panel.appendChild(all);
+    }
+
+    /* ------------------------------------------------------------
+       ALL UPCOMING EXAMS
+
+       Every exam left this series, and where the school chooses
+       between two dates, the student picks the one they sit.
+       ------------------------------------------------------------ */
+
+    function showExamList() {
+
+        if (document.getElementById("examList")) return;
+
+        const modal = make("div", "cp-modal");
+        modal.id = "examList";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "examListTitle");
+
+        const panel = make("div", "cp-modal-panel cp-exam-modal");
+        const head = make("div", "cp-exam-modal-head");
+        const title = make("h2", "", "your upcoming exams");
+        title.id = "examListTitle";
+        title.tabIndex = -1;
+        const closeButton = make("button", "cp-modal-close", "×");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", "close");
+        head.appendChild(title);
+        head.appendChild(closeButton);
+        panel.appendChild(head);
+
+        panel.appendChild(make("p", "cp-exam-source",
+            "these dates come from cambridge's published timetable for your zone. your school's exam timetable is always your main source, so check it if you're unsure."));
+
+        const body = make("div");
+        panel.appendChild(body);
+
+        const status = make("p", "cp-form-status");
+        status.setAttribute("role", "status");
+        panel.appendChild(status);
+
+        const actions = make("div", "cp-modal-actions");
+        const edit = make("a", "cp-link-button", "edit exam details");
+        edit.href = "account/#exams";
+        const done = make("button", "cp-button", "done");
+        done.type = "button";
+        actions.appendChild(edit);
+        actions.appendChild(done);
+        panel.appendChild(actions);
+
+        modal.appendChild(panel);
+        document.body.appendChild(modal);
+
+        const previousFocus = document.activeElement;
+
+        function close() {
+            modal.remove();
+            document.removeEventListener("keydown", onKey);
+            if (previousFocus && previousFocus.focus) previousFocus.focus();
+        }
+
+        function onKey(event) {
+            if (event.key === "Escape") close();
+        }
+
+        document.addEventListener("keydown", onKey);
+        modal.addEventListener("mousedown", event => { if (event.target === modal) close(); });
+        closeButton.addEventListener("click", close);
+        done.addEventListener("click", close);
+
+        async function choose(exam, date) {
+            status.textContent = "saving...";
+            try {
+                const slots = Object.assign({}, (examProfile && examProfile.examSlots) || {});
+                slots[exam.key] = date;
+                examProfile = await CashewUserData.saveStudyProfile({ examSlots: slots });
+                status.textContent = "saved.";
+                fill();
+                renderExam();
+            } catch (error) {
+                console.error("cashewpapers: unable to save your exam date", error);
+                status.textContent = "that didn't save. please try again.";
+            }
+        }
+
+        function fill() {
+
+            body.textContent = "";
+
+            const profile = examProfile || {};
+            const result = collectExams(signedInSubjects || [], profile);
+
+            if (!profile.zone) {
+                body.appendChild(make("p", "cp-panel-note", "add your country in your profile to see the exact dates for where you sit your exams."));
+            }
+
+            if (!result.upcoming.length) {
+                body.appendChild(make("p", "cp-panel-text", "no upcoming exams to show yet."));
+            }
+
+            const list = make("ul", "cp-exam-list");
+
+            result.upcoming.forEach(exam => {
+
+                const item = make("li", "cp-exam-row");
+                const date = make("div", "cp-exam-row-date");
+                const day = dateFromKey(exam.next.date);
+                date.appendChild(make("span", "cp-exam-row-day", String(day.getDate())));
+                date.appendChild(make("span", "cp-exam-row-month", MONTH_NAMES[day.getMonth()].slice(0, 3)));
+                item.appendChild(date);
+
+                const main = make("div", "cp-exam-row-main");
+                main.appendChild(make("span", "cp-exam-row-name", exam.name));
+
+                const undecided = exam.choosable && !exam.chosen;
+                const meta = [undecided ? "date to pick" : DAY_NAMES[day.getDay()], exam.next.session ? SESSION_WORDS[exam.next.session] : "test window"];
+                if (exam.next.duration) meta.push(exam.next.duration);
+                main.appendChild(make("span", "cp-exam-row-meta", meta.join(" · ")));
+
+                if (exam.choosable) {
+
+                    const group = make("fieldset", "cp-exam-slots");
+                    group.appendChild(make("legend", "", exam.chosen
+                        ? "your school chooses the date. you picked:"
+                        : "your school chooses one of these dates. pick the one on your timetable:"));
+
+                    const today = todayKey();
+
+                    exam.slots.forEach(slot => {
+                        const label = make("label", "cp-exam-slot");
+                        const input = make("input");
+                        input.type = "radio";
+                        input.name = "slot-" + exam.key;
+                        input.value = slot.date;
+                        input.checked = Boolean(exam.chosen && exam.chosen.date === slot.date);
+                        input.disabled = slot.date < today;
+                        input.addEventListener("change", () => choose(exam, slot.date));
+                        label.appendChild(input);
+                        label.appendChild(make("span", "", slotText(slot)));
+                        group.appendChild(label);
+                    });
+
+                    main.appendChild(group);
+                }
+
+                item.appendChild(main);
+                list.appendChild(item);
             });
 
-        const footer = make("p", "cp-panel-note");
-        footer.textContent = (profile.level === "as" ? "as" : "a2") + " · " + seriesLabel(mainSeries(profile)) + " · ";
-        const edit = make("a", "", "edit");
-        edit.href = "account/#exams";
-        footer.appendChild(edit);
-        panel.appendChild(footer);
+            body.appendChild(list);
+
+            result.pending
+                .filter(key => key !== mainSeries(profile))
+                .forEach(key => {
+                    body.appendChild(make("p", "cp-panel-note", "your " + seriesLabel(key) + " retakes will be added once cambridge publishes that timetable."));
+                });
+        }
+
+        fill();
+        title.focus();
     }
 
     /* ------------------------------------------------------------
@@ -1091,10 +1243,10 @@
         modal.setAttribute("aria-labelledby", "examPromptTitle");
 
         const panel = make("form", "cp-modal-panel");
-        const title = make("h2", "", "set up your exam countdown");
+        const title = make("h2", "", "a few quick details");
         title.id = "examPromptTitle";
         panel.appendChild(title);
-        panel.appendChild(make("p", "cp-modal-text", "tell us which part of your a level you're studying for and where you sit your exams, and we'll count down to your next exam. it's optional, and you can change it any time in your profile."));
+        panel.appendChild(make("p", "cp-modal-text", "tell us a bit about your a levels so we can tailor cashewpapers to you, starting with a countdown to your next exam. it's optional, and you can change it any time in your profile."));
 
         const fieldsHolder = make("div");
         panel.appendChild(fieldsHolder);
@@ -1231,7 +1383,6 @@
 
         [
             [summary.completed, summary.completed === 1 ? "paper completed" : "papers completed"],
-            [summary.attempts, summary.attempts === 1 ? "score logged" : "scores logged"],
             [plannedThisWeek, "planned this week"]
         ].forEach(pair => {
             const cell = make("div", "cp-number");
@@ -1241,6 +1392,11 @@
         });
 
         panel.appendChild(grid);
+
+        /* A way into the completed papers list, right under the count. */
+        const link = make("a", "cp-number-link", "see your completed papers");
+        link.href = "scheduler/?tab=completed";
+        grid.firstChild.appendChild(link);
     }
 
     function relativeTime(iso) {

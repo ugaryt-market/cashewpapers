@@ -8265,6 +8265,272 @@ a.cp-week-paper:hover {
     color: var(--muted);
 }
 
+/* ---- your numbers: link to the completed papers list ---- */
+
+.cp-number {
+    display: grid;
+    grid-template-columns: minmax(2.2ch, auto) 1fr;
+    align-items: baseline;
+    column-gap: var(--space-3);
+}
+
+.cp-number .cp-number-value {
+    min-width: 0;
+}
+
+.cp-number-link {
+    grid-column: 2;
+    color: var(--primary);
+    font-size: var(--font-small);
+    text-decoration: none;
+}
+
+.cp-number-link:hover {
+    text-decoration: underline;
+}
+
+/* ---- next exam card ---- */
+
+.cp-exam-pick,
+.cp-exam-all {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--font-small);
+    text-align: left;
+    cursor: pointer;
+}
+
+.cp-exam-pick {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--subdued);
+    text-underline-offset: 3px;
+}
+
+.cp-exam-pick:hover,
+.cp-exam-all:hover {
+    text-decoration: underline;
+    color: var(--primary);
+}
+
+/* ---- all upcoming exams ---- */
+
+.cp-exam-modal {
+    width: min(100%, 600px);
+}
+
+.cp-exam-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.cp-exam-modal-head h2:focus {
+    outline: none;
+}
+
+.cp-modal-close {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cp-modal-close:hover {
+    color: var(--heading);
+    border-color: var(--muted);
+}
+
+.cp-exam-source {
+    margin: var(--space-2) 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid var(--primary);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-exam-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cp-exam-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--border);
+}
+
+.cp-exam-row:first-child {
+    border-top: 0;
+}
+
+.cp-exam-row-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2px;
+}
+
+.cp-exam-row-day {
+    color: var(--primary);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.cp-exam-row-month {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-exam-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.cp-exam-row-name {
+    color: var(--heading);
+}
+
+.cp-exam-row-meta {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-exam-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.cp-exam-slots legend {
+    width: 100%;
+    margin-bottom: var(--space-2);
+    padding: 0;
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-exam-slot {
+    position: relative;
+    cursor: pointer;
+}
+
+.cp-exam-slot input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cp-exam-slot span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--font-small);
+}
+
+.cp-exam-slot:hover span {
+    border-color: var(--muted);
+}
+
+.cp-exam-slot input:checked + span {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, var(--surface-raised));
+}
+
+.cp-exam-slot input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.cp-exam-slot input:disabled + span {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* ---- maths papers: always included ---- */
+
+.cp-maths-always {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.cp-maths-always-label {
+    width: 100%;
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-maths-locked {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed var(--subdued);
+    border-radius: var(--radius-control) !important;
+    color: var(--text);
+}
+
+.cp-maths-locked-tick {
+    color: var(--primary);
+}
+
+.cp-maths-locked .cp-choice-hint {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-check[hidden] {
+    display: none !important;
+}
+
+/* ---- profile: retakes ---- */
+
+.cp-retake-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.cp-retake-actions .cp-button {
+    margin-top: 0;
+}
+
+.cp-retake-actions .cp-form-status {
+    margin: 0;
+}
+
 /* ---- pick up where you left off ---- */
 
 .cp-resume {
@@ -8595,7 +8861,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.87">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.88">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -8612,11 +8878,11 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="${prefix}auth.js?v=0.1.86"></script>
 
-    <script src="${prefix}user-data.js?v=0.1.87"></script>
+    <script src="${prefix}user-data.js?v=0.1.88"></script>
 
-    <script src="${prefix}profile.js?v=0.1.87"></script>
+    <script src="${prefix}profile.js?v=0.1.88"></script>
 
-    <script src="${prefix}search.js?v=0.1.87"></script>
+    <script src="${prefix}search.js?v=0.1.88"></script>
 
     ${cashewPdfClientScript()}
 
@@ -10458,7 +10724,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.87"></script>
+            <script src="home.js?v=0.1.88"></script>
 
         `,
 
@@ -10539,7 +10805,7 @@ function generateProfilePage(subjects, searchCatalog) {
 
                 <section class="cp-profile-section" id="retakes" aria-labelledby="retakesTitle">
                     <h2 id="retakesTitle">retakes</h2>
-                    <p class="cp-field-hint">retaking a paper after may/june? add it here and it joins your countdown once cambridge publishes that timetable.</p>
+                    <p class="cp-field-hint">retaking a paper after may/june? add it here and it joins your exams once cambridge publishes that timetable. retakes save straight away.</p>
                     <ul class="cp-retake-list" id="retakeList"></ul>
                     <div class="cp-retake-form">
                         <div class="cp-retake-row">
@@ -10556,7 +10822,10 @@ function generateProfilePage(subjects, searchCatalog) {
                             <legend class="cp-field-label">papers you're retaking</legend>
                             <div class="cp-check-grid" id="retakePapers"></div>
                         </fieldset>
-                        <button type="button" class="cp-button cp-button-quiet" id="retakeAdd">add retake</button>
+                        <div class="cp-retake-actions">
+                            <button type="button" class="cp-button cp-button-quiet" id="retakeAdd">add retake</button>
+                            <p class="cp-form-status" id="retakeStatus" role="status"></p>
+                        </div>
                     </div>
                 </section>
 
@@ -10572,7 +10841,7 @@ window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
 window.cashewSubjectComponents = ${JSON.stringify(components)};
             </script>
 
-            <script src="../account.js?v=0.1.87"></script>
+            <script src="../account.js?v=0.1.88"></script>
         `,
         1
     );

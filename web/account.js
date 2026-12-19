@@ -58,6 +58,26 @@
         status.textContent = text || "";
     }
 
+    const retakeStatus = document.getElementById("retakeStatus");
+
+    function setRetakeStatus(text) {
+        retakeStatus.textContent = text || "";
+    }
+
+    /* Retakes save as soon as they're added or removed. */
+    async function saveRetakes(doneText) {
+        setRetakeStatus("saving...");
+        try {
+            const saved = await CashewUserData.saveStudyProfile({ retakes });
+            retakes = (saved.retakes || []).map(item => Object.assign({}, item));
+            renderRetakeList();
+            setRetakeStatus(doneText);
+        } catch (error) {
+            console.error("cashewpapers: unable to save retakes", error);
+            setRetakeStatus("that didn't save. please try again.");
+        }
+    }
+
     function updateMathsPanel() {
         const maths = subjectInputs.find(input => input.value === "mathematics");
         mathsHolder.hidden = !(maths && maths.checked);
@@ -87,7 +107,7 @@
             remove.addEventListener("click", () => {
                 retakes.splice(index, 1);
                 renderRetakeList();
-                setStatus("unsaved changes");
+                saveRetakes("retake removed.");
             });
 
             item.appendChild(text);
@@ -132,14 +152,17 @@
         retakeSeries.value = Array.from(retakeSeries.options).some(option => option.value === keep) ? keep : "11";
     }
 
-    retakeSubject.addEventListener("change", renderRetakePapers);
+    retakeSubject.addEventListener("change", () => {
+        renderRetakePapers();
+        setRetakeStatus("");
+    });
 
     retakeAdd.addEventListener("click", () => {
 
         const picked = Array.from(retakePapers.querySelectorAll("input:checked")).map(input => input.value);
 
         if (!retakeSubject.value || !picked.length) {
-            setStatus("pick a subject and at least one paper to add a retake.");
+            setRetakeStatus("tick at least one paper you're retaking first.");
             return;
         }
 
@@ -148,7 +171,7 @@
         retakes.push({ subject: retakeSubject.value, components: picked, series, year: nextYear(series) });
         renderRetakeList();
         retakePapers.querySelectorAll("input:checked").forEach(input => { input.checked = false; });
-        setStatus("retake added. save changes to keep it.");
+        saveRetakes("retake added and saved.");
     });
 
     /* ---------------- load and save ---------------- */
@@ -175,12 +198,15 @@
 
         subjectInputs.forEach(input => { input.checked = selected.indexOf(input.value) !== -1; });
 
-        mathsFields = CashewProfile.mountMathsPapers(mathsHolder, profile.mathsPapers || []);
+        mathsFields = CashewProfile.mountMathsPapers(mathsHolder, profile.mathsPapers || [], { level: profile.level });
         updateMathsPanel();
 
         examFields = CashewProfile.mountExamFields(document.getElementById("profileExam"), profile, { prefix: "../" });
         examFields.ready.then(renderRetakeSeries);
-        document.getElementById("profileExam").addEventListener("change", renderRetakeSeries);
+        document.getElementById("profileExam").addEventListener("change", () => {
+            renderRetakeSeries();
+            mathsFields.setLevel(examFields.read().level);
+        });
 
         retakes = (profile.retakes || []).map(item => Object.assign({}, item));
         renderRetakeList();
@@ -200,7 +226,7 @@
     }));
 
     root.addEventListener("change", event => {
-        if (event.target && event.target.name !== "retakeComponent" && event.target.id !== "retakeSubject") {
+        if (event.target && !event.target.closest("#retakes")) {
             setStatus("unsaved changes");
         }
     });
