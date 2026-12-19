@@ -10724,7 +10724,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.89"></script>
+            <script src="home.js?v=0.1.90"></script>
 
         `,
 
@@ -13740,8 +13740,27 @@ function writeSearchCatalog(subjects) {
         }
     }
 
+    /* Grade threshold PDFs by session, e.g. "9702_s24": "papers/gradethresholds/9702_s24_gt.pdf". */
+    const thresholds = {};
+
+    (function findThresholds(dir) {
+        if (!fs.existsSync(dir)) return;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                findThresholds(full);
+                continue;
+            }
+            const match = entry.name.match(/^(\d{4})_([msw]\d{2})_gt\.pdf$/i);
+            if (match) {
+                thresholds[(match[1] + "_" + match[2]).toLowerCase()] = path.relative(ROOT, full).split(path.sep).join("/");
+            }
+        }
+    })(PAPERS_DIR);
+
     const catalog = {
         base,
+        thresholds,
         subjects: Object.fromEntries(
             Object.entries(subjects).map(([key, subject]) => [
                 key,

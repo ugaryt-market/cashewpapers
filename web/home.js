@@ -201,6 +201,15 @@
 
     const KIND_DISPLAY = { statistics: "probability & statistics" };
 
+    /* Files that come with a paper or a session, beyond the question paper and mark scheme. */
+    const RESOURCE_ALIASES = {
+        insert: ["case study insert", "resource booklet", "insert booklet", "pre release material", "pre release", "prerelease", "inserts", "insert"],
+        source: ["source code files", "source files", "source file", "source code", "starter files", "starter code", "code files", "data files", "sf", "zip", "zips"],
+        thresholds: ["grade thresholds", "grade threshold", "grade boundaries", "grade boundary", "thresholds", "threshold", "boundaries", "boundary", "gt"]
+    };
+
+    const RESOURCE_NAMES = { insert: "insert", source: "source files", thresholds: "grade thresholds" };
+
     const MS_ALIASES = ["mark scheme", "markscheme", "mark", "ms", "answers"];
     const IGNORE_WORDS = ["qp", "question paper", "paper", "past paper", "past papers", "papers", "the", "of", "cambridge", "a level", "as level"];
 
@@ -279,6 +288,8 @@
                     n: paper.n,
                     code: paper.code,
                     k: paper.k,
+                    insert: expand(paper.i),
+                    source: expand(paper.f),
                     qp: viewerHref(question, Object.assign({ markScheme, sourceFile: expand(paper.f) }, shared)),
                     ms: markScheme ? viewerHref(markScheme, Object.assign({ questionPaper: question }, shared)) : ""
                 };
@@ -300,7 +311,7 @@
             a.subject.localeCompare(b.subject)
         );
 
-        return { subjects: data.subjects || {}, sessions, byCode };
+        return { subjects: data.subjects || {}, sessions, byCode, thresholds: data.thresholds || {} };
     }
 
     function normalizeQuery(value) {
@@ -324,6 +335,20 @@
 
         if (match) {
             return { code: match[1] + "_" + match[2] + match[3] + "_qp_" + match[5], ms: match[4] === "ms" };
+        }
+
+        /* 9618_s24_sf_41 (source files), 9609_m25_in_32 (insert) */
+        match = compact.match(/^(\d{4})_([msw])(\d{2})_(sf|in)_(\d{2})$/);
+
+        if (match) {
+            return { code: match[1] + "_" + match[2] + match[3] + "_qp_" + match[5], ms: false, resource: match[4] === "sf" ? "source" : "insert" };
+        }
+
+        /* 9702_s24_gt (grade thresholds) */
+        match = compact.match(/^(\d{4})_([msw]\d{2})_gt$/);
+
+        if (match) {
+            return { threshold: match[1] + "_" + match[2] };
         }
 
         match = compact.match(/^(\d{4})\/(\d{1,2})\/(f\/m|m\/j|o\/n)\/(\d{2}|\d{4})$/);
@@ -355,6 +380,7 @@
             component: null,
             paper: null,
             ms: false,
+            resource: null,
             partial: "",
             unknown: []
         };
@@ -365,6 +391,7 @@
         Object.entries(SERIES_ALIASES).forEach(([key, list]) => list.forEach(alias => phrases.push({ alias, type: "series", value: key })));
         Object.entries(KIND_ALIASES).forEach(([key, list]) => list.forEach(alias => phrases.push({ alias, type: "kind", value: key })));
         MS_ALIASES.forEach(alias => phrases.push({ alias, type: "ms", value: true }));
+        Object.entries(RESOURCE_ALIASES).forEach(([key, list]) => list.forEach(alias => phrases.push({ alias, type: "resource", value: key })));
         IGNORE_WORDS.forEach(alias => phrases.push({ alias, type: "ignore", value: true }));
 
         phrases.forEach(phrase => { phrase.words = phrase.alias.split(" "); });
@@ -496,6 +523,7 @@
             if (matched.type === "series") result.series = matched.value;
             if (matched.type === "kind") result.kind = matched.value;
             if (matched.type === "ms") result.ms = true;
+            if (matched.type === "resource") result.resource = matched.value;
 
             lastWasSeries = matched.type === "series";
             index += byPrefix ? 1 : matched.words.length;
@@ -574,6 +602,67 @@
         };
     }
 
+    function fileName(path) {
+        return String(path || "").split("/").pop().replace(/\.(pdf|zip)$/i, "");
+    }
+
+    /* An insert or a paper's source files. Shared files (one insert for every year) say so. */
+    function resourceSuggestion(group, paper, kind) {
+
+        const file = kind === "insert" ? paper.insert : paper.source;
+
+        if (!file) return null;
+
+        const shared = fileName(file).indexOf(paper.code.slice(0, 8)) === -1 && fileName(file).indexOf(paper.code.slice(5, 8)) === -1;
+
+        return {
+            label: shared
+                ? subjectName(group.subject) + " paper " + paper.n.charAt(0) + " " + RESOURCE_NAMES[kind] + " (every year)"
+                : sessionLabel(group) + " paper " + paper.n + " " + RESOURCE_NAMES[kind],
+            detail: fileName(file) + (kind === "source" ? " · downloads the zip" : " · opens the pdf"),
+            href: kind === "source"
+                ? file
+                : viewerHref(file, { returnTo: paper.page.p, returnLabel: paper.page.l })
+        };
+    }
+
+    function thresholdKey(group) {
+        const subject = catalog.subjects[group.subject];
+        return subject ? subject.code + "_" + group.series + String(group.year).slice(-2) : "";
+    }
+
+    function thresholdSuggestion(group) {
+        const file = catalog.thresholds[thresholdKey(group)];
+        if (!file) return null;
+        const page = group.pages[0];
+        return {
+            label: sessionLabel(group) + " grade thresholds",
+            detail: thresholdKey(group) + "_gt · opens the pdf",
+            href: viewerHref(file, { returnTo: page.p, returnLabel: page.l })
+        };
+    }
+
+    /* Inserts, source files or grade thresholds for whatever else the query names. */
+    function resourceSuggestions(q, groups, papersFor) {
+
+        const out = [];
+        const seen = {};
+
+        function add(item) {
+            if (!item || seen[item.href]) return;
+            seen[item.href] = true;
+            out.push(item);
+        }
+
+        if (q.resource === "thresholds") {
+            groups.forEach(group => add(thresholdSuggestion(group)));
+        } else {
+            groups.forEach(group => papersFor(group).forEach(paper => add(resourceSuggestion(group, paper, q.resource))));
+        }
+
+        return filterPartial(out, q.partial);
+    }
+
     /*
         Suggestions for a parsed query: the best match first, then
         the next step down (subject → series → paper type → paper).
@@ -581,6 +670,20 @@
     function buildSuggestions(raw) {
 
         const exact = exactCode(raw);
+
+        if (exact && exact.threshold) {
+            const group = catalog.sessions.find(item => thresholdKey(item) === exact.threshold);
+            const item = group && thresholdSuggestion(group);
+            return item ? [item] : [];
+        }
+
+        if (exact && exact.resource && catalog.byCode[exact.code]) {
+            const hit = catalog.byCode[exact.code];
+            return [
+                resourceSuggestion(hit.group, hit.paper, exact.resource),
+                paperSuggestion(hit.group, hit.paper, false)
+            ].filter(Boolean);
+        }
 
         if (exact && catalog.byCode[exact.code]) {
             const hit = catalog.byCode[exact.code];
@@ -592,7 +695,7 @@
         }
 
         const q = parseQuery(raw);
-        const nothingKnown = !q.subject && !q.series && !q.year && !q.kind && !q.component;
+        const nothingKnown = !q.subject && !q.series && !q.year && !q.kind && !q.component && !q.resource;
 
         if (nothingKnown && !q.partial) {
             return [];
@@ -615,6 +718,10 @@
             (!q.component || paper.n.charAt(0) === q.component) &&
             (!q.paper || paper.n === q.paper)
         );
+
+        if (q.resource) {
+            return resourceSuggestions(q, groups, papersFor);
+        }
 
         const out = [];
 
@@ -759,7 +866,7 @@
             if (!items.length) {
                 const value = input.value.trim();
                 if (value) {
-                    const empty = make("li", "cp-search-empty", "no matches yet. try a subject, a series like may june, a year, or a code like 9709_s23_qp_12");
+                    const empty = make("li", "cp-search-empty", "no matches yet. try a subject, a series like may june, a year, a code like 9709_s23_qp_12, or grade thresholds, inserts and source files");
                     empty.setAttribute("role", "presentation");
                     list.appendChild(empty);
                     list.hidden = false;
