@@ -10724,7 +10724,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.88"></script>
+            <script src="home.js?v=0.1.89"></script>
 
         `,
 

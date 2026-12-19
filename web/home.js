@@ -174,16 +174,32 @@
         m: ["february march", "feb march", "feb mar", "f m", "fm", "february", "feb", "march", "mar"]
     };
 
+    /*
+        Words people use for each kind of paper. Each key is a
+        family: searching any of its words finds the papers in
+        KIND_FAMILIES, so "theory" finds written papers and the
+        other way round.
+    */
     const KIND_ALIASES = {
-        mcq: ["multiple choice", "mcq", "mcqs", "mc"],
-        written: ["written"],
-        practical: ["practicals", "practical", "prac"],
-        theory: ["theory"],
-        programming: ["programming", "coding", "prog"],
-        pure: ["pure maths", "pure"],
-        mechanics: ["mechanics", "mech"],
-        statistics: ["probability and statistics", "statistics", "stats", "probability", "prob"]
+        mcq: ["multiple choice questions", "multiple choice", "multi choice", "multiple", "mcq", "mcqs", "mc", "objective", "objective test"],
+        written: ["written", "writing", "theory", "theoretical", "structured questions", "structured", "long answer", "short answer", "free response", "extended response", "essay", "essays", "data response", "case study"],
+        practical: ["practical skills", "practicals", "practical", "pracs", "prac", "lab", "labs", "experiment", "experiments", "experimental", "planning"],
+        programming: ["programming", "coding", "prog", "pseudocode", "algorithms"],
+        pure: ["pure maths", "pure math", "pure mathematics", "pure"],
+        mechanics: ["mechanics", "mechs", "mech"],
+        statistics: ["probability and statistics", "probability and stats", "prob and stats", "stats and probability", "p and s", "pns", "statistics", "stats", "stat", "probability", "prob"]
     };
+
+    /* The paper kinds each search family finds. */
+    const KIND_FAMILIES = {
+        mcq: ["mcq"],
+        written: ["written", "theory"],
+        practical: ["practical", "programming"],
+        programming: ["programming", "practical"],
+        mechanics: ["mechanics"]
+    };
+
+    const KIND_DISPLAY = { statistics: "probability & statistics" };
 
     const MS_ALIASES = ["mark scheme", "markscheme", "mark", "ms", "answers"];
     const IGNORE_WORDS = ["qp", "question paper", "paper", "past paper", "past papers", "papers", "the", "of", "cambridge", "a level", "as level"];
@@ -373,6 +389,17 @@
                 continue;
             }
 
+            /* s1, s2 (probability & statistics), m1 (mechanics), ps1, pns2 */
+            const mathsToken = token.match(/^(s|ps|pns|m)([12])$/);
+
+            if (mathsToken && !(mathsToken[1] === "m" && mathsToken[2] === "2")) {
+                result.kind = mathsToken[1] === "m" ? "mechanics" : "statistics";
+                result.component = mathsToken[1] === "m" ? "4" : String(4 + Number(mathsToken[2]));
+                index += 1;
+                lastWasSeries = false;
+                continue;
+            }
+
             /* p12, p1 */
             const paperToken = token.match(/^p(\d{1,2})$/);
 
@@ -405,6 +432,7 @@
             }
 
             let matched = null;
+            let byPrefix = false;
 
             for (const phrase of phrases) {
 
@@ -432,9 +460,28 @@
                 );
 
                 if (!matched || (startsLonger && token.length < 3)) {
-                    result.partial = token;
-                    index += 1;
-                    continue;
+
+                    /*
+                        "theo", "multip", "mecha": when every word it
+                        could become means the same thing, read it as
+                        that already.
+                    */
+                    const meanings = phrases.filter(phrase =>
+                        phrase.type !== "ignore" &&
+                        phrase.alias.startsWith(token)
+                    );
+                    const same = meanings.length && meanings.every(phrase =>
+                        phrase.type === meanings[0].type && phrase.value === meanings[0].value
+                    );
+
+                    if (!matched && token.length >= 3 && same && meanings[0].type !== "ms") {
+                        matched = meanings[0];
+                        byPrefix = true;
+                    } else {
+                        result.partial = token;
+                        index += 1;
+                        continue;
+                    }
                 }
             }
 
@@ -451,7 +498,16 @@
             if (matched.type === "ms") result.ms = true;
 
             lastWasSeries = matched.type === "series";
-            index += matched.words.length;
+            index += byPrefix ? 1 : matched.words.length;
+        }
+
+        /* "stats 1" is paper 5 and "mechanics 1" is paper 4, not paper 1. */
+        if (!result.paper && result.component) {
+            if (result.kind === "statistics" && (result.component === "1" || result.component === "2")) {
+                result.component = String(4 + Number(result.component));
+            } else if (result.kind === "mechanics" && result.component === "1") {
+                result.component = "4";
+            }
         }
 
         return result;
@@ -471,7 +527,14 @@
         if (!wanted) return true;
         if (wanted === "pure") return paperKind.indexOf("pure") === 0;
         if (wanted === "statistics") return paperKind.indexOf("probability") === 0;
-        return paperKind === wanted;
+        return (KIND_FAMILIES[wanted] || [wanted]).indexOf(paperKind) !== -1;
+    }
+
+    /* The kind to show in a suggestion: the papers' own name for it when they share one. */
+    function kindLabel(papers, wanted) {
+        if (!wanted) return "";
+        const kinds = kindsOf(papers);
+        return " " + (kinds.length === 1 ? kinds[0] : (KIND_DISPLAY[wanted] || wanted));
     }
 
     function subjectName(key) {
@@ -566,7 +629,7 @@
                 groups.forEach(group => {
                     const papers = papersFor(group);
                     if (!papers.length) return;
-                    out.push({ label: sessionLabel(group) + (q.kind ? " " + q.kind : ""), detail: papers.length + " papers", href: sessionHref(group, q.kind || q.component ? papers : null) });
+                    out.push({ label: sessionLabel(group) + kindLabel(papers, q.kind), detail: papers.length + " papers", href: sessionHref(group, q.kind || q.component ? papers : null) });
                 });
             }
 
@@ -594,7 +657,7 @@
                 }
 
                 out.push({
-                    label: sessionLabel(group) + (q.kind ? " " + q.kind : "") + (q.component && !q.paper ? " paper " + q.component : ""),
+                    label: sessionLabel(group) + kindLabel(papers, q.kind) + (q.component && !q.paper && !q.kind ? " paper " + q.component : ""),
                     detail: papers.length === 1 ? "1 paper" : papers.length + " papers",
                     href: sessionHref(group, q.kind || q.component ? papers : null)
                 });
@@ -637,7 +700,7 @@
         } else {
 
             out.push({
-                label: sessionLabel(group) + (q.kind ? " " + q.kind : "") + (q.component && !q.kind ? " paper " + q.component : ""),
+                label: sessionLabel(group) + kindLabel(papers, q.kind) + (q.component && !q.kind ? " paper " + q.component : ""),
                 detail: papers.length === 1 ? "1 paper" : papers.length + " papers",
                 href: sessionHref(group, papers)
             });
