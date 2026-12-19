@@ -8831,25 +8831,76 @@ applySubjectFilter();
    so search, authentication, and the calendar remain available.
    ============================================================ */
 
-function generateGuidePage() {
+/*
+    Real figures for the "Why us?" page, counted from the paper list at
+    build time: question papers, mark schemes, subjects, the range of
+    exam years, and a spread of paper codes for the scrolling strip.
+*/
+function guideStats(subjects) {
+
+    const names = scanFiles(PAPERS_DIR).map(file => path.basename(file.relative));
+    const questionPapers = names.filter(name => /_qp_\d{2}\.pdf$/i.test(name));
+    const markSchemes = names.filter(name => /_ms_\d{2}\.pdf$/i.test(name));
+
+    const years = questionPapers
+        .map(name => Number("20" + name.match(/_[msw](\d{2})_/i)[1]))
+        .sort((x, y) => x - y);
+
+    const codes = [...new Set(questionPapers.map(name => name.replace(/\.pdf$/i, "")))].sort();
+    const step = Math.max(1, Math.floor(codes.length / 24));
+
+    return {
+        questionPapers: questionPapers.length,
+        markSchemes: markSchemes.length,
+        subjects: Object.keys(subjects).length,
+        firstYear: years[0],
+        lastYear: years[years.length - 1],
+        marqueeCodes: codes.filter((code, index) => index % step === 0).slice(0, 24)
+    };
+}
+
+/*
+    "Why us?" page.
+
+    stats comes from generate(): real counts from the paper list, so the
+    numbers on this page stay correct as papers are added.
+
+    Each feature card has a small looping demo (data-demo="...") that
+    plays while it is on screen. The demos are driven by the script at
+    the bottom of the page; with "reduce motion" switched on they show
+    their finished state instead.
+*/
+function generateGuidePage(stats) {
+
+    const formatCount = value => Number(value).toLocaleString("en-GB");
+
+    const marqueeRow = codes =>
+        codes.concat(codes)
+            .map(code => `<span>${code}</span>`)
+            .join("");
+
+    const half = Math.ceil(stats.marqueeCodes.length / 2);
 
     return documentHTML(
         "Why us?",
-
         `
             <style>
-
                 .why-us-page {
                     --why-reveal-y: 42px;
+                    --why-green: #5fbf8a;
+                    --why-red: #e0675f;
                 }
 
+                /* ---------- hero ---------- */
+
                 .why-us-page .guide-hero {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    align-items: center;
+                    gap: var(--space-8);
                     opacity: 0;
                     transform: translateY(28px);
-                    animation:
-                        whyUsHeroIn 0.8s
-                        cubic-bezier(0.22, 1, 0.36, 1)
-                        forwards;
+                    animation: whyUsHeroIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
                 }
 
                 .why-us-page .guide-hero h1 {
@@ -8858,31 +8909,110 @@ function generateGuidePage() {
                     font-size: clamp(42px, 4.4vw, 64px);
                     letter-spacing: 1.2px;
                     line-height: 1.02;
-                    animation:
-                        whyUsHeroTextIn 0.75s
-                        0.12s
-                        cubic-bezier(0.22, 1, 0.36, 1)
-                        forwards;
+                    animation: whyUsHeroTextIn 0.75s 0.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
                 }
 
                 .why-us-page .guide-hero p {
                     opacity: 0;
                     transform: translateY(18px);
-                    animation:
-                        whyUsHeroTextIn 0.7s
-                        0.24s
-                        cubic-bezier(0.22, 1, 0.36, 1)
-                        forwards;
+                    animation: whyUsHeroTextIn 0.7s 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
                 }
 
+                .why-hero-logo {
+                    position: relative;
+                    z-index: 1;
+                    width: clamp(150px, 18vw, 230px);
+                    aspect-ratio: 1;
+                    margin-right: var(--space-6);
+                    opacity: 0;
+                    animation:
+                        whyUsHeroTextIn 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                        whyLogoFloat 6s 1.2s ease-in-out infinite;
+                }
+
+                .why-hero-logo::before {
+                    content: "";
+                    position: absolute;
+                    inset: -18%;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(255, 150, 79, 0.28), transparent 65%);
+                    animation: whyGlow 6s ease-in-out infinite;
+                }
+
+                .why-hero-logo img {
+                    position: relative;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35));
+                }
+
+                .why-stats {
+                    position: relative;
+                    z-index: 1;
+                    display: grid;
+                    grid-template-columns: repeat(4, auto);
+                    justify-content: start;
+                    gap: var(--space-8);
+                    margin-top: var(--space-8);
+                    opacity: 0;
+                    animation: whyUsHeroTextIn 0.7s 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+
+                .why-stats b {
+                    display: block;
+                    color: var(--primary);
+                    font-size: clamp(26px, 2.6vw, 34px);
+                    font-weight: 400;
+                    letter-spacing: 0.5px;
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .why-stats span {
+                    display: block;
+                    margin-top: var(--space-1);
+                    color: var(--muted);
+                    font-size: var(--font-small);
+                }
+
+                /* ---------- feature cards ---------- */
+
+                .why-us-page .why-feature {
+                    display: grid;
+                    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+                    align-items: center;
+                    gap: var(--space-12);
+                }
+
+                .why-us-page .why-feature:nth-of-type(odd) .why-feature-text {
+                    order: 2;
+                }
+
+                .why-us-page .why-feature h2 {
+                    font-size: clamp(26px, 2.4vw, 32px) !important;
+                    letter-spacing: 0.3px;
+                    line-height: 1.15;
+                }
+
+                .why-feature-text p {
+                    margin-top: var(--space-3);
+                    color: #9b9da0;
+                    line-height: 1.6;
+                }
+
+                .why-us-page .why-feature .guide-example {
+                    margin-top: 0;
+                    padding: var(--space-4);
+                    border-radius: 12px;
+                    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+                }
 
                 .why-us-section {
                     opacity: 0;
                     transform: translateY(var(--why-reveal-y));
                     transition:
                         opacity 0.75s ease,
-                        transform 0.75s
-                            cubic-bezier(0.22, 1, 0.36, 1);
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
                 }
 
                 .why-us-section.why-us-visible {
@@ -8890,173 +9020,450 @@ function generateGuidePage() {
                     transform: translateY(0);
                 }
 
+                .why-mono {
+                    font-family: "JetBrains Mono", monospace;
+                    font-size: var(--font-small);
+                }
 
-                .why-us-example {
+                .why-pressed {
+                    animation: whyPress 0.45s ease;
+                }
+
+                /* progress tracking */
+
+                .why-check {
+                    padding: 2px var(--space-2);
+                    border: 1px dashed #646669;
+                    border-radius: 999px;
+                    color: var(--muted);
+                    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+                }
+
+                .why-check.done {
+                    border-style: solid;
+                    border-color: var(--primary);
+                    background: rgba(255, 150, 79, 0.12);
+                    color: var(--primary);
+                }
+
+                .why-demo .guide-example-progress-fill {
+                    width: 0;
+                    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+                }
+
+                .why-flash {
+                    animation: whyFlash 1s ease;
+                }
+
+                /* automatic grade thresholds */
+
+                .why-viewer-bar {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: var(--space-2);
+                }
+
+                .why-chip {
+                    padding: var(--space-1) var(--space-3);
+                    border: 1px solid #44474b;
+                    border-radius: 8px;
+                    background: #2b2d30;
+                    color: var(--muted);
+                    font-size: var(--font-small);
+                    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+                }
+
+                .why-chip.why-chip-accent {
+                    border-color: rgba(255, 150, 79, 0.6);
+                    color: var(--primary);
+                }
+
+                .why-chip.active {
+                    border-color: var(--primary);
+                    background: rgba(255, 150, 79, 0.14);
+                    color: var(--primary);
+                }
+
+                .why-mini-page {
+                    position: relative;
+                    height: 196px;
+                    margin-top: var(--space-3);
+                    padding: var(--space-4) var(--space-6);
+                    border-radius: 6px;
+                    background: #f3f1ec;
                     overflow: hidden;
                 }
 
-
-                .why-progress-fill {
-                    width: 0 !important;
-                    transition:
-                        width 1.1s
-                        cubic-bezier(0.22, 1, 0.36, 1);
+                .why-mini-page i {
+                    display: block;
+                    height: 7px;
+                    margin-bottom: 9px;
+                    border-radius: 4px;
+                    background: #d6d3cc;
                 }
 
-                .why-us-visible .why-progress-fill {
-                    width: 82% !important;
-                }
+                .why-mini-page i:nth-child(1) { width: 45%; height: 10px; background: #bdb9b1; }
+                .why-mini-page i:nth-child(3) { width: 82%; }
+                .why-mini-page i:nth-child(4) { width: 64%; }
+                .why-mini-page i:nth-child(6) { width: 74%; }
 
-
-                .why-calendar-day {
+                .why-gb-panel {
+                    position: absolute;
+                    left: var(--space-3);
+                    right: var(--space-3);
+                    bottom: var(--space-3);
+                    padding: var(--space-3);
+                    border: 1px solid #44474b;
+                    border-radius: 10px;
+                    background: #232528;
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
                     opacity: 0;
-                    transform: translateY(10px);
-                    transition:
-                        opacity 0.45s ease,
-                        transform 0.45s ease;
+                    transform: translateY(24px);
+                    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
                 }
 
-                .why-us-visible .why-calendar-day {
+                .why-gb-panel.open {
                     opacity: 1;
                     transform: translateY(0);
                 }
 
-                .why-us-visible .why-calendar-day:nth-child(1) {
-                    transition-delay: 0.15s;
+                .why-gb-head {
+                    color: var(--muted);
+                    font-size: var(--font-small);
                 }
 
-                .why-us-visible .why-calendar-day:nth-child(2) {
-                    transition-delay: 0.28s;
+                .why-gb-head strong {
+                    display: block;
+                    margin-top: 2px;
+                    color: var(--text);
+                    font-weight: 400;
                 }
 
-                .why-us-visible .why-calendar-day:nth-child(3) {
-                    transition-delay: 0.41s;
+                .why-gb-grid {
+                    display: grid;
+                    grid-template-columns: repeat(5, 1fr);
+                    margin-top: var(--space-2);
+                    border: 1px solid #383b3f;
+                    border-radius: 6px;
+                    text-align: center;
                 }
 
-                .why-us-visible .why-calendar-day:nth-child(4) {
-                    transition-delay: 0.54s;
+                .why-gb-grid div + div {
+                    border-left: 1px solid #383b3f;
                 }
 
-                .why-us-visible .why-calendar-day:nth-child(5) {
-                    transition-delay: 0.67s;
+                .why-gb-grid span,
+                .why-gb-grid b {
+                    display: block;
+                    padding: 4px 0;
+                    font-family: "JetBrains Mono", monospace;
+                    font-size: var(--font-small);
+                    font-weight: 400;
                 }
 
+                .why-gb-grid span {
+                    color: var(--muted);
+                    border-bottom: 1px solid #383b3f;
+                }
 
-                .why-mcq-option {
+                .why-gb-grid b {
+                    color: var(--heading);
+                }
+
+                /* auto mcq marker */
+
+                .why-mcq-rows {
+                    display: grid;
+                    gap: var(--space-2);
+                }
+
+                .why-mcq-row {
+                    display: grid;
+                    grid-template-columns: 96px repeat(4, minmax(0, 1fr)) 22px;
+                    align-items: center;
+                    gap: var(--space-1);
+                }
+
+                .why-mcq-row > span:first-child {
+                    color: var(--muted);
+                }
+
+                .why-opt {
+                    padding: 5px 0;
+                    border: 1px solid #3b3e42;
+                    border-radius: 6px;
+                    background: #2b2d30;
+                    color: var(--muted);
+                    font-size: var(--font-small);
+                    text-align: center;
+                    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+                }
+
+                .why-opt.picked {
+                    border-color: var(--primary);
+                    background: rgba(255, 150, 79, 0.16);
+                    color: var(--heading);
+                }
+
+                .why-opt.right {
+                    border-color: var(--why-green);
+                    background: rgba(95, 191, 138, 0.18);
+                    color: var(--heading);
+                }
+
+                .why-opt.wrong {
+                    border-color: var(--why-red);
+                    background: rgba(224, 103, 95, 0.18);
+                    color: var(--heading);
+                }
+
+                .why-opt.answer {
+                    border-color: var(--why-green);
+                    border-style: dashed;
+                }
+
+                .why-mark-icon {
+                    text-align: center;
+                    font-size: var(--font-small);
                     opacity: 0;
-                    transform: scale(0.9);
-                    transition:
-                        opacity 0.35s ease,
-                        transform 0.35s ease,
-                        background 0.25s ease;
+                    transform: scale(0.5);
+                    transition: opacity 0.3s ease, transform 0.3s ease;
                 }
 
-                .why-us-visible .why-mcq-option {
+                .why-mark-icon.show {
                     opacity: 1;
                     transform: scale(1);
                 }
 
-                .why-us-visible .why-mcq-option:nth-child(1) {
-                    transition-delay: 0.1s;
+                .why-mark-icon.ok { color: var(--why-green); }
+                .why-mark-icon.no { color: var(--why-red); }
+
+                .why-mcq-footer {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: var(--space-3);
+                    margin-top: var(--space-3);
+                    padding-top: var(--space-3);
+                    border-top: 1px solid #34373b;
                 }
 
-                .why-us-visible .why-mcq-option:nth-child(2) {
-                    transition-delay: 0.2s;
+                .why-mark-button {
+                    padding: var(--space-1) var(--space-4);
+                    border-radius: 8px;
+                    background: var(--primary);
+                    color: var(--button-text);
+                    font-size: var(--font-small);
                 }
 
-                .why-us-visible .why-mcq-option:nth-child(3) {
-                    transition-delay: 0.3s;
+                .why-score {
+                    color: var(--heading);
+                    font-variant-numeric: tabular-nums;
                 }
 
-                .why-us-visible .why-mcq-option:nth-child(4) {
-                    transition-delay: 0.4s;
+                /* calendar */
+
+                .why-demo .guide-calendar-pill {
+                    transition: background 0.35s ease, color 0.35s ease;
                 }
 
-                .why-mcq-option.selected {
-                    transition:
-                        background 0.25s ease 0.65s,
-                        border-color 0.25s ease 0.65s,
-                        color 0.25s ease 0.65s;
+                .why-demo .guide-calendar-pill {
+                    white-space: normal;
+                    line-height: 1.25;
                 }
 
-                .why-mcq-result {
+                .why-drop {
+                    animation: whyDrop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+                }
+
+                .why-calendar-day {
+                    position: relative;
+                    transition: border-color 0.3s ease, background 0.3s ease;
+                }
+
+                .why-calendar-day.target {
+                    border-color: var(--primary);
+                    background: #2a2622;
+                }
+
+                /* search bar */
+
+                .why-typed::after {
+                    content: "";
+                    display: inline-block;
+                    width: 1px;
+                    height: 1.1em;
+                    margin-left: 2px;
+                    vertical-align: -2px;
+                    background: var(--text);
+                    animation: whyCaret 1s steps(1) infinite;
+                }
+
+                .why-demo .guide-search-result {
                     opacity: 0;
                     transform: translateY(8px);
-                    transition:
-                        opacity 0.5s ease 0.85s,
-                        transform 0.5s ease 0.85s;
+                    transition: opacity 0.4s ease, transform 0.4s ease;
                 }
 
-                .why-us-visible .why-mcq-result {
+                .why-demo .guide-search-result.show {
                     opacity: 1;
                     transform: translateY(0);
                 }
 
-
-                .why-search-input {
-                    opacity: 0;
-                    transform: translateY(8px);
-                    transition:
-                        opacity 0.5s ease,
-                        transform 0.5s ease;
+                .why-result-detail {
+                    color: var(--muted);
                 }
 
-                .why-us-visible .why-search-input {
-                    opacity: 1;
-                    transform: translateY(0);
+                /* personalisation */
+
+                .why-subjects {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: var(--space-2);
+                    margin-bottom: var(--space-3);
                 }
 
-                .why-search-result {
-                    opacity: 0;
-                    transform: translateY(10px);
-                    transition:
-                        opacity 0.55s ease 0.45s,
-                        transform 0.55s ease 0.45s;
+                .why-subject {
+                    padding: var(--space-1) var(--space-3);
+                    border: 1px solid #3b3e42;
+                    border-radius: 999px;
+                    color: var(--muted);
+                    font-size: var(--font-small);
+                    transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
                 }
 
-                .why-us-visible .why-search-result {
-                    opacity: 1;
-                    transform: translateY(0);
+                .why-subject.on {
+                    border-color: var(--primary);
+                    background: rgba(255, 150, 79, 0.14);
+                    color: var(--heading);
                 }
 
-
-                .why-account-item {
-                    opacity: 0;
-                    transform: translateX(-12px);
-                    transition:
-                        opacity 0.4s ease,
-                        transform 0.4s ease;
+                .why-subject.on::before {
+                    content: "✓ ";
                 }
 
-                .why-us-visible .why-account-item {
-                    opacity: 1;
-                    transform: translateX(0);
+                .why-demo .guide-account-item strong {
+                    transition: color 0.3s ease;
                 }
 
-                .why-us-visible .why-account-item:nth-child(1) {
-                    transition-delay: 0.1s;
+                .why-demo .guide-account-item strong.pending {
+                    color: var(--muted) !important;
                 }
 
-                .why-us-visible .why-account-item:nth-child(2) {
-                    transition-delay: 0.23s;
+                /* works on all devices */
+
+                .why-devices {
+                    display: flex;
+                    align-items: flex-end;
+                    justify-content: center;
+                    gap: var(--space-6);
+                    padding: var(--space-2) 0;
                 }
 
-                .why-us-visible .why-account-item:nth-child(3) {
-                    transition-delay: 0.36s;
+                .why-laptop {
+                    flex: 1 1 auto;
+                    max-width: 330px;
                 }
 
-                .why-us-visible .why-account-item:nth-child(4) {
-                    transition-delay: 0.49s;
+                .why-laptop-screen {
+                    height: 190px;
+                    padding: 8px;
+                    border: 6px solid #3a3c40;
+                    border-radius: 10px 10px 0 0;
+                    background: #2f3034;
+                    overflow: hidden;
                 }
 
+                .why-laptop-base {
+                    height: 10px;
+                    margin: 0 -18px;
+                    border-radius: 0 0 10px 10px;
+                    background: #4a4c51;
+                }
+
+                .why-phone {
+                    flex: none;
+                    width: 96px;
+                    height: 196px;
+                    padding: 14px 5px;
+                    border: 4px solid #3a3c40;
+                    border-radius: 18px;
+                    background: #2f3034;
+                    overflow: hidden;
+                }
+
+                .why-screen-bar {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    margin-bottom: 6px;
+                }
+
+                .why-screen-bar img {
+                    width: 12px;
+                    height: 12px;
+                }
+
+                .why-screen-bar i {
+                    flex: 1;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: #45474b;
+                }
+
+                .why-screen-title {
+                    margin-bottom: 6px;
+                    color: var(--primary);
+                    font-size: 10px;
+                }
+
+                .why-screen-cards {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 5px;
+                }
+
+                .why-phone .why-screen-cards {
+                    grid-template-columns: 1fr;
+                }
+
+                .why-screen-card {
+                    padding: 5px;
+                    border: 1px solid #45474b;
+                    border-radius: 4px;
+                    background: #27292c;
+                }
+
+                .why-screen-card i {
+                    display: block;
+                    height: 4px;
+                    margin-bottom: 3px;
+                    border-radius: 2px;
+                    background: #5a5c60;
+                }
+
+                .why-screen-card i:first-child { width: 55%; background: #8a8c90; }
+                .why-screen-card i:last-child { height: 8px; margin: 5px 0 0; background: #4a4c51; }
+
+                .why-phone-scroll {
+                    animation: whyPhoneScroll 7s ease-in-out infinite;
+                    animation-play-state: paused;
+                }
+
+                .why-playing .why-phone-scroll {
+                    animation-play-state: running;
+                }
+
+                /* ---------- ready when you are ---------- */
 
                 .why-us-page .guide-start {
+                    position: relative;
+                    overflow: hidden;
                     opacity: 0;
                     transform: translateY(22px);
                     transition:
                         opacity 0.7s ease,
-                        transform 0.7s
-                            cubic-bezier(0.22, 1, 0.36, 1);
+                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
                 }
 
                 .why-us-page .guide-start.why-us-visible {
@@ -9064,537 +9471,504 @@ function generateGuidePage() {
                     transform: translateY(0);
                 }
 
+                .why-us-page .guide-start {
+                    padding-top: var(--space-12);
+                    padding-bottom: var(--space-12);
+                }
+
+                .why-us-page .guide-start > * {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                .why-us-page .guide-start h2 {
+                    letter-spacing: 0.3px;
+                }
+
+                .why-us-page .guide-start > .why-marquee {
+                    position: absolute;
+                    inset: 0;
+                    z-index: 0;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: var(--space-2) 0;
+                    opacity: 0.22;
+                    pointer-events: none;
+                    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+                }
+
+                .why-marquee-row {
+                    display: flex;
+                    gap: var(--space-6);
+                    width: max-content;
+                    color: var(--primary);
+                    font-family: "JetBrains Mono", monospace;
+                    font-size: var(--font-small);
+                    white-space: nowrap;
+                    animation: whyMarquee 60s linear infinite;
+                }
+
+                .why-marquee-row + .why-marquee-row {
+                    animation-direction: reverse;
+                    animation-duration: 75s;
+                }
+
+                /* ---------- keyframes ---------- */
 
                 @keyframes whyUsHeroIn {
-
-                    from {
-                        opacity: 0;
-                        transform: translateY(28px);
-                    }
-
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-
+                    from { opacity: 0; transform: translateY(28px); }
+                    to { opacity: 1; transform: translateY(0); }
                 }
-
 
                 @keyframes whyUsHeroTextIn {
-
-                    from {
-                        opacity: 0;
-                        transform: translateY(24px);
-                    }
-
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-
+                    from { opacity: 0; transform: translateY(24px); }
+                    to { opacity: 1; transform: translateY(0); }
                 }
 
+                @keyframes whyLogoFloat {
+                    0%, 100% { transform: translateY(0) rotate(0deg); }
+                    50% { transform: translateY(-12px) rotate(-4deg); }
+                }
+
+                @keyframes whyGlow {
+                    0%, 100% { opacity: 0.75; transform: scale(1); }
+                    50% { opacity: 1; transform: scale(1.08); }
+                }
+
+                @keyframes whyPress {
+                    0% { transform: scale(1); }
+                    40% { transform: scale(0.92); }
+                    100% { transform: scale(1); }
+                }
+
+                @keyframes whyFlash {
+                    0% { color: var(--primary); }
+                    100% { color: inherit; }
+                }
+
+                @keyframes whyDrop {
+                    from { opacity: 0; transform: translateY(-36px) scale(1.06); }
+                    to { opacity: 1; transform: translateY(0) scale(1); }
+                }
+
+                @keyframes whyCaret {
+                    50% { opacity: 0; }
+                }
+
+                @keyframes whyPhoneScroll {
+                    0%, 15% { transform: translateY(0); }
+                    50%, 65% { transform: translateY(-110px); }
+                    100% { transform: translateY(0); }
+                }
+
+                @keyframes whyMarquee {
+                    from { transform: translateX(0); }
+                    to { transform: translateX(-50%); }
+                }
+
+                /* ---------- phones and narrow windows ---------- */
+
+                @media (max-width: 860px) {
+
+                    .why-us-page .guide-hero {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .why-us-page .guide-hero {
+                        gap: var(--space-4);
+                    }
+
+                    .why-hero-logo {
+                        order: -1;
+                        width: 76px;
+                        margin: 0;
+                    }
+
+                    .why-stats {
+                        grid-template-columns: repeat(2, auto);
+                        gap: var(--space-4) var(--space-8);
+                    }
+
+                    .why-us-page .why-feature {
+                        grid-template-columns: 1fr;
+                        gap: var(--space-6);
+                    }
+
+                    .why-us-page .why-feature:nth-of-type(odd) .why-feature-text {
+                        order: 0;
+                    }
+                }
+
+                @media (max-width: 480px) {
+
+                    .why-mcq-row {
+                        grid-template-columns: 34px repeat(4, minmax(0, 1fr)) 18px;
+                    }
+
+                    .why-q-word {
+                        display: none;
+                    }
+
+                    .why-mcq-row > span:first-child::before {
+                        content: "q";
+                    }
+
+                    .why-result-detail {
+                        display: none;
+                    }
+
+                    .why-devices {
+                        gap: var(--space-3);
+                    }
+
+                    .why-laptop-screen {
+                        height: 150px;
+                    }
+
+                    .why-screen-cards {
+                        grid-template-columns: repeat(2, 1fr);
+                    }
+
+                    .why-phone {
+                        width: 78px;
+                        height: 160px;
+                    }
+                }
 
                 @media (prefers-reduced-motion: reduce) {
 
                     .why-us-page .guide-hero,
                     .why-us-page .guide-hero h1,
                     .why-us-page .guide-hero p,
+                    .why-hero-logo,
+                    .why-hero-logo::before,
+                    .why-stats,
                     .why-us-section,
                     .why-us-page .guide-start,
-                    .why-calendar-day,
-                    .why-mcq-option,
-                    .why-mcq-result,
-                    .why-search-input,
-                    .why-search-result,
-                    .why-account-item {
+                    .why-marquee-row,
+                    .why-phone-scroll,
+                    .why-typed::after {
                         opacity: 1 !important;
                         transform: none !important;
                         transition: none !important;
                         animation: none !important;
                     }
-
-                    .why-progress-fill {
-                        width: 82% !important;
-                        transition: none !important;
-                    }
-
                 }
-
             </style>
-
 
             <div class="guide-page why-us-page">
 
                 <section class="guide-hero">
 
-                    <div class="guide-eyebrow">
-                        cashewpapers / why us?
+                    <div>
+
+                        <div class="guide-eyebrow">
+                            cashewpapers / why us?
+                        </div>
+
+                        <h1>
+                            by students,<br>
+                            <span>for students.</span>
+                        </h1>
+
+                        <p>
+                            everything you need to practise, organise,
+                            and keep track of your revision — all in one place.
+                        </p>
+
+                        <div class="why-stats">
+                            <div>
+                                <b data-count="${stats.questionPapers}">${formatCount(stats.questionPapers)}</b>
+                                <span>question papers</span>
+                            </div>
+                            <div>
+                                <b data-count="${stats.markSchemes}">${formatCount(stats.markSchemes)}</b>
+                                <span>mark schemes</span>
+                            </div>
+                            <div>
+                                <b data-count="${stats.subjects}">${stats.subjects}</b>
+                                <span>subjects</span>
+                            </div>
+                            <div>
+                                <b>${stats.firstYear}–${stats.lastYear}</b>
+                                <span>exam years</span>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <h1>
-                        by students,<br>
-                        <span>for students.</span>
-                    </h1>
-
-                    <p>
-                        everything you need to practise, organise,
-                        and keep track of your revision — all in one place.
-                    </p>
+                    <div class="why-hero-logo" aria-hidden="true">
+                        <img src="${assetPath("favicon.svg", 1)}" alt="">
+                    </div>
 
                 </section>
 
+                <section class="guide-section why-us-section why-feature" id="progress">
 
-                <section
-                    class="guide-section why-us-section"
-                    id="progress"
-                >
-
-                    <div class="guide-section-heading">
-
-                        <div class="guide-number">
-                            01 / progress
-                        </div>
-
-                        <div>
-
-                            <h2>
-                                track your progress.
-                            </h2>
-
-                            <p>
-                                mark papers as complete and record your
-                                attempts as you work. everything stays
-                                with the paper, so there is no need for
-                                another app or separate spreadsheet.
-                            </p>
-
-                        </div>
-
+                    <div class="why-feature-text">
+                        <h2>progress tracking</h2>
+                        <p>
+                            mark papers as complete and record your
+                            attempts as you work. everything stays
+                            with the paper, so there is no need for
+                            another app or separate spreadsheet.
+                        </p>
                     </div>
 
-
-                    <div
-                        class="guide-example guide-progress-example why-us-example"
-                    >
-
+                    <div class="guide-example why-demo" data-demo="progress" aria-hidden="true">
                         <div class="guide-example-row">
-
-                            <span>
-                                9700_s25_qp_11
-                            </span>
-
-                            <span class="guide-example-status">
-                                completed
-                            </span>
-
+                            <span>9700_s25_qp_11</span>
+                            <span class="why-check" data-check>☐ mark as completed</span>
                         </div>
-
-
                         <div class="guide-example-progress">
-
-                            <div
-                                class="guide-example-progress-fill why-progress-fill"
-                            ></div>
-
+                            <div class="guide-example-progress-fill" data-bar></div>
                         </div>
-
-
                         <div class="guide-example-meta">
-
-                            <span>
-                                progress
-                            </span>
-
-                            <span>
-                                82%
-                            </span>
-
+                            <span>progress</span>
+                            <span data-percent>0%</span>
                         </div>
-
-
                         <div class="guide-example-attempt">
-
-                            attempt 2
-
-                            <span>
-                                82.5%
-                            </span>
-
+                            <span>attempt <span data-attempt>1</span></span>
+                            <span data-score>64.0%</span>
                         </div>
-
                     </div>
 
                 </section>
 
+                <section class="guide-section why-us-section why-feature" id="grade-thresholds">
 
-                <section
-                    class="guide-section why-us-section"
-                    id="calendar"
-                >
-
-                    <div class="guide-section-heading">
-
-                        <div class="guide-number">
-                            02 / calendar
-                        </div>
-
-                        <div>
-
-                            <h2>
-                                plan it on your calendar.
-                            </h2>
-
-                            <p>
-                                add papers directly to your calendar,
-                                move them when your plans change, and
-                                colour code them so your revision stays
-                                easy to organise.
-                            </p>
-
-                        </div>
-
+                    <div class="why-feature-text">
+                        <h2>automatic grade thresholds</h2>
+                        <p>
+                            cashewpapers fetches the grade thresholds for
+                            every paper of every subject and shows them
+                            right in the pdf viewer. no more searching
+                            online and hunting for your component — one
+                            click shows the exact raw mark boundaries,
+                            without any clutter.
+                        </p>
                     </div>
 
+                    <div class="guide-example why-demo" data-demo="thresholds" aria-hidden="true">
+                        <div class="why-viewer-bar">
+                            <span class="why-chip why-chip-accent">← back to may/june 2026</span>
+                            <span class="why-chip">mark scheme</span>
+                            <span class="why-chip" data-button>grade boundaries</span>
+                        </div>
+                        <div class="why-mini-page">
+                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                            <div class="why-gb-panel" data-panel>
+                                <div class="why-gb-head">
+                                    chemistry · june 2026
+                                    <strong>component 12 · maximum raw mark 40</strong>
+                                </div>
+                                <div class="why-gb-grid">
+                                    <div><span>a</span><b data-to="25">25</b></div>
+                                    <div><span>b</span><b data-to="22">22</b></div>
+                                    <div><span>c</span><b data-to="18">18</b></div>
+                                    <div><span>d</span><b data-to="14">14</b></div>
+                                    <div><span>e</span><b data-to="11">11</b></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div
-                        class="guide-example guide-calendar-example why-us-example"
-                    >
+                </section>
 
+                <section class="guide-section why-us-section why-feature" id="mcq">
+
+                    <div class="why-feature-text">
+                        <h2>auto mcq marker</h2>
+                        <p>
+                            answer supported multiple-choice papers
+                            directly in cashewpapers. choose answers
+                            question by question or enter them as text,
+                            then receive your score and review your
+                            answers.
+                        </p>
+                    </div>
+
+                    <div class="guide-example why-demo why-mono" data-demo="mcq" aria-hidden="true">
+                        <div class="why-mcq-rows">
+                            <div class="why-mcq-row" data-pick="c" data-answer="c">
+                                <span><span class="why-q-word">question </span>9</span>
+                                <span class="why-opt">a</span><span class="why-opt">b</span><span class="why-opt">c</span><span class="why-opt">d</span>
+                                <span class="why-mark-icon"></span>
+                            </div>
+                            <div class="why-mcq-row" data-pick="a" data-answer="a">
+                                <span><span class="why-q-word">question </span>10</span>
+                                <span class="why-opt">a</span><span class="why-opt">b</span><span class="why-opt">c</span><span class="why-opt">d</span>
+                                <span class="why-mark-icon"></span>
+                            </div>
+                            <div class="why-mcq-row" data-pick="d" data-answer="b">
+                                <span><span class="why-q-word">question </span>11</span>
+                                <span class="why-opt">a</span><span class="why-opt">b</span><span class="why-opt">c</span><span class="why-opt">d</span>
+                                <span class="why-mark-icon"></span>
+                            </div>
+                            <div class="why-mcq-row" data-pick="b" data-answer="b">
+                                <span><span class="why-q-word">question </span>12</span>
+                                <span class="why-opt">a</span><span class="why-opt">b</span><span class="why-opt">c</span><span class="why-opt">d</span>
+                                <span class="why-mark-icon"></span>
+                            </div>
+                        </div>
+                        <div class="why-mcq-footer">
+                            <span class="why-mark-button" data-button>mark paper</span>
+                            <span class="why-score"><span data-score>– / 40</span> · <span data-percent>–</span></span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="guide-section why-us-section why-feature" id="calendar">
+
+                    <div class="why-feature-text">
+                        <h2>calendar</h2>
+                        <p>
+                            add papers directly to your calendar,
+                            move them when your plans change, and
+                            colour code them so your revision stays
+                            easy to organise.
+                        </p>
+                    </div>
+
+                    <div class="guide-example guide-calendar-example why-demo" data-demo="calendar" aria-hidden="true">
                         <div class="guide-calendar-head">
-
-                            <span>mon</span>
-                            <span>tue</span>
-                            <span>wed</span>
-                            <span>thu</span>
-                            <span>fri</span>
-
+                            <span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span>
                         </div>
-
-
                         <div class="guide-calendar-days">
-
                             <div class="guide-calendar-day why-calendar-day">
+                                <span>12</span>
+                                <div class="guide-calendar-pill" data-guide-color="orange">9709 qp12</div>
+                            </div>
+                            <div class="guide-calendar-day why-calendar-day">
+                                <span>13</span>
+                                <div class="guide-calendar-pill" data-guide-color="blue">9702 qp22</div>
+                            </div>
+                            <div class="guide-calendar-day why-calendar-day" data-target>
+                                <span>14</span>
+                            </div>
+                            <div class="guide-calendar-day why-calendar-day">
+                                <span>15</span>
+                                <div class="guide-calendar-pill" data-guide-color="green">9700 qp11</div>
+                            </div>
+                            <div class="guide-calendar-day why-calendar-day">
+                                <span>16</span>
+                            </div>
+                        </div>
+                    </div>
 
-                                <span>
-                                    12
-                                </span>
+                </section>
 
-                                <div
-                                    class="guide-calendar-pill"
-                                    data-guide-color="orange"
-                                >
-                                    9709 qp12
+                <section class="guide-section why-us-section why-feature" id="search">
+
+                    <div class="why-feature-text">
+                        <h2>search bar</h2>
+                        <p>
+                            already know the paper you need? enter its
+                            paper code in the search bar and jump
+                            straight to it instead of browsing through
+                            subjects, years, and sessions.
+                        </p>
+                    </div>
+
+                    <div class="guide-example guide-search-example why-demo" data-demo="search" aria-hidden="true">
+                        <div class="guide-search-input">
+                            <span class="why-typed" data-typed>9709_s23_qp_12</span>
+                            <span class="guide-search-button" data-button>→</span>
+                        </div>
+                        <div class="guide-search-result show" data-result>
+                            <span>
+                                <span data-code>9709_s23_qp_12</span>
+                                <span class="why-result-detail" data-detail>· maths · may/june 2023</span>
+                            </span>
+                            <span>open paper →</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="guide-section why-us-section why-feature" id="account">
+
+                    <div class="why-feature-text">
+                        <h2>personalisation</h2>
+                        <p>
+                            pick your subjects and create an account to
+                            keep your subject selection, paper progress,
+                            attempts, and calendar synced together. your
+                            revision stays organised wherever you return to it.
+                        </p>
+                    </div>
+
+                    <div class="guide-example guide-account-example why-demo" data-demo="personal" aria-hidden="true">
+                        <div class="why-subjects">
+                            <span class="why-subject on" data-subject>maths</span>
+                            <span class="why-subject" >physics</span>
+                            <span class="why-subject on" data-subject>chemistry</span>
+                            <span class="why-subject">biology</span>
+                            <span class="why-subject on" data-subject>computer science</span>
+                            <span class="why-subject">economics</span>
+                        </div>
+                        <div class="guide-account-item"><span>subjects</span><strong data-sync>synced</strong></div>
+                        <div class="guide-account-item"><span>paper progress</span><strong data-sync>synced</strong></div>
+                        <div class="guide-account-item"><span>attempts</span><strong data-sync>synced</strong></div>
+                        <div class="guide-account-item"><span>calendar</span><strong data-sync>synced</strong></div>
+                    </div>
+
+                </section>
+
+                <section class="guide-section why-us-section why-feature" id="devices">
+
+                    <div class="why-feature-text">
+                        <h2>works on all devices</h2>
+                        <p>
+                            revise wherever you are. cashewpapers works on
+                            computers, tablets, and phones, and papers open
+                            right on your screen — your progress and
+                            calendar follow you from one device to the next.
+                        </p>
+                    </div>
+
+                    <div class="guide-example why-demo" data-demo="devices" aria-hidden="true">
+                        <div class="why-devices">
+                            <div class="why-laptop">
+                                <div class="why-laptop-screen">
+                                    <div class="why-screen-bar"><img src="${assetPath("favicon.svg", 1)}" alt=""><i></i></div>
+                                    <div class="why-screen-title">may / june 2024</div>
+                                    <div class="why-screen-cards">
+                                        ${'<div class="why-screen-card"><i></i><i></i><i></i></div>'.repeat(6)}
+                                    </div>
                                 </div>
-
+                                <div class="why-laptop-base"></div>
                             </div>
-
-
-                            <div class="guide-calendar-day why-calendar-day">
-
-                                <span>
-                                    13
-                                </span>
-
-                                <div
-                                    class="guide-calendar-pill"
-                                    data-guide-color="blue"
-                                >
-                                    9702 qp22
+                            <div class="why-phone">
+                                <div class="why-phone-scroll">
+                                    <div class="why-screen-bar"><img src="${assetPath("favicon.svg", 1)}" alt=""><i></i></div>
+                                    <div class="why-screen-title">may / june 2024</div>
+                                    <div class="why-screen-cards">
+                                        ${'<div class="why-screen-card"><i></i><i></i><i></i></div>'.repeat(6)}
+                                    </div>
                                 </div>
-
                             </div>
-
-
-                            <div class="guide-calendar-day why-calendar-day">
-
-                                <span>
-                                    14
-                                </span>
-
-                            </div>
-
-
-                            <div class="guide-calendar-day why-calendar-day">
-
-                                <span>
-                                    15
-                                </span>
-
-                                <div
-                                    class="guide-calendar-pill"
-                                    data-guide-color="green"
-                                >
-                                    9700 qp11
-                                </div>
-
-                            </div>
-
-
-                            <div class="guide-calendar-day why-calendar-day">
-
-                                <span>
-                                    16
-                                </span>
-
-                            </div>
-
                         </div>
-
                     </div>
 
                 </section>
-
-
-                <section
-                    class="guide-section why-us-section"
-                    id="mcq"
-                >
-
-                    <div class="guide-section-heading">
-
-                        <div class="guide-number">
-                            03 / marking
-                        </div>
-
-                        <div>
-
-                            <h2>
-                                mark MCQ papers.
-                            </h2>
-
-                            <p>
-                                answer supported multiple-choice papers
-                                directly in cashewpapers. choose answers
-                                question by question or enter them as text,
-                                then receive your score and review your
-                                answers.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div
-                        class="guide-example guide-mcq-example why-us-example"
-                    >
-
-                        <div class="guide-mcq-question">
-
-                            <span>
-                                question 12
-                            </span>
-
-
-                            <div class="guide-mcq-options">
-
-                                <span class="why-mcq-option">
-                                    a
-                                </span>
-
-                                <span
-                                    class="why-mcq-option selected"
-                                >
-                                    b
-                                </span>
-
-                                <span class="why-mcq-option">
-                                    c
-                                </span>
-
-                                <span class="why-mcq-option">
-                                    d
-                                </span>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="guide-mcq-result why-mcq-result">
-
-                            <span>
-                                38 / 40
-                            </span>
-
-                            <span>
-                                95%
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <section
-                    class="guide-section why-us-section"
-                    id="search"
-                >
-
-                    <div class="guide-section-heading">
-
-                        <div class="guide-number">
-                            04 / search
-                        </div>
-
-                        <div>
-
-                            <h2>
-                                search by paper code.
-                            </h2>
-
-                            <p>
-                                already know the paper you need? enter its
-                                paper code in the search bar and jump
-                                straight to it instead of browsing through
-                                subjects, years, and sessions.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div
-                        class="guide-example guide-search-example why-us-example"
-                    >
-
-                        <div class="guide-search-input why-search-input">
-
-                            <span>
-                                9709_s23_qp_12
-                            </span>
-
-                            <span class="guide-search-button">
-                                →
-                            </span>
-
-                        </div>
-
-
-                        <div class="guide-search-result why-search-result">
-
-                            <span>
-                                9709_s23_qp_12
-                            </span>
-
-                            <span>
-                                open paper →
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <section
-                    class="guide-section why-us-section"
-                    id="account"
-                >
-
-                    <div class="guide-section-heading">
-
-                        <div class="guide-number">
-                            05 / account
-                        </div>
-
-                        <div>
-
-                            <h2>
-                                personalise everything.
-                            </h2>
-
-                            <p>
-                                create an account and keep your subject
-                                selection, paper progress, attempts, and
-                                calendar synced together. your revision
-                                stays organised wherever you return to it.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div
-                        class="guide-example guide-account-example why-us-example"
-                    >
-
-                        <div class="guide-account-item why-account-item">
-
-                            <span>
-                                subjects
-                            </span>
-
-                            <strong>
-                                synced
-                            </strong>
-
-                        </div>
-
-
-                        <div class="guide-account-item why-account-item">
-
-                            <span>
-                                paper progress
-                            </span>
-
-                            <strong>
-                                synced
-                            </strong>
-
-                        </div>
-
-
-                        <div class="guide-account-item why-account-item">
-
-                            <span>
-                                attempts
-                            </span>
-
-                            <strong>
-                                synced
-                            </strong>
-
-                        </div>
-
-
-                        <div class="guide-account-item why-account-item">
-
-                            <span>
-                                calendar
-                            </span>
-
-                            <strong>
-                                synced
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
 
                 <section class="guide-start">
 
+                    <div class="why-marquee" aria-hidden="true">
+                        <div class="why-marquee-row">${marqueeRow(stats.marqueeCodes.slice(0, half))}</div>
+                        <div class="why-marquee-row">${marqueeRow(stats.marqueeCodes.slice(half))}</div>
+                    </div>
+
                     <div>
-
-                        <h2>
-                            ready when you are.
-                        </h2>
-
+                        <h2>ready when you are</h2>
                         <p>
                             pick a subject and start with the paper in front of you.
                         </p>
-
                     </div>
-
 
                     <a href="../index.html">
                         browse subjects →
@@ -9604,99 +9978,409 @@ function generateGuidePage() {
 
             </div>
 
-
             <script>
+            (function () {
 
-                document.addEventListener(
-                    "DOMContentLoaded",
-                    () => {
+                var reduceMotion =
+                    window.matchMedia &&
+                    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-                        const navButton =
-                            document.querySelector(
-                                ".nav-guide-button"
-                            );
+                function sleep(ms) {
+                    return new Promise(function (resolve) {
+                        setTimeout(resolve, ms);
+                    });
+                }
 
-                        if (navButton) {
+                function press(element) {
+                    if (!element) return;
+                    element.classList.remove("why-pressed");
+                    void element.offsetWidth;
+                    element.classList.add("why-pressed");
+                }
 
-                            navButton.textContent =
-                                "why us?";
-
-                            navButton.setAttribute(
-                                "title",
-                                "why us?"
-                            );
-
+                function countUp(element, to, ms, format) {
+                    var start = performance.now();
+                    format = format || function (value) {
+                        return Math.round(value).toLocaleString("en-GB");
+                    };
+                    return new Promise(function (resolve) {
+                        function frame(now) {
+                            var t = Math.min(1, (now - start) / ms);
+                            var eased = 1 - Math.pow(1 - t, 3);
+                            element.textContent = format(to * eased);
+                            if (t < 1) requestAnimationFrame(frame);
+                            else resolve();
                         }
+                        requestAnimationFrame(frame);
+                    });
+                }
 
+                function options(row) {
+                    return Array.prototype.slice.call(row.querySelectorAll(".why-opt"));
+                }
 
-                        const sections =
-                            document.querySelectorAll(
-                                ".why-us-section, .why-us-page .guide-start"
-                            );
+                function optionFor(row, letter) {
+                    return options(row)["abcd".indexOf(letter)];
+                }
 
+                /*
+                    Each demo: reset(el) shows the starting state, play(el, alive)
+                    runs one pass of the animation (stopping early once alive()
+                    is false), and done(el) shows the finished state for
+                    reduce-motion users.
+                */
+                var demos = {
 
-                        if (
-                            !("IntersectionObserver" in window)
-                        ) {
-
-                            sections.forEach(
-                                section =>
-                                    section.classList.add(
-                                        "why-us-visible"
-                                    )
-                            );
-
-                            return;
-
+                    progress: {
+                        reset: function (el) {
+                            var check = el.querySelector("[data-check]");
+                            check.classList.remove("done");
+                            check.textContent = "☐ mark as completed";
+                            el.querySelector("[data-bar]").style.width = "0%";
+                            el.querySelector("[data-percent]").textContent = "0%";
+                            el.querySelector("[data-attempt]").textContent = "1";
+                            el.querySelector("[data-score]").textContent = "64.0%";
+                        },
+                        play: async function (el, alive) {
+                            await sleep(700); if (!alive()) return;
+                            var check = el.querySelector("[data-check]");
+                            press(check);
+                            check.classList.add("done");
+                            check.textContent = "☑ completed";
+                            await sleep(400); if (!alive()) return;
+                            el.querySelector("[data-bar]").style.width = "82%";
+                            await countUp(el.querySelector("[data-percent]"), 82, 1200, function (v) {
+                                return Math.round(v) + "%";
+                            });
+                            if (!alive()) return;
+                            await sleep(300);
+                            var attempt = el.querySelector("[data-attempt]");
+                            var score = el.querySelector("[data-score]");
+                            attempt.textContent = "2";
+                            attempt.parentNode.classList.remove("why-flash");
+                            void attempt.offsetWidth;
+                            attempt.parentNode.classList.add("why-flash");
+                            await countUp(score, 82.5, 900, function (v) {
+                                return v.toFixed(1) + "%";
+                            });
+                            await sleep(2600);
+                        },
+                        done: function (el) {
+                            var check = el.querySelector("[data-check]");
+                            check.classList.add("done");
+                            check.textContent = "☑ completed";
+                            el.querySelector("[data-bar]").style.width = "82%";
+                            el.querySelector("[data-percent]").textContent = "82%";
+                            el.querySelector("[data-attempt]").textContent = "2";
+                            el.querySelector("[data-score]").textContent = "82.5%";
                         }
+                    },
 
-
-                        const observer =
-                            new IntersectionObserver(
-                                entries => {
-
-                                    entries.forEach(
-                                        entry => {
-
-                                            if (!entry.isIntersecting) {
-                                                return;
-                                            }
-
-                                            entry.target.classList.add(
-                                                "why-us-visible"
-                                            );
-
-                                            observer.unobserve(
-                                                entry.target
-                                            );
-
-                                        }
-                                    );
-
-                                },
-                                {
-                                    threshold: 0.18,
-                                    rootMargin:
-                                        "0px 0px -8% 0px"
-                                }
+                    thresholds: {
+                        reset: function (el) {
+                            el.querySelector("[data-button]").classList.remove("active");
+                            el.querySelector("[data-panel]").classList.remove("open");
+                            el.querySelectorAll("[data-to]").forEach(function (b) {
+                                b.textContent = "0";
+                            });
+                        },
+                        play: async function (el, alive) {
+                            await sleep(900); if (!alive()) return;
+                            var button = el.querySelector("[data-button]");
+                            press(button);
+                            button.classList.add("active");
+                            await sleep(250); if (!alive()) return;
+                            el.querySelector("[data-panel]").classList.add("open");
+                            await sleep(250);
+                            await Promise.all(
+                                Array.prototype.map.call(el.querySelectorAll("[data-to]"), function (b, i) {
+                                    return sleep(i * 90).then(function () {
+                                        return countUp(b, Number(b.dataset.to), 700);
+                                    });
+                                })
                             );
+                            await sleep(3200); if (!alive()) return;
+                            el.querySelector("[data-panel]").classList.remove("open");
+                            button.classList.remove("active");
+                            await sleep(700);
+                        },
+                        done: function (el) {
+                            el.querySelector("[data-button]").classList.add("active");
+                            el.querySelector("[data-panel]").classList.add("open");
+                            el.querySelectorAll("[data-to]").forEach(function (b) {
+                                b.textContent = b.dataset.to;
+                            });
+                        }
+                    },
 
+                    mcq: {
+                        reset: function (el) {
+                            el.querySelectorAll(".why-opt").forEach(function (o) {
+                                o.className = "why-opt";
+                            });
+                            el.querySelectorAll(".why-mark-icon").forEach(function (m) {
+                                m.className = "why-mark-icon";
+                                m.textContent = "";
+                            });
+                            el.querySelector("[data-score]").textContent = "– / 40";
+                            el.querySelector("[data-percent]").textContent = "–";
+                        },
+                        play: async function (el, alive) {
+                            var rows = el.querySelectorAll(".why-mcq-row");
+                            await sleep(600);
+                            for (var i = 0; i < rows.length; i++) {
+                                if (!alive()) return;
+                                var pick = optionFor(rows[i], rows[i].dataset.pick);
+                                press(pick);
+                                pick.classList.add("picked");
+                                await sleep(520);
+                            }
+                            if (!alive()) return;
+                            press(el.querySelector("[data-button]"));
+                            await sleep(450);
+                            this.mark(el, true);
+                            await Promise.all([
+                                countUp(el.querySelector("[data-score]"), 38, 900, function (v) {
+                                    return Math.round(v) + " / 40";
+                                }),
+                                countUp(el.querySelector("[data-percent]"), 95, 900, function (v) {
+                                    return Math.round(v) + "%";
+                                })
+                            ]);
+                            await sleep(2800);
+                        },
+                        mark: function (el, animate) {
+                            el.querySelectorAll(".why-mcq-row").forEach(function (row, i) {
+                                var show = function () {
+                                    var pick = optionFor(row, row.dataset.pick);
+                                    var correct = row.dataset.pick === row.dataset.answer;
+                                    var icon = row.querySelector(".why-mark-icon");
+                                    pick.classList.remove("picked");
+                                    pick.classList.add(correct ? "right" : "wrong");
+                                    if (!correct) optionFor(row, row.dataset.answer).classList.add("answer");
+                                    icon.textContent = correct ? "✓" : "✗";
+                                    icon.className = "why-mark-icon show " + (correct ? "ok" : "no");
+                                };
+                                if (animate) setTimeout(show, i * 140); else show();
+                            });
+                        },
+                        done: function (el) {
+                            el.querySelectorAll(".why-mcq-row").forEach(function (row) {
+                                optionFor(row, row.dataset.pick).classList.add("picked");
+                            });
+                            this.mark(el, false);
+                            el.querySelector("[data-score]").textContent = "38 / 40";
+                            el.querySelector("[data-percent]").textContent = "95%";
+                        }
+                    },
 
-                        sections.forEach(
-                            section =>
-                                observer.observe(section)
-                        );
+                    calendar: {
+                        reset: function (el) {
+                            var target = el.querySelector("[data-target]");
+                            var added = target.querySelector(".guide-calendar-pill");
+                            if (added) added.remove();
+                            target.classList.remove("target");
+                        },
+                        play: async function (el, alive) {
+                            await sleep(800); if (!alive()) return;
+                            var target = el.querySelector("[data-target]");
+                            target.classList.add("target");
+                            await sleep(350); if (!alive()) return;
+                            var pill = document.createElement("div");
+                            pill.className = "guide-calendar-pill why-drop";
+                            pill.dataset.guideColor = "orange";
+                            pill.textContent = "9701 qp42";
+                            target.appendChild(pill);
+                            await sleep(900); if (!alive()) return;
+                            target.classList.remove("target");
+                            var colours = ["blue", "green"];
+                            for (var i = 0; i < colours.length; i++) {
+                                await sleep(800); if (!alive()) return;
+                                pill.dataset.guideColor = colours[i];
+                            }
+                            await sleep(2400);
+                        },
+                        done: function (el) {
+                            var target = el.querySelector("[data-target]");
+                            var pill = document.createElement("div");
+                            pill.className = "guide-calendar-pill";
+                            pill.dataset.guideColor = "green";
+                            pill.textContent = "9701 qp42";
+                            target.appendChild(pill);
+                        }
+                    },
 
+                    search: {
+                        papers: [
+                            ["9709_s23_qp_12", "· maths · may/june 2023"],
+                            ["9702_w24_qp_22", "· physics · oct/nov 2024"],
+                            ["9618_s25_qp_41", "· computer science · may/june 2025"]
+                        ],
+                        turn: 0,
+                        reset: function (el) {
+                            el.querySelector("[data-typed]").textContent = "";
+                            el.querySelector("[data-result]").classList.remove("show");
+                        },
+                        play: async function (el, alive) {
+                            var paper = this.papers[this.turn++ % this.papers.length];
+                            var typed = el.querySelector("[data-typed]");
+                            await sleep(500);
+                            for (var i = 1; i <= paper[0].length; i++) {
+                                if (!alive()) return;
+                                typed.textContent = paper[0].slice(0, i);
+                                await sleep(75);
+                            }
+                            await sleep(300); if (!alive()) return;
+                            press(el.querySelector("[data-button]"));
+                            el.querySelector("[data-code]").textContent = paper[0];
+                            el.querySelector("[data-detail]").textContent = paper[1];
+                            el.querySelector("[data-result]").classList.add("show");
+                            await sleep(2600);
+                        },
+                        done: function (el) {}
+                    },
+
+                    personal: {
+                        reset: function (el) {
+                            el.querySelectorAll("[data-subject]").forEach(function (s) {
+                                s.classList.remove("on");
+                            });
+                            el.querySelectorAll("[data-sync]").forEach(function (s) {
+                                s.textContent = "–";
+                                s.classList.add("pending");
+                            });
+                        },
+                        play: async function (el, alive) {
+                            await sleep(600);
+                            var subjects = el.querySelectorAll("[data-subject]");
+                            for (var i = 0; i < subjects.length; i++) {
+                                if (!alive()) return;
+                                press(subjects[i]);
+                                subjects[i].classList.add("on");
+                                await sleep(450);
+                            }
+                            var rows = el.querySelectorAll("[data-sync]");
+                            for (var j = 0; j < rows.length; j++) {
+                                if (!alive()) return;
+                                rows[j].textContent = "syncing…";
+                                await sleep(380);
+                                rows[j].textContent = "synced ✓";
+                                rows[j].classList.remove("pending");
+                            }
+                            await sleep(2600);
+                        },
+                        done: function (el) {}
+                    },
+
+                    devices: {
+                        reset: function () {},
+                        play: async function (el, alive) {
+                            while (alive()) await sleep(500);
+                        },
+                        done: function () {}
                     }
-                );
+                };
 
+                function start(el) {
+
+                    var demo = demos[el.dataset.demo];
+                    var run = (Number(el.dataset.run) || 0) + 1;
+
+                    el.dataset.run = String(run);
+                    el.classList.add("why-playing");
+
+                    function alive() {
+                        return (
+                            el.dataset.run === String(run) &&
+                            el.dataset.visible === "1" &&
+                            !document.hidden
+                        );
+                    }
+
+                    (async function loop() {
+                        while (alive()) {
+                            demo.reset(el);
+                            await demo.play(el, alive);
+                        }
+                        if (el.dataset.run === String(run)) {
+                            el.classList.remove("why-playing");
+                        }
+                    })();
+                }
+
+                document.addEventListener("DOMContentLoaded", function () {
+
+                    var sections = document.querySelectorAll(
+                        ".why-us-section, .why-us-page .guide-start"
+                    );
+                    var demoElements = document.querySelectorAll("[data-demo]");
+                    var counters = document.querySelectorAll(".why-stats [data-count]");
+
+                    if (reduceMotion || !("IntersectionObserver" in window)) {
+                        sections.forEach(function (section) {
+                            section.classList.add("why-us-visible");
+                        });
+                        demoElements.forEach(function (el) {
+                            demos[el.dataset.demo].done(el);
+                        });
+                        return;
+                    }
+
+                    counters.forEach(function (counter) {
+                        var to = Number(counter.dataset.count);
+                        counter.textContent = "0";
+                        setTimeout(function () {
+                            countUp(counter, to, 1400);
+                        }, 500);
+                    });
+
+                    var revealObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (!entry.isIntersecting) return;
+                            entry.target.classList.add("why-us-visible");
+                            revealObserver.unobserve(entry.target);
+                        });
+                    }, {
+                        threshold: 0.18,
+                        rootMargin: "0px 0px -8% 0px"
+                    });
+
+                    sections.forEach(function (section) {
+                        revealObserver.observe(section);
+                    });
+
+                    /* Demos play only while on screen, and restart when scrolled back to. */
+                    var demoObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            var el = entry.target;
+                            var visible = entry.isIntersecting ? "1" : "0";
+                            if (el.dataset.visible === visible) return;
+                            el.dataset.visible = visible;
+                            if (visible === "1") start(el);
+                        });
+                    }, {
+                        threshold: 0.35
+                    });
+
+                    demoElements.forEach(function (el) {
+                        el.dataset.visible = "0";
+                        demoObserver.observe(el);
+                    });
+
+                    document.addEventListener("visibilitychange", function () {
+                        if (document.hidden) return;
+                        demoElements.forEach(function (el) {
+                            if (el.dataset.visible === "1") start(el);
+                        });
+                    });
+                });
+
+            })();
             </script>
         `,
-
         1
     );
 }
-
 
 /* ============================================================
    SUBJECT PAGE
@@ -16287,7 +16971,7 @@ function generate() {
 
     writeFile(
         path.join(DIST_DIR, "guide", "index.html"),
-        generateGuidePage()
+        generateGuidePage(guideStats(subjects))
     );
 
     /* Subject selection */
