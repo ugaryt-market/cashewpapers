@@ -538,8 +538,175 @@ function cashewPdfClient(storageBase) {
         return blobUrls[url];
     }
 
+    /*
+        Phones and tablets cannot show a PDF inside a frame (Android shows
+        nothing, iOS only the first page), so on touch-only devices the
+        pages are drawn with PDF.js into a scrolling list that takes the
+        frame's place. Desktop browsers keep their built-in PDF viewer.
+    */
+    var PDFJS_BUILD = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.3.289/build/";
+    var pdfjsPromise = null;
+
+    function inlinePdfUnsupported() {
+
+        if (navigator.pdfViewerEnabled === false) {
+            return true;
+        }
+
+        return Boolean(
+            window.matchMedia &&
+            window.matchMedia("(pointer: coarse)").matches &&
+            !window.matchMedia("(any-pointer: fine)").matches
+        );
+    }
+
+    function loadPdfJs() {
+
+        if (!pdfjsPromise) {
+
+            pdfjsPromise = import(PDFJS_BUILD + "pdf.min.mjs").then(
+                function (module) {
+                    module.GlobalWorkerOptions.workerSrc =
+                        PDFJS_BUILD + "pdf.worker.min.mjs";
+                    return module;
+                },
+                function (error) {
+                    pdfjsPromise = null;
+                    throw error;
+                }
+            );
+        }
+
+        return pdfjsPromise;
+    }
+
+    function renderPdfPages(frame, url) {
+
+        var list = frame.nextElementSibling;
+
+        if (!list || !list.classList.contains("cashew-pdf-pages")) {
+            list = document.createElement("div");
+            list.className = "cashew-pdf-pages";
+            list.setAttribute("role", "document");
+            list.setAttribute("aria-label", frame.title || "pdf");
+            frame.insertAdjacentElement("afterend", list);
+        }
+
+        frame.style.display = "none";
+        list.innerHTML = '<p class="cashew-pdf-status">loading paper...</p>';
+
+        var source = needsBlob(url) ? blobUrl(url) : Promise.resolve(url);
+
+        return source.then(function (displayUrl) {
+
+            return loadPdfJs()
+                .then(function (pdfjs) {
+                    return pdfjs.getDocument({ url: displayUrl }).promise;
+                })
+                .then(function (pdf) {
+
+                    list.innerHTML = "";
+
+                    var pending = [];
+                    var drawCount = 0;
+
+                    /* Pages far from the screen are released to keep memory low. */
+                    function release(slot) {
+                        delete slot.dataset.drawn;
+                        slot.innerHTML = "";
+                    }
+
+                    function draw(slot) {
+
+                        if (slot.dataset.drawn) {
+                            return;
+                        }
+
+                        var token = String(++drawCount);
+                        slot.dataset.drawn = token;
+
+                        pdf.getPage(Number(slot.dataset.page)).then(function (page) {
+
+                            var base = page.getViewport({ scale: 1 });
+                            var ratio = Math.min(window.devicePixelRatio || 1, 2);
+                            var width = Math.max(slot.clientWidth, 320) * ratio;
+                            var viewport = page.getViewport({ scale: width / base.width });
+                            var canvas = document.createElement("canvas");
+
+                            canvas.width = Math.floor(viewport.width);
+                            canvas.height = Math.floor(viewport.height);
+
+                            return page.render({
+                                canvas: canvas,
+                                canvasContext: canvas.getContext("2d"),
+                                viewport: viewport
+                            }).promise.then(function () {
+                                if (slot.dataset.drawn === token) {
+                                    slot.innerHTML = "";
+                                    slot.appendChild(canvas);
+                                }
+                            });
+
+                        }).catch(function (error) {
+                            if (slot.dataset.drawn === token) release(slot);
+                            console.error("cashewpapers: unable to draw page", error);
+                        });
+                    }
+
+                    for (var number = 1; number <= pdf.numPages; number++) {
+                        pending.push(pdf.getPage(number));
+                    }
+
+                    return Promise.all(pending).then(function (pages) {
+
+                        pages.forEach(function (page, index) {
+
+                            var base = page.getViewport({ scale: 1 });
+                            var slot = document.createElement("div");
+
+                            slot.className = "cashew-pdf-page";
+                            slot.dataset.page = String(index + 1);
+                            slot.style.aspectRatio = base.width + " / " + base.height;
+                            list.appendChild(slot);
+
+                        });
+
+                        var observer = "IntersectionObserver" in window
+                            ? new IntersectionObserver(function (entries) {
+                                entries.forEach(function (entry) {
+                                    if (entry.isIntersecting) draw(entry.target);
+                                    else release(entry.target);
+                                });
+                            }, { root: list, rootMargin: "150% 0px" })
+                            : null;
+
+                        Array.prototype.forEach.call(list.children, function (slot) {
+                            if (observer) observer.observe(slot);
+                            else draw(slot);
+                        });
+
+                        return displayUrl;
+                    });
+                });
+
+        }).catch(function (error) {
+
+            console.error("cashewpapers: unable to show pdf", error);
+
+            list.innerHTML =
+                '<p class="cashew-pdf-status">this paper could not be shown here. ' +
+                '<a href="' + url.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener">open the pdf</a></p>';
+
+            return url;
+        });
+    }
+
     /* Resolves to the URL actually displayed (blob: or the original). */
     function loadIntoFrame(frame, url, hash) {
+
+        if (inlinePdfUnsupported()) {
+            return renderPdfPages(frame, url);
+        }
 
         if (!needsBlob(url)) {
             frame.src = url + (hash || "");
@@ -1719,56 +1886,6 @@ body {
     min-height: 100vh;
     font-weight: 400;
     text-transform: lowercase;
-}
-
-.mobile-block-screen {
-    display: none;
-}
-
-.mobile-block-screen-inner {
-    width: min(520px, calc(100% - 40px));
-    text-align: center;
-}
-
-.mobile-block-logo {
-    width: 150px;
-    height: auto;
-    display: block;
-    margin: 0 auto var(--space-6);
-}
-
-.mobile-block-screen h1 {
-    margin: 0;
-    color: var(--text);
-    font-size: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -1.5px;
-}
-
-.mobile-block-screen p {
-    margin: var(--space-3) auto 0;
-    max-width: 420px;
-    color: var(--muted);
-    font-size: var(--font-body);
-    line-height: 1.6;
-}
-
-body.mobile-device {
-    overflow: hidden;
-}
-
-body.mobile-device > * {
-    display: none !important;
-}
-
-body.mobile-device > .mobile-block-screen {
-    display: flex !important;
-    min-height: 100dvh;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-6);
-    background: var(--bg);
-    color: var(--text);
 }
 
 a {
@@ -6492,6 +6609,271 @@ a:focus-visible,
 }
 
 
+
+/* ============================================================
+   PDF PAGES ON TOUCH DEVICES
+   ------------------------------------------------------------
+   Phones and tablets cannot show a PDF in a frame, so
+   cashewPdfClient() draws the pages into .cashew-pdf-pages
+   instead. These elements never exist on desktop browsers.
+   ============================================================ */
+
+.cashew-pdf-pages {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: #242528;
+}
+
+.cashew-pdf-page {
+    width: 100%;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.cashew-pdf-page canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cashew-pdf-status {
+    margin: auto;
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--font-body);
+}
+
+.cashew-pdf-status a {
+    color: var(--primary);
+}
+
+/* Calendar tip wording: "right click" on desktop, "press and hold" on touch. */
+.calendar-tip-touch {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+
+    .calendar-tip-mouse {
+        display: none;
+    }
+
+    .calendar-tip-touch {
+        display: inline;
+    }
+
+    .calendar-entry-pill {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
+
+
+/* ============================================================
+   PHONE LAYOUT
+   ------------------------------------------------------------
+   Everything below applies only to screens 640px wide or
+   narrower, so the desktop layout is unaffected.
+   ============================================================ */
+
+@media (max-width: 640px) {
+
+    /* ---------- top bar ---------- */
+
+    .nav-inner {
+        padding: var(--space-3) var(--space-4);
+        column-gap: var(--space-3);
+        row-gap: var(--space-3);
+    }
+
+    .nav-inner .logo {
+        min-height: 40px;
+        min-width: 0;
+    }
+
+    .nav-inner .logo .brand-logo {
+        width: auto;
+        height: 30px;
+    }
+
+    .nav-inner .nav-actions {
+        gap: var(--space-3);
+    }
+
+    .nav-text-link {
+        min-height: 40px;
+        font-size: var(--font-small);
+        white-space: nowrap;
+    }
+
+    .nav-profile-button {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+    .paper-search input {
+        font-size: 16px;
+    }
+
+    main {
+        padding: var(--space-6) var(--space-4) var(--space-12);
+    }
+
+    /* ---------- home page ---------- */
+
+    .home-page {
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .home-page .home-scalable {
+        transform: none !important;
+    }
+
+    body:has(.home-page) footer {
+        position: static;
+        height: auto;
+    }
+
+    /* ---------- paper cards ---------- */
+
+    .paper-card {
+        gap: var(--space-3);
+    }
+
+    .paper-actions {
+        gap: var(--space-2);
+    }
+
+    .paper-progress {
+        flex: 1 1 100%;
+        order: 0;
+    }
+
+    .paper-actions .paper-button {
+        order: 2;
+        flex: 1 1 35%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .paper-actions .paper-button.primary {
+        order: 1;
+    }
+
+    .paper-actions .paper-calendar-button {
+        order: 3;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+    }
+
+    /* ---------- pdf viewer ---------- */
+
+    body:has(.native-pdf-page) main {
+        height: auto;
+        padding: var(--space-3) var(--space-3) var(--space-6);
+        overflow: visible;
+    }
+
+    .native-pdf-page {
+        min-height: 0;
+    }
+
+    .native-pdf-controls,
+    .native-pdf-control-actions {
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+    }
+
+    .native-pdf-window {
+        flex: none;
+        height: 78dvh;
+        margin-bottom: 0;
+    }
+
+    /* ---------- mcq marking ---------- */
+
+    .mark-pdf-card {
+        height: 78dvh;
+        min-height: 0;
+    }
+
+    /* ---------- calendar ---------- */
+
+    .calendar-cell {
+        min-height: 64px;
+    }
+}
+
+/* Narrow phones: shrink the top bar so the logo and links share one row. */
+@media (max-width: 420px) {
+
+    .nav-inner {
+        column-gap: var(--space-2);
+    }
+
+    .nav-inner .logo .brand-logo {
+        height: 26px;
+    }
+
+    .nav-inner .nav-actions {
+        gap: 10px;
+    }
+
+    .nav-text-link {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .nav-inner {
+        padding-left: var(--space-3);
+        padding-right: var(--space-3);
+    }
+
+    .nav-inner .logo .brand-logo {
+        height: 22px;
+    }
+
+    .nav-inner .nav-actions {
+        gap: var(--space-2);
+    }
+
+    .nav-profile-button {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+    }
+
+    .paper-actions .paper-button {
+        padding-left: var(--space-2);
+        padding-right: var(--space-2);
+        font-size: 13px;
+    }
+}
+
+.mark-pdf-card:has(.cashew-pdf-pages) {
+    position: relative;
+    overflow: hidden;
+}
+
 `;
 
 
@@ -6547,79 +6929,10 @@ function documentHTML(title, body, depth = 0) {
     ${cashewPdfClientScript()}
 
 
-<script>
-(function () {
-
-    const ua =
-        navigator.userAgent || "";
-
-    const uaData =
-        navigator.userAgentData || null;
-
-    const mobileUA =
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i
-            .test(ua);
-
-    const mobileUAData =
-        uaData &&
-        (
-            uaData.mobile === true ||
-            /Android|iPhone|iPad|iPod/i.test(
-                uaData.platform || ""
-            )
-        );
-
-    const coarsePointer =
-        window.matchMedia(
-            "(pointer: coarse)"
-        ).matches;
-
-    const noHover =
-        window.matchMedia(
-            "(hover: none)"
-        ).matches;
-
-    const isMobileDevice =
-        mobileUAData ||
-        (
-            mobileUA &&
-            coarsePointer &&
-            noHover
-        );
-
-    if (isMobileDevice) {
-
-        const apply =
-            () => {
-                document.body.classList.add(
-                    "mobile-device"
-                );
-            };
-
-        if (document.body) {
-            apply();
-        } else {
-            document.addEventListener(
-                "DOMContentLoaded",
-                apply,
-                { once: true }
-            );
-        }
-    }
-
-})();
-</script>
 
 </head>
 
 <body data-search-prefix="${prefix}">
-        <div class="mobile-block-screen" aria-hidden="true">
-            <div class="mobile-block-screen-inner">
-                <img class="mobile-block-logo" src="${prefix}assets/cashewpapers.svg" alt="cashewpapers">
-                <h1>desktop required</h1>
-                <p>oops... cashewpapers is currently only designed for desktop screens. please open this website on a computer.</p>
-            </div>
-        </div>
 
 
 <nav>
@@ -13243,7 +13556,8 @@ function generateSchedulerPage() {
                         </button>
                     </div>
 
-                    right click a scheduled paper to move,
+                    <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
+                    a scheduled paper to move,
                     delete, or change its colour.
 
                 </div>
@@ -14431,6 +14745,83 @@ function generateSchedulerPage() {
                     event.preventDefault();
                 }
             );
+
+        /*
+            Touch screens have no right click: pressing and holding a
+            scheduled paper opens the same menu. Android also fires its
+            own contextmenu on a long press, so only one menu opens.
+        */
+        (function enableCalendarLongPress() {
+
+            let timer = null;
+            let start = null;
+            let opened = false;
+
+            function cancel() {
+                clearTimeout(timer);
+                timer = null;
+            }
+
+            document.addEventListener("touchstart", event => {
+
+                const entry = event.target.closest("[data-scheduled-entry]");
+
+                opened = false;
+                cancel();
+
+                if (!entry || event.touches.length !== 1) {
+                    return;
+                }
+
+                start = {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                };
+
+                timer = setTimeout(() => {
+                    timer = null;
+                    opened = true;
+                    entry.dispatchEvent(new MouseEvent("contextmenu", {
+                        bubbles: true,
+                        cancelable: true,
+                        clientX: start.x,
+                        clientY: start.y
+                    }));
+                }, 500);
+
+            }, { passive: true });
+
+            document.addEventListener("touchmove", event => {
+                if (
+                    timer && start &&
+                    Math.hypot(
+                        event.touches[0].clientX - start.x,
+                        event.touches[0].clientY - start.y
+                    ) > 10
+                ) {
+                    cancel();
+                }
+            }, { passive: true });
+
+            document.addEventListener("contextmenu", event => {
+                if (timer && event.isTrusted) {
+                    cancel();
+                    opened = true;
+                }
+            }, true);
+
+            /* Stop the tap that ends a long press from opening the paper. */
+            document.addEventListener("touchend", event => {
+                cancel();
+                if (opened) {
+                    event.preventDefault();
+                    opened = false;
+                }
+            });
+
+            document.addEventListener("touchcancel", cancel);
+
+        })();
 
         document.addEventListener(
             "click",
