@@ -18739,7 +18739,19 @@ function generate() {
         );
     }
 
-    writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects, searchCatalog));
+    const homeHTML = generateHome(subjects, searchCatalog);
+
+    writeFile(path.join(DIST_DIR, "index.html"), homeHTML);
+
+    /*
+        GitHub Pages serves 404.html for unknown addresses (server.js
+        does the same for the Node server). It is the home page, with
+        <base href="/"> so its relative links load from the site root.
+    */
+    writeFile(
+        path.join(DIST_DIR, "404.html"),
+        homeHTML.replace("<head>", '<head>\n    <base href="/">\n    <meta name="robots" content="noindex">')
+    );
 
     writeFile(path.join(DIST_DIR, "account", "index.html"), generateProfilePage(subjects, searchCatalog));
 
