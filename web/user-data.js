@@ -988,55 +988,70 @@
     }
 
     /*
-        Exam details (as / a2 / both, and the Cambridge exam zone)
-        live in the account's own metadata, so no extra table is
-        needed. level: "as" | "a2" | "both"; zone: "1"–"6" or "".
+        The study profile lives in the account's own metadata, so no
+        extra table is needed. See web/profile.js for the fields.
     */
-    const EXAM_LEVELS = ["as", "a2", "both"];
+    const EXAM_LEVELS = ["as", "a2"];
     const EXAM_ZONES = ["1", "2", "3", "4", "5", "6"];
+    const MATHS_PAPERS = ["2", "4", "5", "6"];
+    const RETAKE_SERIES = ["11", "03"];
+
+    function cleanRetakes(list) {
+        return (Array.isArray(list) ? list : [])
+            .map(item => ({
+                subject: String((item && item.subject) || ""),
+                components: Array.from(new Set(((item && item.components) || []).map(String).filter(value => /^[1-6]$/.test(value)))).sort(),
+                series: RETAKE_SERIES.indexOf(String(item && item.series)) !== -1 ? String(item.series) : "11",
+                year: Number(item && item.year) || 0
+            }))
+            .filter(item => item.subject && item.components.length && item.year)
+            .slice(0, 20);
+    }
 
     function getExamProfile(user) {
 
         const meta =
             (user && user.user_metadata) || {};
 
+        /* "both" came from an earlier version of the question: they're in their a2 year. */
+        const level = meta.exam_level === "both" ? "a2" : meta.exam_level;
+
         return {
-            level:
-                EXAM_LEVELS.indexOf(meta.exam_level) !== -1
-                    ? meta.exam_level
-                    : "",
-            zone:
-                EXAM_ZONES.indexOf(String(meta.exam_zone || "")) !== -1
-                    ? String(meta.exam_zone)
-                    : ""
+            level: EXAM_LEVELS.indexOf(level) !== -1 ? level : "",
+            country: /^[A-Z]{2}$/.test(String(meta.exam_country || "")) ? String(meta.exam_country) : "",
+            zone: EXAM_ZONES.indexOf(String(meta.exam_zone || "")) !== -1 ? String(meta.exam_zone) : "",
+            series: meta.exam_series === "march" ? "march" : "june",
+            mathsPapers: Array.isArray(meta.maths_papers) ? meta.maths_papers.map(String).filter(value => MATHS_PAPERS.indexOf(value) !== -1) : null,
+            retakes: cleanRetakes(meta.retakes),
+            promptDismissed: meta.exam_prompt_dismissed === true
         };
     }
 
-    async function saveExamProfile(profile) {
+    /* Save any of the profile's fields; the rest stay as they are. */
+    async function saveStudyProfile(changes) {
 
         await requireUser();
 
-        const level =
-            EXAM_LEVELS.indexOf(profile && profile.level) !== -1
-                ? profile.level
-                : "";
+        const data = {};
 
-        const zone =
-            EXAM_ZONES.indexOf(String((profile && profile.zone) || "")) !== -1
-                ? String(profile.zone)
-                : "";
+        if ("level" in changes) data.exam_level = EXAM_LEVELS.indexOf(changes.level) !== -1 ? changes.level : "";
+        if ("country" in changes) data.exam_country = /^[A-Z]{2}$/.test(String(changes.country || "")) ? String(changes.country) : "";
+        if ("zone" in changes) data.exam_zone = EXAM_ZONES.indexOf(String(changes.zone || "")) !== -1 ? String(changes.zone) : "";
+        if ("series" in changes) data.exam_series = changes.series === "march" ? "march" : "june";
+        if ("mathsPapers" in changes) data.maths_papers = (changes.mathsPapers || []).map(String).filter(value => MATHS_PAPERS.indexOf(value) !== -1);
+        if ("retakes" in changes) data.retakes = cleanRetakes(changes.retakes);
+        if ("promptDismissed" in changes) data.exam_prompt_dismissed = changes.promptDismissed === true;
 
-        const { data, error } =
-            await client.auth.updateUser({
-                data: {
-                    exam_level: level,
-                    exam_zone: zone
-                }
-            });
+        const { data: result, error } =
+            await client.auth.updateUser({ data });
 
-        checkError(error, "Unable to save exam details");
+        checkError(error, "Unable to save your profile");
 
-        return getExamProfile(data && data.user);
+        return getExamProfile(result && result.user);
+    }
+
+    async function saveExamProfile(profile) {
+        return saveStudyProfile(profile || {});
     }
 
     /*
@@ -1086,6 +1101,35 @@
         };
     }
 
+    /* Every logged score, grouped by paper, oldest first. */
+    async function getAllPaperAttempts() {
+
+        const user = await requireUser();
+
+        const { data, error } =
+            await client
+                .from(TABLES.attempts)
+                .select("paper_key,id,score,attempted_at,created_at")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: true })
+                .range(0, 9999);
+
+        checkError(error, "Unable to load paper attempts");
+
+        const byPaper = {};
+
+        (data || []).forEach(row => {
+            const key = String(row.paper_key);
+            (byPaper[key] = byPaper[key] || []).push({
+                id: row.id,
+                score: String(row.score),
+                date: row.attempted_at || row.created_at
+            });
+        });
+
+        return byPaper;
+    }
+
     window.CashewUserData = {
         getUser,
         getSelectedSubjects,
@@ -1103,7 +1147,9 @@
         deleteCalendarEvent,
         getExamProfile,
         saveExamProfile,
-        getProgressSummary
+        saveStudyProfile,
+        getProgressSummary,
+        getAllPaperAttempts
     };
 
 })();

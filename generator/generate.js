@@ -11,7 +11,6 @@ const {
     generateLoginPage,
     generateSignupPage,
     generateEmailConfirmedPage,
-    generateAccountPage
 } = require("./auth-pages");
 
 const pdfStorage = require("./pdf-storage");
@@ -6656,6 +6655,514 @@ a:focus-visible,
     color: var(--primary);
 }
 
+/* ---------------- PAPER ACTION BUTTONS ----------------
+   Every button in a paper's row shares one size, text size
+   and colour; only the wording changes. */
+
+.paper-actions .paper-button,
+.paper-actions .paper-status,
+.paper-actions .attempt-button,
+.paper-actions .attempt-summary {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    font-family: inherit;
+    font-size: var(--font-body) !important;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: none;
+    transform: none;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.paper-actions .paper-button:hover,
+.paper-actions .paper-status:hover,
+.paper-actions .attempt-button:hover,
+.paper-actions .attempt-summary:hover {
+    background: var(--card) !important;
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+    transform: none;
+}
+
+.paper-actions .paper-attempts:empty {
+    display: none;
+}
+
+.paper-actions .paper-calendar-button {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+}
+
+.paper-actions .paper-calendar-button:hover {
+    background: var(--card) !important;
+    border-color: var(--muted) !important;
+    transform: none;
+}
+
+/* ---------------- CALENDAR ---------------- */
+
+/* A paper keeps its label colour on hover; it just lifts a little. */
+.calendar-entry-pill:hover {
+    background: var(--calendar-entry-color) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: var(--text) !important;
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.calendar-entry-pill[data-calendar-color="orange"]:hover { color: #ffe4cf !important; }
+.calendar-entry-pill[data-calendar-color="blue"]:hover { color: #d9eaff !important; }
+.calendar-entry-pill[data-calendar-color="green"]:hover { color: #d7f5e5 !important; }
+.calendar-entry-pill[data-calendar-color="purple"]:hover { color: #eadfff !important; }
+.calendar-entry-pill[data-calendar-color="red"]:hover { color: #ffd9dc !important; }
+.calendar-entry-pill[data-calendar-color="yellow"]:hover { color: #fff0bb !important; }
+
+.calendar-completed-pill:hover {
+    background: var(--surface-raised) !important;
+    border-color: var(--muted) !important;
+    filter: none;
+}
+
+.calendar-hint {
+    margin: var(--space-4) 0 0;
+    color: var(--muted);
+    font-size: var(--font-small);
+    text-align: center;
+    text-transform: lowercase;
+}
+
+/* right click menu */
+
+#calendarContextMenu {
+    width: 264px;
+    padding: var(--space-1);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    text-transform: lowercase;
+    z-index: 950;
+}
+
+#calendarContextMenu.open {
+    animation: ccmIn 0.12s ease-out;
+}
+
+@keyframes ccmIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+#calendarContextMenu .ccm-head {
+    padding: var(--space-2) var(--space-3) var(--space-2);
+}
+
+#calendarContextMenu .ccm-title {
+    color: var(--heading);
+    font-size: var(--font-body);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#calendarContextMenu.is-empty .ccm-title {
+    color: var(--muted);
+}
+
+#calendarContextMenu .ccm-sub {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+#calendarContextMenu .ccm-sub:empty {
+    display: none;
+}
+
+#calendarContextMenu .ccm-group {
+    padding: var(--space-1) 0;
+    border-top: 1px solid var(--border);
+}
+
+#calendarContextMenu.is-completed .ccm-schedule-only {
+    display: none;
+}
+
+#calendarContextMenu .ccm-item {
+    width: 100%;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control) !important;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-small);
+    text-align: left;
+    cursor: pointer;
+}
+
+#calendarContextMenu .ccm-item:hover:not(:disabled),
+#calendarContextMenu .ccm-item:focus-visible {
+    background: var(--surface-raised);
+    color: var(--heading);
+    outline: none;
+}
+
+#calendarContextMenu .ccm-item:disabled,
+#calendarContextMenu .calendar-context-date:disabled,
+#calendarContextMenu .calendar-context-colour:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#calendarContextMenu .ccm-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--muted);
+}
+
+#calendarContextMenu .ccm-item:hover:not(:disabled) .ccm-icon {
+    color: var(--primary);
+}
+
+#calendarContextMenu .ccm-danger:hover:not(:disabled),
+#calendarContextMenu .ccm-danger:hover:not(:disabled) .ccm-icon {
+    color: #e08b80;
+}
+
+#calendarContextMenu .ccm-row-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+#calendarContextMenu .ccm-row-label label {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+}
+
+#calendarContextMenu .ccm-move-row {
+    display: flex;
+    gap: var(--space-1);
+    padding: 0 var(--space-2) var(--space-1) calc(var(--space-3) + 16px + var(--space-2));
+}
+
+#calendarContextMenu .calendar-context-date {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-small);
+    color-scheme: dark;
+}
+
+#calendarContextMenu .ccm-move-button {
+    width: auto;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+}
+
+#calendarContextMenu .calendar-context-colours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: var(--space-1) var(--space-2) var(--space-2) calc(var(--space-3) + 16px + var(--space-2));
+    border: 0;
+}
+
+#calendarContextMenu .calendar-context-colour {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid transparent !important;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+#calendarContextMenu .calendar-context-colour.default { background: #3a3c3f !important; }
+#calendarContextMenu .calendar-context-colour.orange { background: #8f4e25 !important; }
+#calendarContextMenu .calendar-context-colour.blue { background: #34577c !important; }
+#calendarContextMenu .calendar-context-colour.green { background: #35654d !important; }
+#calendarContextMenu .calendar-context-colour.purple { background: #5d467c !important; }
+#calendarContextMenu .calendar-context-colour.red { background: #7f3f43 !important; }
+#calendarContextMenu .calendar-context-colour.yellow { background: #776027 !important; }
+
+#calendarContextMenu .calendar-context-colour:hover:not(:disabled) {
+    transform: scale(1.15);
+}
+
+#calendarContextMenu .calendar-context-colour.current {
+    border-color: var(--heading) !important;
+}
+
+#calendarContextMenu .calendar-context-colour:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+/* first visit popup */
+
+.calendar-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background: rgba(0, 0, 0, 0.55);
+    text-transform: lowercase;
+}
+
+.calendar-intro[hidden] {
+    display: none;
+}
+
+.calendar-intro-panel {
+    width: min(380px, 100%);
+    padding: var(--space-6);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    text-align: center;
+}
+
+.calendar-intro-panel h2 {
+    margin: 0 0 var(--space-2);
+}
+
+.calendar-intro-panel p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.calendar-intro-demo {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin: var(--space-6) 0;
+}
+
+.calendar-intro-pill {
+    padding: var(--space-1) var(--space-3);
+    border-radius: 6px !important;
+    background: #34577c;
+    color: #d9eaff;
+    font-family: "JetBrains Mono", monospace;
+    font-size: var(--font-small);
+}
+
+.calendar-intro-cursor {
+    position: absolute;
+    left: calc(50% + 34px);
+    top: 14px;
+    width: 14px;
+    height: 20px;
+    background: var(--heading);
+    clip-path: polygon(0 0, 0 80%, 28% 62%, 48% 100%, 62% 94%, 44% 58%, 80% 58%);
+    animation: introClick 1.6s ease-in-out infinite;
+}
+
+@keyframes introClick {
+    0%, 60%, 100% { transform: none; }
+    70% { transform: scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calendar-intro-cursor,
+    #calendarContextMenu.open {
+        animation: none;
+    }
+}
+
+.calendar-intro-ok {
+    min-width: 120px;
+}
+
+/* every completed paper */
+
+.calendar-completed-list {
+    max-width: 900px;
+    margin: var(--space-8) auto 0;
+    text-transform: lowercase;
+}
+
+.calendar-completed-list[hidden] {
+    display: none;
+}
+
+.calendar-completed-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.calendar-completed-head h2 {
+    margin: 0;
+}
+
+.calendar-completed-count {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.calendar-completed-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    overflow: hidden;
+}
+
+.calendar-completed-row,
+.calendar-completed-empty {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+}
+
+.calendar-completed-empty {
+    display: block;
+    color: var(--muted);
+}
+
+.calendar-completed-row + .calendar-completed-row {
+    border-top: 1px solid var(--border);
+}
+
+.calendar-completed-date {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.calendar-completed-paper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.calendar-completed-name {
+    color: var(--heading);
+}
+
+.calendar-completed-code {
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: var(--font-small);
+}
+
+.calendar-completed-score {
+    color: var(--text);
+    font-size: var(--font-small);
+    text-align: right;
+}
+
+.calendar-completed-score.none {
+    color: var(--muted);
+}
+
+.calendar-completed-open {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.calendar-completed-open:hover {
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+}
+
+@media (max-width: 640px) {
+
+    .paper-actions .paper-button,
+    .paper-actions .paper-status,
+    .paper-actions .attempt-button,
+    .paper-actions .attempt-summary {
+        height: 44px;
+        min-height: 44px;
+    }
+
+    .paper-actions .paper-calendar-button {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+    }
+
+    .calendar-completed-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-1) var(--space-3);
+    }
+
+    .calendar-completed-date {
+        grid-column: 1 / -1;
+    }
+
+    .calendar-completed-score {
+        grid-column: 1;
+        text-align: left;
+    }
+
+    .calendar-completed-open {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+    }
+}
+
 /* Calendar tip wording: "right click" on desktop, "press and hold" on touch. */
 .calendar-tip-touch {
     display: none;
@@ -6873,6 +7380,513 @@ a:focus-visible,
     position: relative;
     overflow: hidden;
 }
+/* ---------------- STUDY PROFILE FIELDS ---------------- */
+
+.cp-exam-fields,
+.cp-maths-papers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    text-transform: lowercase;
+}
+
+.cp-field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.cp-field[hidden] {
+    display: none;
+}
+
+.cp-field-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    padding: 0;
+    color: var(--text);
+}
+
+.cp-field-hint,
+.cp-field-intro {
+    margin: 0 0 var(--space-3);
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-choice-row,
+.cp-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.cp-choice,
+.cp-check {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.cp-choice input,
+.cp-check input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.cp-choice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    justify-content: center;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cp-check .cp-choice-text {
+    padding-left: 40px;
+}
+
+.cp-check .cp-choice-text::before {
+    content: "";
+    position: absolute;
+    left: var(--space-3);
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border: 1px solid var(--subdued);
+    border-radius: 4px !important;
+    background: var(--card);
+}
+
+.cp-check input:checked + .cp-choice-text::before {
+    border-color: var(--primary);
+    background: var(--primary);
+    box-shadow: inset 0 0 0 3px var(--card);
+}
+
+.cp-choice-title {
+    color: var(--heading);
+}
+
+.cp-choice-hint {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cp-choice:hover .cp-choice-text,
+.cp-check:hover .cp-choice-text {
+    border-color: var(--subdued);
+}
+
+.cp-choice input:checked + .cp-choice-text,
+.cp-check input:checked + .cp-choice-text {
+    border-color: var(--primary);
+    background: rgba(255, 150, 79, 0.08);
+}
+
+.cp-choice input:checked + .cp-choice-text .cp-choice-title {
+    color: var(--primary);
+}
+
+.cp-choice input:focus-visible + .cp-choice-text,
+.cp-check input:focus-visible + .cp-choice-text {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.cp-select {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised);
+    color: var(--heading);
+    font: inherit;
+    text-transform: lowercase;
+}
+
+.cp-select:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+.cp-signup-exams {
+    margin: var(--space-6) 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+}
+
+/* ---------------- POP-UP ---------------- */
+
+.cp-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background: rgba(20, 21, 23, 0.72);
+    text-transform: lowercase;
+    animation: cpModalFade 0.2s ease;
+}
+
+.cp-modal[hidden] {
+    display: none;
+}
+
+.cp-modal-panel {
+    width: min(100%, 520px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: var(--space-8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    background: var(--card);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    animation: cpModalRise 0.25s ease;
+}
+
+.cp-modal-panel h2 {
+    margin: 0 0 var(--space-2);
+}
+
+.cp-modal-text {
+    margin: 0 0 var(--space-6);
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.cp-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.cp-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-6);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-control) !important;
+    background: var(--primary);
+    color: var(--button-text);
+    font: inherit;
+    text-transform: lowercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cp-button:hover {
+    filter: brightness(1.06);
+}
+
+.cp-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.cp-button-quiet {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.cp-link-button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--font-small);
+    text-transform: lowercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.cp-link-button:hover {
+    color: var(--text);
+}
+
+.cp-form-status {
+    min-height: 1.5em;
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+@keyframes cpModalFade {
+    from { opacity: 0; }
+}
+
+@keyframes cpModalRise {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (max-width: 480px) {
+    .cp-choice-row,
+    .cp-check-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cp-modal-panel {
+        padding: var(--space-6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cp-modal,
+    .cp-modal-panel {
+        animation: none;
+    }
+}
+
+.maths-filter-note {
+    margin: 0 0 var(--space-4);
+    color: var(--muted);
+    font-size: var(--font-small);
+    text-transform: lowercase;
+}
+
+.maths-filter-note a {
+    color: var(--primary);
+}
+
+/* ---------------- PROFILE PAGE ---------------- */
+
+.cp-profile {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-8);
+    text-transform: lowercase;
+}
+
+.cp-profile.is-loading .cp-profile-section,
+.cp-profile.is-loading .cp-profile-save {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.cp-profile-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.cp-profile-head h1 {
+    margin: 0;
+}
+
+.cp-profile-email {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.cp-profile-section {
+    margin-bottom: var(--space-4);
+    padding: var(--space-6);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    scroll-margin-top: 96px;
+}
+
+.cp-profile-section h2 {
+    margin: 0 0 var(--space-2);
+}
+
+.cp-profile-email {
+    font-size: var(--font-small);
+}
+
+.cp-subject-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-2);
+}
+
+.cp-subject-pick {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.cp-subject-pick input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cp-subject-pick-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 60px;
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface-raised);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-control) !important;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cp-subject-pick-box .card-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.cp-subject-pick-box .card-icon-image {
+    width: 32px;
+    height: 32px;
+}
+
+.cp-subject-pick-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cp-subject-pick-name {
+    color: var(--heading);
+}
+
+.cp-subject-pick-code {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-subject-pick:hover .cp-subject-pick-box {
+    border-color: var(--subdued);
+}
+
+.cp-subject-pick input:checked + .cp-subject-pick-box {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, var(--surface-raised));
+}
+
+.cp-subject-pick input:focus-visible + .cp-subject-pick-box {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.cp-profile-maths {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-control) !important;
+}
+
+.cp-profile-maths[hidden] {
+    display: none;
+}
+
+.cp-retake-list {
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.cp-retake,
+.cp-retake-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cp-retake-empty {
+    color: var(--muted);
+}
+
+.cp-retake-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cp-retake-title {
+    color: var(--heading);
+}
+
+.cp-retake-detail {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-retake-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.cp-retake-form > .cp-field {
+    width: 100%;
+}
+
+.cp-retake-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    width: 100%;
+}
+
+.cp-profile-save {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+}
+
+.cp-profile-save .cp-form-status {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+
+    .cp-profile {
+        padding-top: var(--space-4);
+    }
+
+    .cp-profile-section {
+        padding: var(--space-4);
+    }
+
+    .cp-subject-picks,
+    .cp-retake-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ---------------- HOME ---------------- */
 
 .cp-home {
@@ -7565,7 +8579,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.86">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.87">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -7582,9 +8596,11 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="${prefix}auth.js?v=0.1.86"></script>
 
-    <script src="${prefix}user-data.js?v=0.1.86"></script>
+    <script src="${prefix}user-data.js?v=0.1.87"></script>
 
-    <script src="${prefix}search.js?v=0.1.84"></script>
+    <script src="${prefix}profile.js?v=0.1.87"></script>
+
+    <script src="${prefix}search.js?v=0.1.87"></script>
 
     ${cashewPdfClientScript()}
 
@@ -7705,10 +8721,11 @@ ${body}
 
 <footer>
 
-    <span>cashew papers · built for students</span>
-    <span class="footer-version">version beta 0.1.1</span>
+    <span>cashew papers · <span data-current-year>${new Date().getFullYear()}</span> · version beta 0.1.2</span>
 
 </footer>
+
+<script>document.querySelectorAll("[data-current-year]").forEach(function (node) { node.textContent = new Date().getFullYear(); });</script>
 
 <script>
 
@@ -7755,6 +8772,8 @@ document.addEventListener(
 
         updateAuthNavigation();
 
+        applyMathsPaperFilter(user);
+
         await Promise.all([
             initializePaperProgress(),
             initializeOverviewProgress()
@@ -7762,6 +8781,58 @@ document.addEventListener(
 
     }
 );
+
+/*
+    Students who picked their maths papers in their profile only
+    see those papers (pure 1 and pure 3 are always shown).
+*/
+function applyMathsPaperFilter(user) {
+
+    const cards =
+        document.querySelectorAll('.paper-card[data-paper-code^="9709_"]');
+
+    if (!cards.length) {
+        return;
+    }
+
+    const profile =
+        user && window.CashewUserData && CashewUserData.getExamProfile
+            ? CashewUserData.getExamProfile(user)
+            : null;
+
+    const allowed =
+        profile && profile.mathsPapers && window.CashewProfile
+            ? CashewProfile.mathsComponents(profile)
+            : null;
+
+    let hidden = 0;
+
+    cards.forEach(card => {
+        const component =
+            String(card.dataset.paperCode || "").split("_").pop().charAt(0);
+        const hide =
+            !!allowed && allowed.indexOf(component) === -1;
+        card.style.display = hide ? "none" : "";
+        if (hide) hidden += 1;
+    });
+
+    let note =
+        document.getElementById("mathsFilterNote");
+
+    if (!hidden) {
+        if (note) note.remove();
+        return;
+    }
+
+    if (!note) {
+        note = document.createElement("p");
+        note.id = "mathsFilterNote";
+        note.className = "maths-filter-note";
+        note.innerHTML =
+            'showing only the maths papers you take. <a href="${prefix}account/#subjects">change your papers</a>';
+        cards[0].parentNode.insertBefore(note, cards[0]);
+    }
+}
 
 window.addEventListener(
     "cashew-auth-change",
@@ -9208,9 +10279,15 @@ function generateHome(subjects, searchCatalog) {
 
     /* Question papers per subject, for the cards and progress bars. */
     const paperTotals = {};
+    const componentTotals = {};
 
     for (const session of searchCatalog.sessions) {
         paperTotals[session.s] = (paperTotals[session.s] || 0) + session.papers.length;
+        for (const paper of session.papers) {
+            const component = String(paper.n).charAt(0);
+            componentTotals[session.s] = componentTotals[session.s] || {};
+            componentTotals[session.s][component] = (componentTotals[session.s][component] || 0) + 1;
+        }
     }
 
     const cards = Object.entries(subjects)
@@ -9227,6 +10304,7 @@ function generateHome(subjects, searchCatalog) {
                 data-code="${subject.code}"
                 data-name="${name}"
                 data-total="${total}"
+                data-components='${JSON.stringify(componentTotals[key] || {})}'
                 href="${key}/"
             >
 
@@ -9349,7 +10427,7 @@ function generateHome(subjects, searchCatalog) {
 
                     <div class="cp-subjects-head">
                         <h2 id="homeSubjectsTitle">subjects</h2>
-                        <a id="homeEditSubjects" href="select-subjects/" hidden>edit subjects</a>
+                        <a id="homeEditSubjects" href="account/#subjects" hidden>edit subjects</a>
                     </div>
 
                     <div class="cp-grid cp-loading">
@@ -9364,11 +10442,123 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.86"></script>
+            <script src="home.js?v=0.1.87"></script>
 
         `,
 
         0
+    );
+}
+
+
+/* ============================================================
+   PROFILE PAGE
+
+   Every setting lives here: subjects (with maths papers), exam
+   details and retakes. web/account.js loads and saves them.
+   ============================================================ */
+
+function generateProfilePage(subjects, searchCatalog) {
+
+    const components = {};
+
+    for (const session of searchCatalog.sessions) {
+        for (const paper of session.papers) {
+            const component = String(paper.n).charAt(0);
+            components[session.s] = components[session.s] || [];
+            if (!components[session.s].includes(component)) components[session.s].push(component);
+        }
+    }
+
+    Object.values(components).forEach(list => list.sort());
+
+    const picks = Object.entries(subjects).map(([key, subject]) => {
+
+        const name = String(subject.name).toLowerCase();
+        const icon = getSubjectIconFile(key);
+
+        return `
+                    <label class="cp-subject-pick">
+                        <input type="checkbox" name="profileSubject" value="${key}" data-name="${name}">
+                        <span class="cp-subject-pick-box">
+                            <span class="card-icon">${icon ? `<img class="card-icon-image" src="${assetPath(icon, 1)}" alt="">` : subject.icon}</span>
+                            <span class="cp-subject-pick-text">
+                                <span class="cp-subject-pick-name">${name}</span>
+                                <span class="cp-subject-pick-code">cambridge ${subject.code}</span>
+                            </span>
+                        </span>
+                    </label>`;
+    }).join("");
+
+    const retakeOptions = Object.entries(subjects)
+        .map(([key, subject]) => `<option value="${key}">${String(subject.name).toLowerCase()}</option>`)
+        .join("");
+
+    return documentHTML(
+        "Profile",
+        `
+            <div class="cp-profile is-loading">
+
+                <header class="cp-profile-head">
+                    <div>
+                        <h1>profile</h1>
+                        <p class="cp-profile-email" id="profileEmail">loading...</p>
+                    </div>
+                    <button type="button" class="cp-button cp-button-quiet" id="logoutButton">log out</button>
+                </header>
+
+                <section class="cp-profile-section" id="subjects" aria-labelledby="subjectsTitle">
+                    <h2 id="subjectsTitle">your subjects</h2>
+                    <p class="cp-field-hint">the subjects you want on your home page.</p>
+                    <div class="cp-subject-picks">${picks}
+                    </div>
+                    <div class="cp-profile-maths" id="profileMaths" hidden></div>
+                </section>
+
+                <section class="cp-profile-section" id="exams" aria-labelledby="examsTitle">
+                    <h2 id="examsTitle">your exams</h2>
+                    <p class="cp-field-hint">we'll use this to track the countdown to your next exam.</p>
+                    <div id="profileExam"></div>
+                </section>
+
+                <section class="cp-profile-section" id="retakes" aria-labelledby="retakesTitle">
+                    <h2 id="retakesTitle">retakes</h2>
+                    <p class="cp-field-hint">retaking a paper after may/june? add it here and it joins your countdown once cambridge publishes that timetable.</p>
+                    <ul class="cp-retake-list" id="retakeList"></ul>
+                    <div class="cp-retake-form">
+                        <div class="cp-retake-row">
+                            <div class="cp-field">
+                                <label class="cp-field-label" for="retakeSubject">subject</label>
+                                <select class="cp-select" id="retakeSubject">${retakeOptions}</select>
+                            </div>
+                            <div class="cp-field">
+                                <label class="cp-field-label" for="retakeSeries">series</label>
+                                <select class="cp-select" id="retakeSeries"></select>
+                            </div>
+                        </div>
+                        <fieldset class="cp-field">
+                            <legend class="cp-field-label">papers you're retaking</legend>
+                            <div class="cp-check-grid" id="retakePapers"></div>
+                        </fieldset>
+                        <button type="button" class="cp-button cp-button-quiet" id="retakeAdd">add retake</button>
+                    </div>
+                </section>
+
+                <div class="cp-profile-save">
+                    <button type="button" class="cp-button" id="profileSave">save changes</button>
+                    <p class="cp-form-status" id="profileStatus" role="status"></p>
+                </div>
+
+            </div>
+
+            <script>
+window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
+window.cashewSubjectComponents = ${JSON.stringify(components)};
+            </script>
+
+            <script src="../account.js?v=0.1.87"></script>
+        `,
+        1
     );
 }
 
@@ -9479,6 +10669,15 @@ function generateGuidePage(stats) {
                     animation:
                         whyUsHeroTextIn 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards,
                         whyLogoFloat 6s 1.2s ease-in-out infinite;
+                }
+
+                .why-us-page .guide-hero h1 {
+                    margin-top: 0;
+                }
+
+                /* The rings behind the hero clashed with the cashew, so this page has none. */
+                .why-us-page .guide-hero::after {
+                    display: none;
                 }
 
                 .why-hero-logo::before {
@@ -10215,10 +11414,6 @@ function generateGuidePage(stats) {
 
                     <div>
 
-                        <div class="guide-eyebrow">
-                            cashewpapers / why us?
-                        </div>
-
                         <h1>
                             by students,<br>
                             <span>for students.</span>
@@ -10226,7 +11421,7 @@ function generateGuidePage(stats) {
 
                         <p>
                             everything you need to practise, organise,
-                            and keep track of your revision — all in one place.
+                            and keep track of your revision, all in one place.
                         </p>
 
                         <div class="why-stats">
@@ -14924,30 +16119,6 @@ function generateSchedulerPage() {
 
                 </div>
 
-                <div
-                    class="calendar-help-box"
-                    id="calendarHelpBox"
-                >
-
-                    <div class="calendar-help-title-row">
-                        <strong>calendar tip</strong>
-
-                        <button
-                            type="button"
-                            class="calendar-help-close"
-                            id="calendarHelpClose"
-                            aria-label="close calendar tip"
-                            title="close"
-                        >
-                            ×
-                        </button>
-                    </div>
-
-                    <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
-                    a scheduled paper to move,
-                    delete, or change its colour.
-
-                </div>
 
             </div>
 
@@ -14984,6 +16155,11 @@ function generateSchedulerPage() {
                         id="calendarGrid"
                     ></div>
 
+                    <p class="calendar-hint">
+                        <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
+                        a paper or a day for more options.
+                    </p>
+
                 </div>
 
                 <button
@@ -14997,120 +16173,85 @@ function generateSchedulerPage() {
 
             </div>
 
+            <section class="calendar-completed-list" id="calendarCompletedList" aria-labelledby="calendarCompletedTitle" hidden>
+                <div class="calendar-completed-head">
+                    <h2 id="calendarCompletedTitle">every completed paper</h2>
+                    <span class="calendar-completed-count" id="calendarCompletedCount"></span>
+                </div>
+                <ul class="calendar-completed-items" id="calendarCompletedItems"></ul>
+            </section>
+
             <div
                 class="calendar-context-menu"
                 id="calendarContextMenu"
                 role="menu"
                 aria-hidden="true"
+                aria-labelledby="calendarContextTitle"
             >
 
-                <div
-                    class="calendar-context-title"
-                    id="calendarContextTitle"
-                >
-                    paper
+                <div class="ccm-head">
+                    <div class="ccm-title" id="calendarContextTitle">no paper selected</div>
+                    <div class="ccm-sub" id="calendarContextSub"></div>
                 </div>
 
-                <button
-                    type="button"
-                    class="calendar-context-action calendar-context-delete"
-                    id="calendarContextDelete"
-                >
-                    delete
-                </button>
+                <div class="ccm-group">
+                    <button type="button" class="ccm-item" id="calendarContextOpen" role="menuitem">
+                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>open paper</span>
+                    </button>
+                </div>
 
-                <div class="calendar-context-move">
+                <div class="ccm-group ccm-schedule-only">
 
-                    <label
-                        for="calendarContextDate"
-                    >
-                        move to date
-                    </label>
+                    <div class="ccm-row-label"><svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg><label for="calendarContextDate">move to</label></div>
+                    <div class="ccm-move-row">
+                        <input type="date" id="calendarContextDate" class="calendar-context-date">
+                        <button type="button" class="ccm-item ccm-move-button" id="calendarContextMove" role="menuitem">move</button>
+                    </div>
 
-                    <div class="calendar-context-move-row">
-
-                        <input
-                            type="date"
-                            id="calendarContextDate"
-                            class="calendar-context-date"
-                        >
-
-                        <button
-                            type="button"
-                            class="calendar-context-action calendar-context-confirm"
-                            id="calendarContextMove"
-                        >
-                            move
-                        </button>
-
+                    <div class="ccm-row-label"><svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg><span>colour</span></div>
+                    <div class="calendar-context-colours" id="calendarContextColours" role="group" aria-label="colour">
+                        <button type="button" class="calendar-context-colour default" data-color="default" role="menuitemradio" aria-checked="false" aria-label="default" title="default"></button>
+                        <button type="button" class="calendar-context-colour orange" data-color="orange" role="menuitemradio" aria-checked="false" aria-label="orange" title="orange"></button>
+                        <button type="button" class="calendar-context-colour blue" data-color="blue" role="menuitemradio" aria-checked="false" aria-label="blue" title="blue"></button>
+                        <button type="button" class="calendar-context-colour green" data-color="green" role="menuitemradio" aria-checked="false" aria-label="green" title="green"></button>
+                        <button type="button" class="calendar-context-colour purple" data-color="purple" role="menuitemradio" aria-checked="false" aria-label="purple" title="purple"></button>
+                        <button type="button" class="calendar-context-colour red" data-color="red" role="menuitemradio" aria-checked="false" aria-label="red" title="red"></button>
+                        <button type="button" class="calendar-context-colour yellow" data-color="yellow" role="menuitemradio" aria-checked="false" aria-label="yellow" title="yellow"></button>
                     </div>
 
                 </div>
 
-                <button
-                    type="button"
-                    class="calendar-context-action"
-                    id="calendarContextColourLabel"
-                >
-                    change colour
-                </button>
-
-                <div
-                    class="calendar-context-colours"
-                    id="calendarContextColours"
-                >
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour default"
-                        data-color="default"
-                        aria-label="default"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour orange"
-                        data-color="orange"
-                        aria-label="orange"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour blue"
-                        data-color="blue"
-                        aria-label="blue"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour green"
-                        data-color="green"
-                        aria-label="green"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour purple"
-                        data-color="purple"
-                        aria-label="purple"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour red"
-                        data-color="red"
-                        aria-label="red"
-                    ></button>
-
-                    <button
-                        type="button"
-                        class="calendar-context-colour yellow"
-                        data-color="yellow"
-                        aria-label="yellow"
-                    ></button>
-
+                <div class="ccm-group">
+                    <button type="button" class="ccm-item ccm-schedule-only" id="calendarContextAdd" role="menuitem">
+                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>add a paper to this day</span>
+                    </button>
+                    <button type="button" class="ccm-item" id="calendarContextToday" role="menuitem">
+                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>go to today</span>
+                    </button>
                 </div>
 
+                <div class="ccm-group ccm-schedule-only">
+                    <button type="button" class="ccm-item ccm-danger" id="calendarContextDelete" role="menuitem">
+                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/></svg><span>remove from calendar</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="calendar-intro" id="calendarIntro" role="dialog" aria-modal="true" aria-labelledby="calendarIntroTitle" hidden>
+                <div class="calendar-intro-panel">
+                    <h2 id="calendarIntroTitle">one quick tip</h2>
+                    <p>
+                        <span class="calendar-tip-mouse">right click</span><span class="calendar-tip-touch">press and hold</span>
+                        a paper on your calendar to open, move, recolour or remove it.
+                        do the same on an empty day to add a paper there.
+                    </p>
+                    <div class="calendar-intro-demo" aria-hidden="true">
+                        <span class="calendar-intro-pill">physics p12</span>
+                        <span class="calendar-intro-cursor"></span>
+                    </div>
+                    <button type="button" class="cp-button calendar-intro-ok" data-intro-close>got it</button>
+                </div>
             </div>
 
             <div
@@ -15176,6 +16317,11 @@ function generateSchedulerPage() {
             <script>
 
 (async function () {
+
+    /* The shared helpers (readCompletedPapers and others) load after this script. */
+    if (document.readyState === "loading") {
+        await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+    }
 
     const params =
         new URLSearchParams(
@@ -15744,60 +16890,49 @@ function generateSchedulerPage() {
 
     }
 
+    /*
+        First visit: a short popup explains right click (press and
+        hold on touch). The hint under the calendar stays as a reminder.
+    */
     function initializeCalendarTip() {
 
-        const box =
-            document.getElementById(
-                "calendarHelpBox"
-            );
+        const intro = document.getElementById("calendarIntro");
+        const storageKey = "cashewpapers:calendar-intro-seen";
 
-        const closeButton =
-            document.getElementById(
-                "calendarHelpClose"
-            );
-
-        const storageKey =
-            "cashewpapers:calendar-tip-dismissed";
-
-        try {
-
-            if (
-                window.localStorage.getItem(
-                    storageKey
-                ) === "1"
-            ) {
-                box.classList.add(
-                    "hidden"
-                );
+        function close() {
+            intro.hidden = true;
+            try {
+                window.localStorage.setItem(storageKey, "1");
+            } catch (error) {
+                /* Ignore storage failures. */
             }
-
-        } catch (error) {
-            /* Ignore storage failures. */
         }
 
-        closeButton.addEventListener(
-            "click",
-            event => {
+        let seen = false;
 
-                event.preventDefault();
-                event.stopPropagation();
+        try {
+            seen = window.localStorage.getItem(storageKey) === "1";
+        } catch (error) {
+            seen = true;
+        }
 
-                box.classList.add(
-                    "hidden"
-                );
+        intro.querySelectorAll("[data-intro-close]").forEach(button => {
+            button.addEventListener("click", close);
+        });
 
-                try {
-                    window.localStorage.setItem(
-                        storageKey,
-                        "1"
-                    );
-                } catch (error) {
-                    /* Ignore storage failures. */
-                }
+        intro.addEventListener("click", event => {
+            if (event.target === intro) close();
+        });
 
-            }
-        );
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !intro.hidden) close();
+        });
 
+        if (!seen && !schedulingActive) {
+            intro.hidden = false;
+            const button = intro.querySelector(".calendar-intro-ok");
+            if (button) button.focus();
+        }
     }
 
     const calendarColours = [
@@ -15812,331 +16947,243 @@ function generateSchedulerPage() {
 
     let contextEntry = null;
     let contextSourceDate = null;
+    let contextKind = "none";
 
     function normalizeCalendarColor(value) {
+        const normalized = String(value || "default").toLowerCase();
+        return calendarColours.includes(normalized) ? normalized : "default";
+    }
 
-        const normalized =
-            String(
-                value ||
-                "default"
-            ).toLowerCase();
-
-        return calendarColours.includes(
-            normalized
-        )
-            ? normalized
-            : "default";
-
+    function formatLongDate(key) {
+        const parsed = new Date(key + "T00:00:00");
+        if (Number.isNaN(parsed.getTime())) return "";
+        return parsed.toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long"
+        }).toLowerCase();
     }
 
     function closeCalendarContextMenu() {
-
-        const menu =
-            document.getElementById(
-                "calendarContextMenu"
-            );
-
-        if (!menu) {
-            return;
-        }
-
-        menu.classList.remove(
-            "open"
-        );
-
-        menu.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
+        const menu = document.getElementById("calendarContextMenu");
+        if (!menu) return;
+        menu.classList.remove("open");
+        menu.setAttribute("aria-hidden", "true");
         contextEntry = null;
         contextSourceDate = null;
-
+        contextKind = "none";
     }
 
-    function openCalendarContextMenu(
-        event,
-        entry,
-        dateKeyValue
-    ) {
+    /*
+        kind is "scheduled" or "completed" for a paper, "day" for an
+        empty part of a day, and "none" for anywhere else.
+    */
+    function openCalendarContextMenu(event, kind, entry, dateKeyValue) {
 
         event.preventDefault();
         event.stopPropagation();
 
-        const menu =
-            document.getElementById(
-                "calendarContextMenu"
-            );
+        const menu = document.getElementById("calendarContextMenu");
+        const title = document.getElementById("calendarContextTitle");
+        const sub = document.getElementById("calendarContextSub");
+        const dateInput = document.getElementById("calendarContextDate");
+        const hasPaper = kind === "scheduled" || kind === "completed";
+        const scheduledTab = activeTab === "scheduled";
 
-        const title =
-            document.getElementById(
-                "calendarContextTitle"
-            );
+        contextKind = kind;
+        contextEntry = entry || null;
+        contextSourceDate = dateKeyValue || null;
 
-        const dateInput =
-            document.getElementById(
-                "calendarContextDate"
-            );
+        title.textContent = kind === "completed"
+            ? completedEntryLabel(entry)
+            : hasPaper
+                ? formatScheduledEntryLabel(entry)
+                : "no paper selected";
 
-        contextEntry =
-            entry;
+        if (kind === "completed") {
+            sub.textContent = "completed " + formatLongDate(dateKeyValue);
+        } else if (dateKeyValue) {
+            sub.textContent = formatLongDate(dateKeyValue);
+        } else {
+            sub.textContent = scheduledTab
+                ? "right click a paper to edit it"
+                : "right click a paper to open it";
+        }
 
-        contextSourceDate =
-            dateKeyValue;
+        menu.classList.toggle("is-empty", !hasPaper);
+        menu.classList.toggle("is-completed", !scheduledTab);
 
-        title.textContent =
-            formatScheduledEntryLabel(
-                entry
-            );
+        /* Paper actions stay visible, greyed out, so it's clear what a paper offers. */
+        const editable = kind === "scheduled";
 
-        dateInput.value =
-            dateKeyValue;
+        document.getElementById("calendarContextOpen").disabled = !hasPaper;
+        document.getElementById("calendarContextDelete").disabled = !editable;
+        document.getElementById("calendarContextMove").disabled = !editable;
+        dateInput.disabled = !editable;
+        dateInput.value = editable ? dateKeyValue : "";
 
-        menu.classList.add(
-            "open"
-        );
+        const currentColour = editable ? normalizeCalendarColor(entry.color) : "";
 
-        menu.setAttribute(
-            "aria-hidden",
-            "false"
-        );
+        document.querySelectorAll("#calendarContextColours [data-color]").forEach(button => {
+            button.disabled = !editable;
+            const current = button.dataset.color === currentColour;
+            button.classList.toggle("current", current);
+            button.setAttribute("aria-checked", current ? "true" : "false");
+        });
 
-        const menuWidth =
-            menu.offsetWidth ||
-            240;
+        const addButton = document.getElementById("calendarContextAdd");
+        addButton.disabled = !scheduledTab || !dateKeyValue;
+        addButton.querySelector("span").textContent = dateKeyValue
+            ? "add a paper to this day"
+            : "add a paper";
 
-        const menuHeight =
-            menu.offsetHeight ||
-            260;
+        menu.classList.add("open");
+        menu.setAttribute("aria-hidden", "false");
 
         const margin = 10;
+        const menuWidth = menu.offsetWidth || 260;
+        const menuHeight = menu.offsetHeight || 320;
+        const left = Math.min(event.clientX, window.innerWidth - menuWidth - margin);
+        const top = Math.min(event.clientY, window.innerHeight - menuHeight - margin);
 
-        const left =
-            Math.min(
-                event.clientX,
-                window.innerWidth -
-                    menuWidth -
-                    margin
-            );
+        menu.style.left = Math.max(margin, left) + "px";
+        menu.style.top = Math.max(margin, top) + "px";
 
-        const top =
-            Math.min(
-                event.clientY,
-                window.innerHeight -
-                    menuHeight -
-                    margin
-            );
+        const first = menu.querySelector(".ccm-item:not(:disabled)");
+        if (first && event.detail === 0) first.focus();
+    }
 
-        menu.style.left =
-            Math.max(
-                margin,
-                left
-            ) + "px";
-
-        menu.style.top =
-            Math.max(
-                margin,
-                top
-            ) + "px";
-
+    async function afterScheduleChange() {
+        await loadSchedule();
+        renderGrid();
+        if (selectedDateKey) renderModalEntries();
     }
 
     async function deleteContextEntry() {
-
-        if (!contextEntry) {
-            return;
-        }
-
-        const entryId =
-            contextEntry.id;
-
+        if (contextKind !== "scheduled" || !contextEntry) return;
+        const entryId = contextEntry.id;
         closeCalendarContextMenu();
-
         try {
-
-            await CashewUserData
-                .deleteCalendarEvent(
-                    entryId
-                );
-
-            await loadSchedule();
-            renderGrid();
-
-            if (
-                selectedDateKey
-            ) {
-                renderModalEntries();
-            }
-
+            await CashewUserData.deleteCalendarEvent(entryId);
+            await afterScheduleChange();
         } catch (error) {
-
-            console.error(
-                "cashewpapers: unable to delete calendar event",
-                error
-            );
-
+            console.error("cashewpapers: unable to delete calendar event", error);
         }
-
     }
 
     async function moveContextEntry() {
-
-        if (!contextEntry) {
-            return;
-        }
-
-        const dateInput =
-            document.getElementById(
-                "calendarContextDate"
-            );
-
-        const nextDate =
-            String(
-                dateInput.value ||
-                ""
-            );
-
-        if (
-            !nextDate ||
-            nextDate ===
-                contextSourceDate
-        ) {
+        if (contextKind !== "scheduled" || !contextEntry) return;
+        const nextDate = String(document.getElementById("calendarContextDate").value || "");
+        if (!nextDate || nextDate === contextSourceDate) {
             closeCalendarContextMenu();
             return;
         }
-
-        const entryId =
-            contextEntry.id;
-
+        const entryId = contextEntry.id;
         closeCalendarContextMenu();
-
         try {
-
-            await CashewUserData
-                .updateCalendarEvent(
-                    entryId,
-                    {
-                        date:
-                            nextDate
-                    }
-                );
-
-            await loadSchedule();
-            renderGrid();
-
+            await CashewUserData.updateCalendarEvent(entryId, { date: nextDate });
+            await afterScheduleChange();
         } catch (error) {
-
-            console.error(
-                "cashewpapers: unable to move calendar event",
-                error
-            );
-
+            console.error("cashewpapers: unable to move calendar event", error);
         }
-
     }
 
-    async function setContextEntryColor(
-        color
-    ) {
-
-        if (!contextEntry) {
-            return;
-        }
-
-        const normalized =
-            normalizeCalendarColor(
-                color
-            );
-
-        const entryId =
-            contextEntry.id;
-
+    async function setContextEntryColor(color) {
+        if (contextKind !== "scheduled" || !contextEntry) return;
+        const entryId = contextEntry.id;
         closeCalendarContextMenu();
-
         try {
-
-            await CashewUserData
-                .updateCalendarEvent(
-                    entryId,
-                    {
-                        color:
-                            normalized
-                    }
-                );
-
-            await loadSchedule();
-            renderGrid();
-
+            await CashewUserData.updateCalendarEvent(entryId, { color: normalizeCalendarColor(color) });
+            await afterScheduleChange();
         } catch (error) {
+            console.error("cashewpapers: unable to colour calendar event", error);
+        }
+    }
 
-            console.error(
-                "cashewpapers: unable to colour calendar event",
-                error
-            );
+    /* Works out what was right clicked: a paper, a day, or neither. */
+    function contextTarget(target) {
 
+        const cell = target.closest(".calendar-cell");
+        const date = cell ? cell.dataset.date : null;
+        const scheduled = target.closest("[data-scheduled-entry]");
+        const completed = target.closest("[data-completed-entry]");
+
+        if (scheduled && cell) {
+            const entry = (schedule[date] || []).find(item => String(item.id) === String(scheduled.dataset.eventId));
+            if (entry) return { kind: "scheduled", entry, date };
         }
 
+        if (completed && cell) {
+            const entry = (completedSchedule[date] || [])[Number(completed.dataset.completedIndex)];
+            if (entry) return { kind: "completed", entry, date };
+        }
+
+        return { kind: cell ? "day" : "none", entry: null, date };
     }
 
     function initializeCalendarContextMenu() {
 
-        document
-            .getElementById(
-                "calendarContextDelete"
-            )
-            .addEventListener(
-                "click",
-                deleteContextEntry
-            );
+        const menu = document.getElementById("calendarContextMenu");
+        const area = document.getElementById("calendarShell");
 
-        document
-            .getElementById(
-                "calendarContextMove"
-            )
-            .addEventListener(
-                "click",
-                moveContextEntry
-            );
+        area.addEventListener("contextmenu", event => {
+            if (event.target.closest(".calendar-nav-arrow")) return;
+            const found = contextTarget(event.target);
+            openCalendarContextMenu(event, found.kind, found.entry, found.date);
+        });
 
-        document
-            .getElementById(
-                "calendarContextColours"
-            )
-            .addEventListener(
-                "click",
-                event => {
+        document.getElementById("calendarContextOpen").addEventListener("click", () => {
+            const entry = contextEntry;
+            closeCalendarContextMenu();
+            if (entry) navigateToScheduledPaper(entry);
+        });
 
-                    const button =
-                        event.target.closest(
-                            "[data-color]"
-                        );
+        document.getElementById("calendarContextDelete").addEventListener("click", deleteContextEntry);
+        document.getElementById("calendarContextMove").addEventListener("click", moveContextEntry);
 
-                    if (!button) {
-                        return;
-                    }
+        document.getElementById("calendarContextDate").addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                moveContextEntry();
+            }
+        });
 
-                    setContextEntryColor(
-                        button.dataset.color
-                    );
+        document.getElementById("calendarContextColours").addEventListener("click", event => {
+            const button = event.target.closest("[data-color]");
+            if (button && !button.disabled) setContextEntryColor(button.dataset.color);
+        });
 
-                }
-            );
+        document.getElementById("calendarContextAdd").addEventListener("click", () => {
+            const date = contextSourceDate;
+            closeCalendarContextMenu();
+            if (date) openDayModal(date);
+        });
 
-        document
-            .getElementById(
-                "calendarContextMenu"
-            )
-            .addEventListener(
-                "contextmenu",
-                event => {
-                    event.preventDefault();
-                }
-            );
+        document.getElementById("calendarContextToday").addEventListener("click", () => {
+            closeCalendarContextMenu();
+            currentMonth = new Date();
+            currentMonth.setDate(1);
+            currentMonth.setHours(0, 0, 0, 0);
+            renderGrid();
+        });
+
+        menu.addEventListener("contextmenu", event => event.preventDefault());
+
+        /* Arrow keys move between the menu's buttons. */
+        menu.addEventListener("keydown", event => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            const items = Array.from(menu.querySelectorAll(".ccm-item:not(:disabled)"));
+            if (!items.length) return;
+            event.preventDefault();
+            const index = items.indexOf(document.activeElement);
+            const step = event.key === "ArrowDown" ? 1 : -1;
+            items[(index + step + items.length) % items.length].focus();
+        });
 
         /*
-            Touch screens have no right click: pressing and holding a
-            scheduled paper opens the same menu. Android also fires its
-            own contextmenu on a long press, so only one menu opens.
+            Touch screens have no right click: pressing and holding
+            anywhere on the calendar opens the same menu. Android also
+            fires its own contextmenu on a long press, so only one opens.
         */
         (function enableCalendarLongPress() {
 
@@ -16149,26 +17196,20 @@ function generateSchedulerPage() {
                 timer = null;
             }
 
-            document.addEventListener("touchstart", event => {
+            area.addEventListener("touchstart", event => {
 
-                const entry = event.target.closest("[data-scheduled-entry]");
-
+                const target = event.target;
                 opened = false;
                 cancel();
 
-                if (!entry || event.touches.length !== 1) {
-                    return;
-                }
+                if (event.touches.length !== 1 || target.closest(".calendar-nav-arrow")) return;
 
-                start = {
-                    x: event.touches[0].clientX,
-                    y: event.touches[0].clientY
-                };
+                start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
 
                 timer = setTimeout(() => {
                     timer = null;
                     opened = true;
-                    entry.dispatchEvent(new MouseEvent("contextmenu", {
+                    target.dispatchEvent(new MouseEvent("contextmenu", {
                         bubbles: true,
                         cancelable: true,
                         clientX: start.x,
@@ -16178,14 +17219,8 @@ function generateSchedulerPage() {
 
             }, { passive: true });
 
-            document.addEventListener("touchmove", event => {
-                if (
-                    timer && start &&
-                    Math.hypot(
-                        event.touches[0].clientX - start.x,
-                        event.touches[0].clientY - start.y
-                    ) > 10
-                ) {
+            area.addEventListener("touchmove", event => {
+                if (timer && start && Math.hypot(event.touches[0].clientX - start.x, event.touches[0].clientY - start.y) > 10) {
                     cancel();
                 }
             }, { passive: true });
@@ -16197,8 +17232,8 @@ function generateSchedulerPage() {
                 }
             }, true);
 
-            /* Stop the tap that ends a long press from opening the paper. */
-            document.addEventListener("touchend", event => {
+            /* Stop the tap that ends a long press from opening the paper or day. */
+            area.addEventListener("touchend", event => {
                 cancel();
                 if (opened) {
                     event.preventDefault();
@@ -16206,50 +17241,166 @@ function generateSchedulerPage() {
                 }
             });
 
-            document.addEventListener("touchcancel", cancel);
-
+            area.addEventListener("touchcancel", cancel);
         })();
 
-        document.addEventListener(
-            "click",
-            event => {
+        document.addEventListener("click", event => {
+            if (!event.target.closest("#calendarContextMenu")) closeCalendarContextMenu();
+        });
 
-                if (
-                    !event.target.closest(
-                        "#calendarContextMenu"
-                    )
-                ) {
-                    closeCalendarContextMenu();
-                }
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeCalendarContextMenu();
+        });
 
+        window.addEventListener("resize", closeCalendarContextMenu);
+
+        window.addEventListener("scroll", event => {
+            if (!(event.target instanceof Element && event.target.closest("#calendarContextMenu"))) {
+                closeCalendarContextMenu();
             }
-        );
+        }, true);
+    }
 
-        document.addEventListener(
-            "keydown",
-            event => {
+    /* ---------------- completed papers list ---------------- */
 
-                if (
-                    event.key ===
-                    "Escape"
-                ) {
-                    closeCalendarContextMenu();
+    let completedListData = null;
+    let completedListUser = null;
+    let completedListLoading = false;
+
+    /* A completed paper only stores its code; the search index knows its subject. */
+    function completedEntryLabel(entry) {
+        const code = String(entry && entry.code || "").toLowerCase();
+        const index = typeof cashewPaperSearchIndex !== "undefined" ? cashewPaperSearchIndex : {};
+        const info = index[code];
+        return info
+            ? formatScheduledEntryLabel({ subject: info.subject, paper: info.paper, code })
+            : String(entry && entry.code || "paper");
+    }
+
+    function paperCodeFromKey(key) {
+        const parts = String(key).split("-");
+        if (parts.length < 5) return "";
+        return (parts[0] + "_" + parts[3] + "_qp_" + parts[4]).toLowerCase();
+    }
+
+    function bestScore(attempts) {
+        return attempts.reduce((best, attempt) => Math.max(best, Number(attempt.score) || 0), 0);
+    }
+
+    async function loadCompletedList() {
+
+        completedListLoading = true;
+        const userId = calendarUserId;
+
+        try {
+
+            const local = readCompletedPapers(userId);
+            const [summary, attempts] = await Promise.all([
+                CashewUserData.getProgressSummary(),
+                CashewUserData.getAllPaperAttempts()
+            ]);
+
+            const keys = Array.from(new Set(summary.completedKeys.concat(Object.keys(local))));
+            const index = typeof cashewPaperSearchIndex !== "undefined" ? cashewPaperSearchIndex : {};
+
+            completedListData = keys
+                .filter(key => summary.completedKeys.indexOf(key) !== -1)
+                .map(key => {
+                    const stored = local[key] || {};
+                    const code = String(stored.code || paperCodeFromKey(key) || key).toLowerCase();
+                    const info = index[code] || {};
+                    const completedAt = stored.completedAt ? new Date(stored.completedAt) : null;
+                    return {
+                        key,
+                        code,
+                        label: formatScheduledEntryLabel({ subject: info.subject, paper: info.paper, code }),
+                        href: info.path ? "../" + info.path : (stored.href || ""),
+                        completedAt: completedAt && !Number.isNaN(completedAt.getTime()) ? completedAt : null,
+                        attempts: attempts[key] || []
+                    };
+                })
+                .sort((a, b) => {
+                    if (a.completedAt && b.completedAt) return b.completedAt - a.completedAt;
+                    if (a.completedAt) return -1;
+                    if (b.completedAt) return 1;
+                    return a.code.localeCompare(b.code);
+                });
+
+            completedListUser = userId;
+
+        } catch (error) {
+
+            console.error("cashewpapers: unable to load completed papers", error);
+            completedListData = [];
+            completedListUser = userId;
+
+        } finally {
+
+            completedListLoading = false;
+        }
+    }
+
+    function renderCompletedList() {
+
+        const section = document.getElementById("calendarCompletedList");
+        const list = document.getElementById("calendarCompletedItems");
+        const count = document.getElementById("calendarCompletedCount");
+
+        if (activeTab !== "completed" || !calendarUserId) {
+            section.hidden = true;
+            return;
+        }
+
+        section.hidden = false;
+
+        if (completedListUser !== calendarUserId || !completedListData) {
+            count.textContent = "";
+            list.innerHTML = '<li class="calendar-completed-empty">loading your completed papers...</li>';
+            if (!completedListLoading) loadCompletedList().then(renderCompletedList);
+            return;
+        }
+
+        count.textContent = completedListData.length
+            ? completedListData.length + (completedListData.length === 1 ? " paper" : " papers")
+            : "";
+
+        if (!completedListData.length) {
+            list.innerHTML = '<li class="calendar-completed-empty">no completed papers yet. mark a paper as completed and it shows up here.</li>';
+            return;
+        }
+
+        list.innerHTML = completedListData.map(item => {
+
+            const date = item.completedAt
+                ? item.completedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }).toLowerCase()
+                : "date not recorded";
+
+            let score = "no score logged";
+
+            if (item.attempts.length) {
+                const latest = item.attempts[item.attempts.length - 1].score;
+                score = "latest " + latest + " marks";
+                if (item.attempts.length > 1) {
+                    const best = bestScore(item.attempts);
+                    if (String(best) !== String(latest)) score += " · best " + best;
+                    score += " · " + item.attempts.length + " attempts";
                 }
-
             }
-        );
 
-        window.addEventListener(
-            "resize",
-            closeCalendarContextMenu
-        );
-
-        window.addEventListener(
-            "scroll",
-            closeCalendarContextMenu,
-            true
-        );
-
+            return (
+                '<li class="calendar-completed-row">' +
+                    '<span class="calendar-completed-date">' + escapeHtml(date) + "</span>" +
+                    '<span class="calendar-completed-paper">' +
+                        '<span class="calendar-completed-name">' + escapeHtml(item.label) + "</span>" +
+                        '<span class="calendar-completed-code">' + escapeHtml(item.code) + "</span>" +
+                    "</span>" +
+                    '<span class="calendar-completed-score' + (item.attempts.length ? "" : " none") + '">' + escapeHtml(score) + "</span>" +
+                    (item.href
+                        ? '<a class="paper-button calendar-completed-open" href="' + escapeHtml(item.href) + '">open paper</a>'
+                        : "") +
+                "</li>"
+            );
+        }).join("");
     }
 
     function renderGrid() {
@@ -16393,10 +17544,7 @@ function generateSchedulerPage() {
                                             : ""
                                     ) +
                                     '>' +
-                                    escapeHtml(
-                                        entry.code ||
-                                        "paper"
-                                    ) +
+                                    escapeHtml(completedEntryLabel(entry)) +
                                     "</div>"
                                 );
 
@@ -16567,65 +17715,7 @@ function generateSchedulerPage() {
             }
         );
 
-        if (
-            !completedMode
-        ) {
-
-            grid.querySelectorAll(
-                "[data-scheduled-entry]"
-            ).forEach(
-                entryElement => {
-
-                    entryElement.addEventListener(
-                        "contextmenu",
-                        event => {
-
-                            const cell =
-                                entryElement.closest(
-                                    ".calendar-cell"
-                                );
-
-                            if (!cell) {
-                                return;
-                            }
-
-                            const entries =
-                                schedule[
-                                    cell.dataset.date
-                                ] || [];
-
-                            const entryId =
-                                entryElement.dataset
-                                    .eventId;
-
-                            const entry =
-                                entries.find(
-                                    item =>
-                                        String(
-                                            item.id
-                                        ) ===
-                                        String(
-                                            entryId
-                                        )
-                                );
-
-                            if (!entry) {
-                                return;
-                            }
-
-                            openCalendarContextMenu(
-                                event,
-                                entry,
-                                cell.dataset.date
-                            );
-
-                        }
-                    );
-
-                }
-            );
-
-        }
+        renderCompletedList();
 
     }
 
@@ -17659,6 +18749,20 @@ function generate() {
         path.join(DIST_DIR, "auth.js")
     );
 
+    /* Study profile fields */
+
+    fs.copyFileSync(
+        path.join(WEB_DIR, "profile.js"),
+        path.join(DIST_DIR, "profile.js")
+    );
+
+    /* Profile page script */
+
+    fs.copyFileSync(
+        path.join(WEB_DIR, "account.js"),
+        path.join(DIST_DIR, "account.js")
+    );
+
     /* Home page script */
 
     fs.copyFileSync(
@@ -17696,7 +18800,6 @@ function generate() {
 
     writeFile(path.join(DIST_DIR, "signup", "index.html"), generateSignupPage());
 
-    writeFile(path.join(DIST_DIR, "account", "index.html"), generateAccountPage());
 
     writeFile(
         path.join(DIST_DIR, "email-confirmed", "index.html"),
@@ -17770,12 +18873,16 @@ function generate() {
 
     const searchCatalog = writeSearchCatalog(subjects);
 
-    fs.copyFileSync(
-        path.join(__dirname, "data", "exam-timetable-june-2027.json"),
-        path.join(DIST_DIR, "data", "exam-timetable.json")
-    );
+    for (const file of ["exam-timetables.json", "countries.json"]) {
+        fs.copyFileSync(
+            path.join(__dirname, "data", file),
+            path.join(DIST_DIR, "data", file)
+        );
+    }
 
     writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects, searchCatalog));
+
+    writeFile(path.join(DIST_DIR, "account", "index.html"), generateProfilePage(subjects, searchCatalog));
 
     /* Search engine metadata, sitemap.xml and robots.txt */
 

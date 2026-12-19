@@ -150,6 +150,9 @@
 
     let signedInSubjects = null;
 
+    /* Maths components the student takes, or null to show every paper. */
+    let allowedMaths = null;
+
     /* ------------------------------------------------------------
        PREDICTIVE SEARCH
        ------------------------------------------------------------ */
@@ -544,7 +547,7 @@
             (SERIES_ORDER[b.series] - SERIES_ORDER[a.series])
         );
 
-        const papersFor = group => group.papers.filter(paper =>
+        const papersFor = group => visiblePapers(group).filter(paper =>
             kindMatches(paper.k, q.kind) &&
             (!q.component || paper.n.charAt(0) === q.component) &&
             (!q.paper || paper.n === q.paper)
@@ -622,10 +625,12 @@
 
         if (!q.kind && !q.component) {
 
-            out.push({ label: sessionLabel(group), detail: group.papers.length + " papers", href: sessionHref(group, null) });
+            const shown = visiblePapers(group);
 
-            kindsOf(group.papers).forEach(kind => {
-                const ofKind = group.papers.filter(paper => paper.k === kind);
+            out.push({ label: sessionLabel(group), detail: shown.length + " papers", href: sessionHref(group, shown) });
+
+            kindsOf(shown).forEach(kind => {
+                const ofKind = shown.filter(paper => paper.k === kind);
                 out.push({ label: sessionLabel(group) + " " + kind, detail: ofKind.length === 1 ? "1 paper" : ofKind.length + " papers", href: sessionHref(group, ofKind) });
             });
 
@@ -641,6 +646,12 @@
         }
 
         return filterPartial(out.filter(Boolean), q.partial);
+    }
+
+    /* Papers in a session the student would sit: maths only shows their papers. */
+    function visiblePapers(group) {
+        if (group.subject !== "mathematics" || !allowedMaths) return group.papers;
+        return group.papers.filter(paper => allowedMaths.indexOf(paper.n.charAt(0)) !== -1);
     }
 
     /* Keep suggestions with a word that starts with the word being typed. */
@@ -843,7 +854,7 @@
 
     function loadTimetable() {
         if (timetable) return Promise.resolve(timetable);
-        return fetch("data/exam-timetable.json")
+        return fetch("data/exam-timetables.json")
             .then(response => {
                 if (!response.ok) throw new Error("timetable " + response.status);
                 return response.json();
@@ -851,18 +862,7 @@
             .then(data => { timetable = data; return data; });
     }
 
-    /*
-        Components every candidate sits. Maths papers 2, 4, 5 and 6
-        depend on the route a school picks, so the countdown only
-        uses the papers every maths candidate sits: pure 1 (as) and
-        pure 3 (a2).
-    */
-    function isCompulsory(code, component) {
-        if (code === "9709") return component === "1" || component === "3";
-        return true;
-    }
-
-    function examName(subjectKey, code, component) {
+    function examName(subjectKey, component) {
 
         const name = subjectKey === "mathematics" ? "maths" : subjectName(subjectKey);
         const kind = (window.cashewPaperKinds && window.cashewPaperKinds[subjectKey] && window.cashewPaperKinds[subjectKey][component]) || "written";
@@ -873,54 +873,117 @@
     }
 
     const SESSION_WORDS = { AM: "morning", PM: "afternoon", EV: "evening" };
+    const SERIES_NAMES = { "03": "feb/march", "06": "may/june", "11": "oct/nov" };
 
     /*
-        One entry per exam the person sits: the possible dates,
-        across zones when their zone isn't set, and across the two
-        practical slots some zones have.
+        The series a student is working towards: the nearest May/June
+        (or Feb/March for students in India who sit it). Once this
+        year's series has passed, it's next year's.
     */
-    function upcomingExams(subjectKeys, level, zone) {
+    function mainSeries(profile) {
+        const now = new Date();
+        const month = profile.series === "march" ? 3 : 6;
+        const year = now.getMonth() + 1 > month ? now.getFullYear() + 1 : now.getFullYear();
+        return year + "-" + (month === 3 ? "03" : "06");
+    }
 
-        const codeToKey = {};
-        subjectKeys.forEach(key => {
-            if (catalogSubjects[key]) codeToKey[catalogSubjects[key].code] = key;
-        });
+    function seriesLabel(key) {
+        const parts = key.split("-");
+        return SERIES_NAMES[parts[1]] + " " + parts[0];
+    }
 
-        const zones = zone && timetable.zones[zone] ? [zone] : Object.keys(timetable.zones);
-        const wantLevel = { as: ["AS"], a2: ["AL"], both: ["AS", "AL"] }[level] || ["AS", "AL"];
+    /* Maths papers by year: pure 1 or pure 3, plus the optional papers they ticked. */
+    function mathsComponentsFor(level, profile) {
+        const ticked = profile.mathsPapers || [];
+        if (level === "as") return ["1"].concat(ticked.filter(value => ["2", "4", "5"].indexOf(value) !== -1));
+        return ["3"].concat(ticked.filter(value => ["4", "5", "6"].indexOf(value) !== -1));
+    }
+
+    /*
+        Every exam the student sits next: one entry per component,
+        with its possible dates (across zones when the zone isn't
+        known, and the two practical slots some zones have).
+    */
+    function collectExams(subjectKeys, profile) {
+
         const exams = {};
-
-        zones.forEach(z => {
-            timetable.zones[z].forEach(row => {
-
-                const subjectKey = codeToKey[row.code];
-                const component = String(row.component).charAt(0);
-
-                if (!subjectKey || wantLevel.indexOf(row.level) === -1 || !isCompulsory(row.code, component)) return;
-
-                const key = row.code + "/" + component;
-
-                if (!exams[key]) {
-                    exams[key] = { key, subjectKey, code: row.code, component, name: examName(subjectKey, row.code, component), slots: [] };
-                }
-
-                if (!exams[key].slots.some(slot => slot.date === row.date && slot.session === row.session)) {
-                    exams[key].slots.push({ date: row.date, session: row.session, zone: z });
-                }
-            });
-        });
-
+        const pending = [];
         const today = todayKey();
 
-        return Object.values(exams)
+        function addRows(seriesKey, filter, retake) {
+
+            const series = timetable.series && timetable.series[seriesKey];
+
+            if (!series) {
+                if (pending.indexOf(seriesKey) === -1) pending.push(seriesKey);
+                return;
+            }
+
+            const zones = profile.zone && series.zones[profile.zone]
+                ? [profile.zone]
+                : Object.keys(series.zones);
+
+            zones.forEach(zone => {
+                series.zones[zone].forEach(row => {
+
+                    const component = String(row.component).charAt(0);
+                    const subjectKey = filter(row, component);
+
+                    if (!subjectKey) return;
+
+                    const key = seriesKey + "/" + row.code + "/" + component;
+
+                    if (!exams[key]) {
+                        exams[key] = {
+                            key,
+                            subjectKey,
+                            component,
+                            retake,
+                            name: examName(subjectKey, component) + (retake ? " (retake)" : ""),
+                            slots: []
+                        };
+                    }
+
+                    if (!exams[key].slots.some(slot => slot.date === row.date && slot.session === row.session)) {
+                        exams[key].slots.push({ date: row.date, session: row.session });
+                    }
+                });
+            });
+        }
+
+        const codeToKey = {};
+        Object.keys(catalogSubjects).forEach(key => { codeToKey[catalogSubjects[key].code] = key; });
+
+        /* Their next main series */
+        const wantLevel = profile.level === "as" ? "AS" : "AL";
+        const mathsWanted = mathsComponentsFor(profile.level, profile);
+
+        addRows(mainSeries(profile), (row, component) => {
+            const subjectKey = codeToKey[row.code];
+            if (!subjectKey || subjectKeys.indexOf(subjectKey) === -1) return null;
+            if (subjectKey === "mathematics") return mathsWanted.indexOf(component) !== -1 ? subjectKey : null;
+            return row.level === wantLevel ? subjectKey : null;
+        }, false);
+
+        /* Retakes */
+        (profile.retakes || []).forEach(retake => {
+            addRows(retake.year + "-" + retake.series, (row, component) => {
+                const subjectKey = codeToKey[row.code];
+                return subjectKey === retake.subject && retake.components.indexOf(component) !== -1 ? subjectKey : null;
+            }, true);
+        });
+
+        const upcoming = Object.values(exams)
             .map(exam => {
-                exam.slots.sort((a, b) => a.date.localeCompare(b.date));
+                exam.slots.sort((x, y) => x.date.localeCompare(y.date));
                 exam.future = exam.slots.filter(slot => slot.date >= today);
                 exam.next = exam.future[0] || null;
                 return exam;
             })
             .filter(exam => exam.next)
-            .sort((a, b) => a.next.date.localeCompare(b.next.date) || a.name.localeCompare(b.name));
+            .sort((x, y) => x.next.date.localeCompare(y.next.date) || x.name.localeCompare(y.name));
+
+        return { upcoming, pending };
     }
 
     function renderExam() {
@@ -932,14 +995,14 @@
         panel.textContent = "";
         panel.appendChild(make("p", "cp-panel-label", "next exam"));
 
-        const level = examProfile && examProfile.level;
-        const zone = examProfile && examProfile.zone;
+        const profile = examProfile || {};
 
-        if (!level) {
-            panel.appendChild(make("p", "cp-panel-text", "tell us whether you're sitting as or a2 this may/june, and we'll count down to your first exam."));
-            const link = make("a", "cp-panel-button", "set up my exams");
-            link.href = "select-subjects/#exam-details";
-            panel.appendChild(link);
+        if (!profile.level) {
+            panel.appendChild(make("p", "cp-panel-text", "tell us which part of your a level you're studying for, and we'll count down to your next exam."));
+            const button = make("button", "cp-panel-button", "set up my exams");
+            button.type = "button";
+            button.addEventListener("click", () => showExamPrompt(true));
+            panel.appendChild(button);
             return;
         }
 
@@ -948,58 +1011,153 @@
             return;
         }
 
-        const exams = upcomingExams(signedInSubjects, level, zone);
+        const result = collectExams(signedInSubjects, profile);
+        const exams = result.upcoming;
 
         if (!exams.length) {
-            panel.appendChild(make("p", "cp-panel-text", "no more " + timetable.series + " exams for your subjects. well done for getting through them."));
-            return;
-        }
-
-        const first = exams[0];
-        const today = todayKey();
-        const days = daysBetween(today, first.next.date);
-
-        const count = make("div", "cp-exam-count");
-        count.appendChild(make("span", "cp-exam-days", days === 0 ? "today" : days === 1 ? "1" : String(days)));
-        if (days > 0) count.appendChild(make("span", "cp-exam-unit", days === 1 ? "day to go" : "days to go"));
-        panel.appendChild(count);
-
-        panel.appendChild(make("p", "cp-exam-name", first.name));
-
-        const when = longDate(first.next.date) + (first.next.session ? " · " + SESSION_WORDS[first.next.session] : " · test window");
-        panel.appendChild(make("p", "cp-panel-text", when));
-
-        const otherDates = first.future.slice(1).map(slot => shortDate(slot.date));
-
-        if (otherDates.length) {
-            const zoneSet = zone && timetable.zones[zone];
-            panel.appendChild(make("p", "cp-panel-note",
-                zoneSet
-                    ? "or " + otherDates.join(" or ") + ", your school chooses the slot"
-                    : "the date depends on your exam zone. set your zone for the exact day."
+            const main = mainSeries(profile);
+            panel.appendChild(make("p", "cp-panel-text",
+                result.pending.indexOf(main) !== -1
+                    ? "cambridge hasn't published the " + seriesLabel(main) + " timetable yet. your countdown will start as soon as it's out."
+                    : "no more exams for your subjects this series. well done for getting through them."
             ));
+        } else {
+
+            const first = exams[0];
+            const days = daysBetween(todayKey(), first.next.date);
+
+            const count = make("div", "cp-exam-count");
+            count.appendChild(make("span", "cp-exam-days", days === 0 ? "today" : String(days)));
+            if (days > 0) count.appendChild(make("span", "cp-exam-unit", days === 1 ? "day to go" : "days to go"));
+            panel.appendChild(count);
+
+            panel.appendChild(make("p", "cp-exam-name", first.name));
+            panel.appendChild(make("p", "cp-panel-text", longDate(first.next.date) + (first.next.session ? " · " + SESSION_WORDS[first.next.session] : " · test window")));
+
+            const otherDates = first.future.slice(1).map(slot => shortDate(slot.date));
+
+            if (otherDates.length) {
+                panel.appendChild(make("p", "cp-panel-note",
+                    profile.zone
+                        ? "or " + otherDates.join(" or ") + ", your school chooses the slot"
+                        : "the date depends on where you sit your exams. add your country for the exact day."
+                ));
+            }
+
+            const later = exams.slice(1, 3);
+
+            if (later.length) {
+                const listNode = make("ul", "cp-exam-later");
+                later.forEach(exam => {
+                    const item = make("li");
+                    item.appendChild(make("span", "", exam.name));
+                    item.appendChild(make("span", "cp-exam-later-date", shortDate(exam.next.date)));
+                    listNode.appendChild(item);
+                });
+                panel.appendChild(listNode);
+            }
         }
 
-        const later = exams.slice(1, 3);
-
-        if (later.length) {
-            const listNode = make("ul", "cp-exam-later");
-            later.forEach(exam => {
-                const item = make("li");
-                item.appendChild(make("span", "", exam.name));
-                item.appendChild(make("span", "cp-exam-later-date", shortDate(exam.next.date)));
-                listNode.appendChild(item);
+        result.pending
+            .filter(key => key !== mainSeries(profile))
+            .forEach(key => {
+                panel.appendChild(make("p", "cp-panel-note", "your " + seriesLabel(key) + " retakes will be added once cambridge publishes that timetable."));
             });
-            panel.appendChild(listNode);
-        }
 
         const footer = make("p", "cp-panel-note");
-        const levelWord = { as: "as", a2: "a2", both: "as + a2" }[level];
-        footer.textContent = levelWord + " · " + (zone ? "zone " + zone : "zone not set") + " · ";
-        const edit = make("a", "", "change");
-        edit.href = "select-subjects/#exam-details";
+        footer.textContent = (profile.level === "as" ? "as" : "a2") + " · " + seriesLabel(mainSeries(profile)) + " · ";
+        const edit = make("a", "", "edit");
+        edit.href = "account/#exams";
         footer.appendChild(edit);
         panel.appendChild(footer);
+    }
+
+    /* ------------------------------------------------------------
+       EXAM DETAILS POP-UP
+
+       Shown once to signed-in students who haven't told us about
+       their exams. "no thanks" stops it for good; closing it any
+       other way brings it back next visit.
+       ------------------------------------------------------------ */
+
+    function showExamPrompt(fromButton) {
+
+        if (document.getElementById("examPrompt")) return;
+
+        const modal = make("div", "cp-modal");
+        modal.id = "examPrompt";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "examPromptTitle");
+
+        const panel = make("form", "cp-modal-panel");
+        const title = make("h2", "", "set up your exam countdown");
+        title.id = "examPromptTitle";
+        panel.appendChild(title);
+        panel.appendChild(make("p", "cp-modal-text", "tell us which part of your a level you're studying for and where you sit your exams, and we'll count down to your next exam. it's optional, and you can change it any time in your profile."));
+
+        const fieldsHolder = make("div");
+        panel.appendChild(fieldsHolder);
+        const fields = CashewProfile.mountExamFields(fieldsHolder, examProfile, { required: true });
+
+        const status = make("p", "cp-form-status");
+        status.setAttribute("role", "status");
+        panel.appendChild(status);
+
+        const actions = make("div", "cp-modal-actions");
+        const skip = make("button", "cp-link-button", fromButton ? "cancel" : "no thanks, i'll skip this");
+        skip.type = "button";
+        const save = make("button", "cp-button", "save");
+        save.type = "submit";
+        actions.appendChild(skip);
+        actions.appendChild(save);
+        panel.appendChild(actions);
+        modal.appendChild(panel);
+        document.body.appendChild(modal);
+
+        const previousFocus = document.activeElement;
+
+        function close() {
+            modal.remove();
+            document.removeEventListener("keydown", onKey);
+            if (previousFocus && previousFocus.focus) previousFocus.focus();
+        }
+
+        function onKey(event) {
+            if (event.key === "Escape") close();
+        }
+
+        document.addEventListener("keydown", onKey);
+        modal.addEventListener("mousedown", event => { if (event.target === modal) close(); });
+
+        skip.addEventListener("click", async () => {
+            close();
+            if (fromButton) return;
+            try {
+                examProfile = await CashewUserData.saveStudyProfile({ promptDismissed: true });
+            } catch (error) {
+                console.error("cashewpapers: unable to save your choice", error);
+            }
+        });
+
+        panel.addEventListener("submit", async event => {
+            event.preventDefault();
+            save.disabled = true;
+            status.textContent = "saving...";
+            try {
+                examProfile = await CashewUserData.saveStudyProfile(fields.read());
+                close();
+                await loadTimetable().catch(() => {});
+                renderExam();
+            } catch (error) {
+                console.error("cashewpapers: unable to save exam details", error);
+                status.textContent = "that didn't save. please try again.";
+                save.disabled = false;
+            }
+        });
+
+        const firstInput = panel.querySelector("input, select");
+        if (firstInput) firstInput.focus();
     }
 
     function renderWeek(schedule) {
@@ -1134,9 +1292,22 @@
 
         root.querySelectorAll(".cp-card[data-code]").forEach(card => {
 
-            const total = Number(card.dataset.total) || 0;
             const prefix = card.dataset.code + "-";
-            const done = completedKeys.filter(key => key.indexOf(prefix) === 0).length;
+            const limit = card.dataset.subject === "mathematics" ? allowedMaths : null;
+            let total = Number(card.dataset.total) || 0;
+
+            /* Only the maths papers the student takes. */
+            if (limit && card.dataset.components) {
+                const perComponent = JSON.parse(card.dataset.components);
+                total = limit.reduce((sum, component) => sum + (perComponent[component] || 0), 0);
+                card.querySelector(".cp-card-count").textContent = total + " papers";
+            }
+
+            const done = completedKeys.filter(key =>
+                key.indexOf(prefix) === 0 &&
+                (!limit || limit.indexOf(key.split("-").pop().charAt(0)) !== -1)
+            ).length;
+
             const progress = card.querySelector(".cp-card-progress");
 
             if (!progress || !total) return;
@@ -1169,6 +1340,7 @@
         root.querySelectorAll(".cp-card").forEach(card => { card.hidden = false; });
         root.querySelectorAll(".cp-card-progress").forEach(node => { node.hidden = true; });
         signedInSubjects = null;
+        allowedMaths = null;
         if (examTimer) { window.clearInterval(examTimer); examTimer = null; }
     }
 
@@ -1201,7 +1373,12 @@
             grid.classList.remove("cp-loading");
 
             examProfile = CashewUserData.getExamProfile(user);
+            allowedMaths = examProfile.mathsPapers ? CashewProfile.mathsComponents(examProfile) : null;
             renderExam();
+
+            if (!examProfile.level && !examProfile.promptDismissed) {
+                showExamPrompt(false);
+            }
 
             const [summary, schedule] = await Promise.all([
                 CashewUserData.getProgressSummary().catch(error => {

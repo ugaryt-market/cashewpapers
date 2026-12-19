@@ -1,5 +1,3 @@
-const { EXAM_DETAILS_CSS, examDetailsFields } = require("./exam-details");
-
 function authPageHTML(
     title,
     body,
@@ -28,7 +26,7 @@ function authPageHTML(
 
     <link
         rel="stylesheet"
-        href="../style.css"
+        href="../style.css?v=0.1.87"
     >
 
 
@@ -57,6 +55,10 @@ function authPageHTML(
 
     <script
         src="../auth.js?v=0.1.86"
+    ></script>
+
+    <script
+        src="../profile.js?v=0.1.87"
     ></script>
 
 
@@ -162,8 +164,6 @@ function authPageHTML(
             transition: background-color 9999s ease-out 0s;
         }
 
-
-${EXAM_DETAILS_CSS}
 
         .auth-submit {
             width: 100%;
@@ -273,9 +273,11 @@ ${EXAM_DETAILS_CSS}
 
 <footer>
 
-    cashew papers · built for students
+    cashew papers · <span data-current-year>${new Date().getFullYear()}</span> · version beta 0.1.2
 
 </footer>
+
+<script>document.querySelectorAll("[data-current-year]").forEach(function (node) { node.textContent = new Date().getFullYear(); });</script>
 
 
 ${script}
@@ -529,7 +531,10 @@ function generateSignupPage() {
                     </div>
 
 
-${examDetailsFields({ required: true })}
+<div class="cp-signup-exams">
+                        <p class="cp-field-intro">we'll use this to track the countdown to your next exam.</p>
+                        <div id="signupExam"></div>
+                    </div>
 
                     <button
                         class="auth-submit"
@@ -566,6 +571,13 @@ ${examDetailsFields({ required: true })}
         `
 
         <script>
+
+        const signupExam =
+            CashewProfile.mountExamFields(
+                document.getElementById("signupExam"),
+                {},
+                { prefix: "../", required: true }
+            );
 
         document
             .getElementById("signupForm")
@@ -623,24 +635,18 @@ ${examDetailsFields({ required: true })}
 
                     try {
 
-                        const levelInput =
-                            document.querySelector(
-                                'input[name="examLevel"]:checked'
-                            );
+                        const exam =
+                            signupExam.read();
 
                         const data =
                             await signUpUser(
                                 email,
                                 password,
                                 {
-                                    exam_level:
-                                        levelInput
-                                            ? levelInput.value
-                                            : "",
-                                    exam_zone:
-                                        document
-                                            .getElementById("examZone")
-                                            .value
+                                    exam_level: exam.level,
+                                    exam_country: exam.country,
+                                    exam_zone: exam.zone,
+                                    exam_series: exam.series
                                 }
                             );
 

@@ -1,5 +1,3 @@
-const { EXAM_DETAILS_CSS, examDetailsFields } = require("./exam-details");
-
 const SUBJECT_ICON_FILES = {
     mathematics: "16.svg",
     physics: "17.svg",
@@ -36,7 +34,7 @@ function generateSubjectSelectionPage(subjects) {
                     const iconFile =
                         getSubjectIconFile(key);
 
-                    return `
+                    const card = `
 
                     <button
                         type="button"
@@ -82,6 +80,11 @@ function generateSubjectSelectionPage(subjects) {
                     </button>
 
                 `;
+
+                    /* Maths asks which optional papers are taken, inside its card. */
+                    return key === "mathematics"
+                        ? `<div class="subject-card-group" data-group="mathematics">${card}<div class="maths-panel" id="mathsPapers" hidden></div></div>`
+                        : card;
                 }
             )
             .join("");
@@ -107,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css"
+        href="../style.css?v=0.1.87"
     >
 
     <link
@@ -131,7 +134,9 @@ function generateSubjectSelectionPage(subjects) {
 
     <script src="../auth.js?v=0.1.86"></script>
 
-    <script src="../user-data.js?v=0.1.86"></script>
+    <script src="../user-data.js?v=0.1.87"></script>
+
+    <script src="../profile.js?v=0.1.87"></script>
 
     <style>
 
@@ -310,30 +315,31 @@ function generateSubjectSelectionPage(subjects) {
             text-align: center;
         }
 
-        ${EXAM_DETAILS_CSS}
+        .subject-card-group {
+            display: flex;
+            flex-direction: column;
+        }
 
-        .exam-details-card {
-            width: min(100%, 720px);
-            margin: var(--space-8) auto 0;
-            padding: var(--space-6);
-            border: 1px solid var(--border);
-            border-radius: 20px;
+        .subject-card-group .subject-card {
+            flex: 1;
+        }
+
+        .subject-card-group.open .subject-card {
+            border-bottom-width: 0;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .maths-panel {
             background: var(--card);
+            border: 2px solid var(--primary);
+            border-top: 0;
+            padding: 0 var(--space-6) var(--space-6);
+            cursor: default;
         }
 
-        .exam-details-card .exam-details {
-            margin-bottom: 0;
-        }
-
-        .exam-details-card .exam-details legend {
-            font-size: var(--font-heading);
-            color: var(--heading);
-            margin-bottom: var(--space-4);
-        }
-
-        .exam-level-option span,
-        .exam-zone-field select {
-            border-radius: 12px;
+        .maths-panel[hidden] {
+            display: none;
         }
 
         .continue-button {
@@ -417,17 +423,13 @@ function generateSubjectSelectionPage(subjects) {
         </h1>
 
         <p>
-            Select all the subjects you want to see on your Cashew Papers homepage, then tell us about your exams.
+            Select all the subjects you want to see on your Cashew Papers homepage.
         </p>
 
     </section>
 
 <div class="subject-grid">
     ${cards}
-</div>
-
-<div class="exam-details-card">
-    ${examDetailsFields()}
 </div>
 
 <div class="continue-wrapper">
@@ -458,6 +460,9 @@ function generateSubjectSelectionPage(subjects) {
 let selectedSubjects =
     new Set();
 
+let mathsPapers =
+    null;
+
 async function loadSubjects() {
 
     try {
@@ -485,23 +490,13 @@ async function loadSubjects() {
 
         updateUI();
 
-        const profile =
-            CashewUserData.getExamProfile(user);
+        mathsPapers =
+            CashewProfile.mountMathsPapers(
+                document.getElementById("mathsPapers"),
+                CashewUserData.getExamProfile(user).mathsPapers || []
+            );
 
-        document
-            .querySelectorAll('input[name="examLevel"]')
-            .forEach(input => {
-                input.checked = input.value === profile.level;
-            });
-
-        document.getElementById("examZone").value =
-            profile.zone;
-
-        if (window.location.hash === "#exam-details") {
-            document
-                .getElementById("exam-details")
-                .scrollIntoView({ block: "center" });
-        }
+        updateUI();
 
     } catch (error) {
 
@@ -533,6 +528,18 @@ function updateUI() {
             );
 
         });
+
+    const mathsGroup =
+        document.querySelector(
+            '[data-group="mathematics"]'
+        );
+
+    if (mathsGroup) {
+        const open =
+            selectedSubjects.has("mathematics");
+        mathsGroup.classList.toggle("open", open);
+        document.getElementById("mathsPapers").hidden = !open;
+    }
 
     const count =
         selectedSubjects.size;
@@ -625,19 +632,14 @@ async function saveSubjects() {
                 [...selectedSubjects]
             );
 
-        const levelInput =
-            document.querySelector(
-                'input[name="examLevel"]:checked'
-            );
-
-        await CashewUserData.saveExamProfile({
-            level:
-                levelInput
-                    ? levelInput.value
-                    : "",
-            zone:
-                document.getElementById("examZone").value
-        });
+        if (
+            mathsPapers &&
+            selectedSubjects.has("mathematics")
+        ) {
+            await CashewUserData.saveStudyProfile({
+                mathsPapers: mathsPapers.read()
+            });
+        }
 
         window.location.href =
             "../";
