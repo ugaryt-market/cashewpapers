@@ -60,10 +60,14 @@ app.use(
 );
 
 
+/*
+    Unknown addresses still show the home page, but with a 404 status so
+    search engines do not index them as duplicate copies of it.
+*/
 app.use(
     (req, res) => {
 
-        res.sendFile(
+        res.status(404).sendFile(
             path.join(
                 DIST_DIR,
                 "index.html"

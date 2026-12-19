@@ -15982,6 +15982,10 @@ function generate() {
 
     }
 
+    /* Search engine metadata, sitemap.xml and robots.txt */
+
+    require("./seo").writeSeo(DIST_DIR, subjects, SUBJECT_CATEGORIES);
+
     console.log("Cashew Papers build complete.");
 
 }
