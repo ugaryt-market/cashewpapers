@@ -1,3 +1,5 @@
+const { EXAM_DETAILS_CSS, examDetailsFields } = require("./exam-details");
+
 const SUBJECT_ICON_FILES = {
     mathematics: "16.svg",
     physics: "17.svg",
@@ -127,9 +129,9 @@ function generateSubjectSelectionPage(subjects) {
         src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
 
-    <script src="../auth.js"></script>
+    <script src="../auth.js?v=0.1.86"></script>
 
-    <script src="../user-data.js?v=0.1.84"></script>
+    <script src="../user-data.js?v=0.1.86"></script>
 
     <style>
 
@@ -308,6 +310,32 @@ function generateSubjectSelectionPage(subjects) {
             text-align: center;
         }
 
+        ${EXAM_DETAILS_CSS}
+
+        .exam-details-card {
+            width: min(100%, 720px);
+            margin: var(--space-8) auto 0;
+            padding: var(--space-6);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--card);
+        }
+
+        .exam-details-card .exam-details {
+            margin-bottom: 0;
+        }
+
+        .exam-details-card .exam-details legend {
+            font-size: var(--font-heading);
+            color: var(--heading);
+            margin-bottom: var(--space-4);
+        }
+
+        .exam-level-option span,
+        .exam-zone-field select {
+            border-radius: 12px;
+        }
+
         .continue-button {
             border: none;
             background: var(--primary);
@@ -389,13 +417,17 @@ function generateSubjectSelectionPage(subjects) {
         </h1>
 
         <p>
-            Select all the subjects you want to see on your Cashew Papers homepage.
+            Select all the subjects you want to see on your Cashew Papers homepage, then tell us about your exams.
         </p>
 
     </section>
 
 <div class="subject-grid">
     ${cards}
+</div>
+
+<div class="exam-details-card">
+    ${examDetailsFields()}
 </div>
 
 <div class="continue-wrapper">
@@ -452,6 +484,24 @@ async function loadSubjects() {
             );
 
         updateUI();
+
+        const profile =
+            CashewUserData.getExamProfile(user);
+
+        document
+            .querySelectorAll('input[name="examLevel"]')
+            .forEach(input => {
+                input.checked = input.value === profile.level;
+            });
+
+        document.getElementById("examZone").value =
+            profile.zone;
+
+        if (window.location.hash === "#exam-details") {
+            document
+                .getElementById("exam-details")
+                .scrollIntoView({ block: "center" });
+        }
 
     } catch (error) {
 
@@ -574,6 +624,20 @@ async function saveSubjects() {
             .saveSelectedSubjects(
                 [...selectedSubjects]
             );
+
+        const levelInput =
+            document.querySelector(
+                'input[name="examLevel"]:checked'
+            );
+
+        await CashewUserData.saveExamProfile({
+            level:
+                levelInput
+                    ? levelInput.value
+                    : "",
+            zone:
+                document.getElementById("examZone").value
+        });
 
         window.location.href =
             "../";

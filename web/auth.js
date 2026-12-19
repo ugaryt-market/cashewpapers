@@ -21,7 +21,8 @@ const cashewSupabase =
 
 async function signUpUser(
     email,
-    password
+    password,
+    metadata
 ) {
 
     const {
@@ -33,7 +34,9 @@ async function signUpUser(
             password,
             options: {
                 emailRedirectTo:
-                    "https://cashewpapers.com/email-confirmed/"
+                    "https://cashewpapers.com/email-confirmed/",
+                data:
+                    metadata || {}
             }
         });
 

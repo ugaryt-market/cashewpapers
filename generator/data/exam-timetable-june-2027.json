@@ -1,0 +1,1899 @@
+{
+ "series": "june 2027",
+ "version": "final timetable, version 1, november 2026",
+ "sources": {
+  "1": "https://www.cambridgeinternational.org/Images/766278-june-2027-zone-1-timetable.pdf",
+  "2": "https://www.cambridgeinternational.org/Images/766279-june-2027-zone-2-timetable.pdf",
+  "3": "https://www.cambridgeinternational.org/Images/766281-june-2027-zone-3-timetable.pdf",
+  "4": "https://www.cambridgeinternational.org/Images/766282-june-2027-zone-4-timetable.pdf",
+  "5": "https://www.cambridgeinternational.org/Images/766283-june-2027-zone-5-timetable.pdf",
+  "6": "https://www.cambridgeinternational.org/Images/766284-june-2027-zone-6-timetable.pdf"
+ },
+ "zones": {
+  "1": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "35",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "13",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "11",
+    "date": "2027-04-28",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "35",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "23",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "11",
+    "date": "2027-05-04",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "43",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "23",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "35",
+    "date": "2027-05-06",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "21",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "41",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "61",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "11",
+    "date": "2027-05-10",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "43",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "51",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "43",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "21",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "23",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "53",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "31",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "21",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "23",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "53",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "33",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "31",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "43",
+    "date": "2027-05-18",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "41",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "23",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "53",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "41",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "31",
+    "date": "2027-05-21",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "43",
+    "date": "2027-05-24",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "13",
+    "date": "2027-06-07",
+    "session": "PM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "13",
+    "date": "2027-06-08",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "13",
+    "date": "2027-06-09",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "13",
+    "date": "2027-06-10",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "33",
+    "date": "2027-06-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   }
+  ],
+  "2": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "31",
+    "date": "2027-04-27",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "11",
+    "date": "2027-04-27",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "11",
+    "date": "2027-04-28",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "31",
+    "date": "2027-04-29",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "21",
+    "date": "2027-04-29",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "11",
+    "date": "2027-05-04",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "41",
+    "date": "2027-05-05",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "21",
+    "date": "2027-05-05",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "31",
+    "date": "2027-05-06",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "21",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "41",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "61",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "41",
+    "date": "2027-05-10",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "11",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "41",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "51",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "21",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "51",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "21",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "21",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "51",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "31",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "31",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "21",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "31",
+    "date": "2027-05-14",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "32",
+    "date": "2027-05-18",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "41",
+    "date": "2027-05-18",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "21",
+    "date": "2027-05-19",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "51",
+    "date": "2027-05-19",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "41",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "32",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "41",
+    "date": "2027-05-20",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "31",
+    "date": "2027-05-21",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "41",
+    "date": "2027-05-24",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "32",
+    "date": "2027-05-27",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "11",
+    "date": "2027-06-07",
+    "session": "AM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "11",
+    "date": "2027-06-08",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "11",
+    "date": "2027-06-09",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "11",
+    "date": "2027-06-10",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "31",
+    "date": "2027-06-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   }
+  ],
+  "3": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "31",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "11",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "12",
+    "date": "2027-04-28",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "31",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "21",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "12",
+    "date": "2027-05-04",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "41",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "21",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "31",
+    "date": "2027-05-06",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "22",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "42",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "62",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "12",
+    "date": "2027-05-10",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "41",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "52",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "41",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "22",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "21",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "51",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "32",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "22",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "21",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "51",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "31",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "32",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "32",
+    "date": "2027-05-18",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "41",
+    "date": "2027-05-18",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "42",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "21",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "51",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "42",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "32",
+    "date": "2027-05-20",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "32",
+    "date": "2027-05-21",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "41",
+    "date": "2027-05-24",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "32",
+    "date": "2027-05-27",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "11",
+    "date": "2027-06-07",
+    "session": "PM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "11",
+    "date": "2027-06-08",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "11",
+    "date": "2027-06-09",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "11",
+    "date": "2027-06-10",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "31",
+    "date": "2027-06-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   }
+  ],
+  "4": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "33",
+    "date": "2027-04-27",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "12",
+    "date": "2027-04-27",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "12",
+    "date": "2027-04-28",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "33",
+    "date": "2027-04-29",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "22",
+    "date": "2027-04-29",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "12",
+    "date": "2027-05-04",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "42",
+    "date": "2027-05-05",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "22",
+    "date": "2027-05-05",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "33",
+    "date": "2027-05-06",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "22",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "42",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "62",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "42",
+    "date": "2027-05-10",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "12",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "42",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "52",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "22",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "52",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "22",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "22",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "52",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "32",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "32",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "22",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "32",
+    "date": "2027-05-14",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "34",
+    "date": "2027-05-18",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "42",
+    "date": "2027-05-18",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "22",
+    "date": "2027-05-19",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "52",
+    "date": "2027-05-19",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "42",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "34",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "42",
+    "date": "2027-05-20",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "32",
+    "date": "2027-05-21",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "42",
+    "date": "2027-05-24",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "34",
+    "date": "2027-05-27",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "12",
+    "date": "2027-06-07",
+    "session": "AM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "12",
+    "date": "2027-06-08",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "12",
+    "date": "2027-06-09",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "12",
+    "date": "2027-06-10",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "32",
+    "date": "2027-06-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   }
+  ],
+  "5": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "33",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "12",
+    "date": "2027-04-27",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "13",
+    "date": "2027-04-28",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "33",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "22",
+    "date": "2027-04-29",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "42",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "22",
+    "date": "2027-05-05",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "13",
+    "date": "2027-05-06",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "33",
+    "date": "2027-05-06",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "43",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "63",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "23",
+    "date": "2027-05-07",
+    "session": "EV",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "13",
+    "date": "2027-05-10",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "42",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "53",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "42",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "23",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "22",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "52",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "33",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "23",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "22",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "52",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "32",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "33",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "34",
+    "date": "2027-05-18",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "42",
+    "date": "2027-05-18",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "43",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "22",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "52",
+    "date": "2027-05-19",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "43",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "34",
+    "date": "2027-05-20",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "33",
+    "date": "2027-05-21",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "42",
+    "date": "2027-05-24",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "34",
+    "date": "2027-05-27",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "12",
+    "date": "2027-06-07",
+    "session": "PM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "12",
+    "date": "2027-06-08",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "12",
+    "date": "2027-06-09",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "12",
+    "date": "2027-06-10",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "32",
+    "date": "2027-06-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   }
+  ],
+  "6": [
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "35",
+    "date": "2027-04-28",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "13",
+    "date": "2027-04-28",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "13",
+    "date": "2027-04-28",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "35",
+    "date": "2027-04-30",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9990",
+    "component": "23",
+    "date": "2027-04-30",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "43",
+    "date": "2027-05-06",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "23",
+    "date": "2027-05-06",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "13",
+    "date": "2027-05-06",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "35",
+    "date": "2027-05-07",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "43",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "63",
+    "date": "2027-05-07",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "23",
+    "date": "2027-05-08",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "13",
+    "date": "2027-05-10",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "43",
+    "date": "2027-05-11",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9709",
+    "component": "53",
+    "date": "2027-05-11",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "43",
+    "date": "2027-05-12",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9609",
+    "component": "23",
+    "date": "2027-05-12",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "23",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9702",
+    "component": "53",
+    "date": "2027-05-13",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "33",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "1h 45m"
+   },
+   {
+    "level": "AS",
+    "code": "9618",
+    "component": "23",
+    "date": "2027-05-13",
+    "session": "PM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "23",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9700",
+    "component": "53",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "33",
+    "date": "2027-05-14",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9709",
+    "component": "33",
+    "date": "2027-05-14",
+    "session": "PM",
+    "duration": "1h 50m"
+   },
+   {
+    "level": "AL",
+    "code": "9990",
+    "component": "43",
+    "date": "2027-05-19",
+    "session": "AM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "43",
+    "date": "2027-05-19",
+    "session": null,
+    "duration": null
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "23",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9701",
+    "component": "53",
+    "date": "2027-05-20",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9609",
+    "component": "43",
+    "date": "2027-05-20",
+    "session": "PM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9618",
+    "component": "33",
+    "date": "2027-05-21",
+    "session": "PM",
+    "duration": "1h 30m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "43",
+    "date": "2027-05-25",
+    "session": "AM",
+    "duration": "2h"
+   },
+   {
+    "level": "AS",
+    "code": "9708",
+    "component": "13",
+    "date": "2027-06-08",
+    "session": "AM",
+    "duration": "1h"
+   },
+   {
+    "level": "AS",
+    "code": "9701",
+    "component": "13",
+    "date": "2027-06-09",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9700",
+    "component": "13",
+    "date": "2027-06-10",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AS",
+    "code": "9702",
+    "component": "13",
+    "date": "2027-06-11",
+    "session": "AM",
+    "duration": "1h 15m"
+   },
+   {
+    "level": "AL",
+    "code": "9708",
+    "component": "33",
+    "date": "2027-06-12",
+    "session": "AM",
+    "duration": "1h 15m"
+   }
+  ]
+ },
+ "note": "Cambridge International final exam timetable, June 2027 series, for the eight cashew papers syllabuses. Read from the official per-zone PDFs listed in sources (zone 3 and zone 3 UK are identical for these syllabuses). 9618 component 4 is a test-date window, so it has no session or duration."
+}

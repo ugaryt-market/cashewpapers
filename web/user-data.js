@@ -987,6 +987,105 @@
         }
     }
 
+    /*
+        Exam details (as / a2 / both, and the Cambridge exam zone)
+        live in the account's own metadata, so no extra table is
+        needed. level: "as" | "a2" | "both"; zone: "1"–"6" or "".
+    */
+    const EXAM_LEVELS = ["as", "a2", "both"];
+    const EXAM_ZONES = ["1", "2", "3", "4", "5", "6"];
+
+    function getExamProfile(user) {
+
+        const meta =
+            (user && user.user_metadata) || {};
+
+        return {
+            level:
+                EXAM_LEVELS.indexOf(meta.exam_level) !== -1
+                    ? meta.exam_level
+                    : "",
+            zone:
+                EXAM_ZONES.indexOf(String(meta.exam_zone || "")) !== -1
+                    ? String(meta.exam_zone)
+                    : ""
+        };
+    }
+
+    async function saveExamProfile(profile) {
+
+        await requireUser();
+
+        const level =
+            EXAM_LEVELS.indexOf(profile && profile.level) !== -1
+                ? profile.level
+                : "";
+
+        const zone =
+            EXAM_ZONES.indexOf(String((profile && profile.zone) || "")) !== -1
+                ? String(profile.zone)
+                : "";
+
+        const { data, error } =
+            await client.auth.updateUser({
+                data: {
+                    exam_level: level,
+                    exam_zone: zone
+                }
+            });
+
+        checkError(error, "Unable to save exam details");
+
+        return getExamProfile(data && data.user);
+    }
+
+    /*
+        Everything the home page needs in two requests: the keys of
+        every completed paper, and how many scores have been logged.
+    */
+    async function getProgressSummary() {
+
+        const user =
+            await requireUser();
+
+        const cache =
+            ensureCache(user);
+
+        const [progress, attempts] =
+            await Promise.all([
+                client
+                    .from(TABLES.progress)
+                    .select("paper_key")
+                    .eq("user_id", user.id)
+                    .eq("status", "completed")
+                    .range(0, 9999),
+                client
+                    .from(TABLES.attempts)
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", user.id)
+            ]);
+
+        checkError(progress.error, "Unable to load paper progress");
+        checkError(attempts.error, "Unable to load paper attempts");
+
+        const completedKeys =
+            (progress.data || []).map(
+                row => String(row.paper_key)
+            );
+
+        completedKeys.forEach(key => {
+            cache.progress[key] = "completed";
+        });
+
+        writeStoredCache();
+
+        return {
+            completedKeys,
+            completed: completedKeys.length,
+            attempts: attempts.count || 0
+        };
+    }
+
     window.CashewUserData = {
         getUser,
         getSelectedSubjects,
@@ -1001,7 +1100,10 @@
         getCalendarSchedule,
         addCalendarEvent,
         updateCalendarEvent,
-        deleteCalendarEvent
+        deleteCalendarEvent,
+        getExamProfile,
+        saveExamProfile,
+        getProgressSummary
     };
 
 })();

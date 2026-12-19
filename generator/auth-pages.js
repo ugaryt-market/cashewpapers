@@ -1,3 +1,5 @@
+const { EXAM_DETAILS_CSS, examDetailsFields } = require("./exam-details");
+
 function authPageHTML(
     title,
     body,
@@ -54,7 +56,7 @@ function authPageHTML(
 
 
     <script
-        src="../auth.js"
+        src="../auth.js?v=0.1.86"
     ></script>
 
 
@@ -160,6 +162,8 @@ function authPageHTML(
             transition: background-color 9999s ease-out 0s;
         }
 
+
+${EXAM_DETAILS_CSS}
 
         .auth-submit {
             width: 100%;
@@ -525,6 +529,8 @@ function generateSignupPage() {
                     </div>
 
 
+${examDetailsFields({ required: true })}
+
                     <button
                         class="auth-submit"
                         type="submit"
@@ -617,10 +623,25 @@ function generateSignupPage() {
 
                     try {
 
+                        const levelInput =
+                            document.querySelector(
+                                'input[name="examLevel"]:checked'
+                            );
+
                         const data =
                             await signUpUser(
                                 email,
-                                password
+                                password,
+                                {
+                                    exam_level:
+                                        levelInput
+                                            ? levelInput.value
+                                            : "",
+                                    exam_zone:
+                                        document
+                                            .getElementById("examZone")
+                                            .value
+                                }
                             );
 
 

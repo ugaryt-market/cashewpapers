@@ -6873,6 +6873,666 @@ a:focus-visible,
     position: relative;
     overflow: hidden;
 }
+/* ---------------- HOME ---------------- */
+
+.cp-home {
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding-bottom: var(--space-12);
+    text-transform: lowercase;
+}
+
+/* The home page has its own, bigger search. */
+body:has(.cp-home) .nav-inner .paper-search {
+    display: none;
+}
+
+.cp-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-8) 0 var(--space-8);
+}
+
+.cp-hero-logo {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    margin-bottom: var(--space-6);
+}
+
+.cp-hero-logo img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: cpLogoFloat 6s ease-in-out infinite;
+}
+
+.cp-hero-glow {
+    position: absolute;
+    inset: -34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 150, 79, 0.42), rgba(255, 150, 79, 0) 65%);
+    animation: cpLogoGlow 6s ease-in-out infinite;
+}
+
+@keyframes cpLogoFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes cpLogoGlow {
+    0%, 100% { opacity: 0.4; transform: scale(0.92); }
+    50% { opacity: 0.75; transform: scale(1.06); }
+}
+
+.cp-hero h1 {
+    font-size: clamp(34px, 3.4vw, 54px) !important;
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.12;
+    min-height: 1.12em;
+    margin: 0;
+}
+
+.cp-hero .typing-cursor {
+    color: var(--primary);
+    display: inline-block;
+    margin-left: var(--space-1);
+    animation: typingCursor 0.8s steps(1, end) infinite;
+}
+
+.cp-hero-sub {
+    max-width: 700px;
+    margin-top: var(--space-4);
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+/* ---- search ---- */
+
+.cp-search {
+    position: relative;
+    width: min(100%, 700px);
+    margin-top: var(--space-8);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: 62px;
+    padding: 0 var(--space-3) 0 var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cp-search:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(255, 150, 79, 0.16);
+}
+
+.cp-search-icon {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.cp-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--heading);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 17px;
+    text-transform: lowercase;
+}
+
+.cp-search input::placeholder {
+    color: var(--muted);
+}
+
+.cp-search-key {
+    flex-shrink: 0;
+    min-width: 30px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    text-align: center;
+}
+
+.cp-search.has-text .cp-search-key {
+    visibility: hidden;
+}
+
+.cp-search-list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: min(420px, 60vh);
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    text-align: left;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface-raised);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.cp-search-option {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px var(--space-3);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.cp-search-option.is-active {
+    background: var(--card);
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.cp-search-label {
+    color: var(--heading);
+    font-size: var(--font-body);
+}
+
+.cp-search-option.is-active .cp-search-label {
+    color: var(--primary);
+}
+
+.cp-search-detail {
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+}
+
+.cp-search-empty {
+    padding: var(--space-3);
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-search-hint {
+    max-width: 700px;
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+/* ---- dashboard (signed in) ---- */
+
+.cp-dashboard {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.cp-dashboard[hidden],
+.cp-resume[hidden] {
+    display: none;
+}
+
+.cp-panel {
+    min-width: 0;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.cp-panel-label {
+    color: var(--muted);
+    font-size: var(--font-small);
+    margin-bottom: var(--space-1);
+}
+
+.cp-panel-text {
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.cp-panel-note {
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-panel-note a,
+.cp-panel-link,
+.cp-subjects-head a {
+    color: var(--primary);
+}
+
+.cp-panel-link {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--font-small);
+}
+
+.cp-panel-button {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: 12px;
+    background: var(--primary);
+    color: var(--button-text);
+    text-decoration: none;
+}
+
+.cp-exam-count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+.cp-exam-days {
+    color: var(--primary);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cp-exam-unit {
+    color: var(--muted);
+}
+
+.cp-exam-name {
+    color: var(--heading);
+    font-size: 20px;
+}
+
+.cp-exam-later,
+.cp-week-list {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.cp-exam-later li,
+.cp-week-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-size: var(--font-small);
+}
+
+.cp-exam-later-date,
+.cp-week-day {
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+.cp-week-list li {
+    justify-content: flex-start;
+}
+
+.cp-week-day {
+    width: 72px;
+}
+
+.cp-week-paper {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--heading);
+    font-family: "JetBrains Mono", monospace;
+}
+
+a.cp-week-paper:hover {
+    color: var(--primary);
+}
+
+.cp-numbers {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+.cp-number {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.cp-number-value {
+    min-width: 2.2ch;
+    color: var(--primary);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.cp-number-label {
+    color: var(--muted);
+}
+
+/* ---- pick up where you left off ---- */
+
+.cp-resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-bottom: var(--space-8);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface-raised);
+}
+
+.cp-resume-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cp-resume-text {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.cp-resume-label,
+.cp-resume-meta {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-resume-title {
+    margin: 2px 0;
+    color: var(--heading);
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.cp-resume-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--space-6);
+    border-radius: 14px;
+    background: var(--primary);
+    color: var(--button-text);
+    text-decoration: none;
+}
+
+.cp-resume-button:hover {
+    filter: brightness(1.06);
+}
+
+/* ---- subjects ---- */
+
+.cp-dashboard:not([hidden]) + .cp-resume[hidden] + .cp-subjects {
+    margin-top: var(--space-8);
+}
+
+.cp-subjects-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.cp-subjects-head h2 {
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+.cp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    position: relative;
+}
+
+.cp-grid.cp-loading .cp-card {
+    visibility: hidden;
+}
+
+.cp-grid.cp-loading::before {
+    content: "loading subjects...";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+}
+
+.cp-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cp-card[hidden] {
+    display: none;
+}
+
+.cp-card:hover,
+.cp-card:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 14px 40px rgba(255, 150, 79, 0.16);
+}
+
+.cp-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.cp-card .card-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.cp-card .card-icon-image {
+    width: 40px;
+    height: 40px;
+}
+
+.cp-card-count {
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.cp-card-name {
+    color: var(--heading);
+    font-size: 21px;
+    line-height: 1.25;
+}
+
+.cp-card-code {
+    color: var(--muted);
+    font-size: var(--font-small);
+}
+
+.cp-card-progress {
+    margin-top: var(--space-4);
+}
+
+.cp-card-progress[hidden] {
+    display: none;
+}
+
+.cp-card-progress-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cp-card-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-raised);
+    overflow: hidden;
+}
+
+.cp-card-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--primary);
+    transition: width 0.8s ease;
+}
+
+/* The site squares every corner except cards, panels and controls. */
+.cp-search,
+.cp-search-list,
+.cp-resume,
+.cp-resume-icon {
+    border-radius: var(--radius-card) !important;
+}
+
+.cp-search-option,
+.cp-search-key,
+.cp-panel-button,
+.cp-resume-button {
+    border-radius: var(--radius-control) !important;
+}
+
+.cp-card-bar,
+.cp-card-bar span {
+    border-radius: 3px !important;
+}
+
+@media (max-width: 1024px) {
+    .cp-dashboard {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .cp-panel-exam {
+        grid-column: 1 / -1;
+    }
+
+    .cp-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .cp-hero {
+        padding-top: var(--space-4);
+    }
+
+    .cp-hero-logo {
+        width: 88px;
+        height: 88px;
+        margin-bottom: var(--space-4);
+    }
+
+    .cp-hero-sub {
+        font-size: var(--font-body);
+    }
+
+    .cp-search {
+        height: 56px;
+        padding-left: var(--space-4);
+    }
+
+    .cp-search input {
+        font-size: 16px;
+    }
+
+    .cp-search-key {
+        display: none;
+    }
+
+    .cp-dashboard,
+    .cp-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cp-panel,
+    .cp-card {
+        padding: var(--space-4);
+    }
+
+    .cp-resume {
+        padding: var(--space-4);
+    }
+
+    .cp-resume-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .cp-card:hover,
+    .cp-card:focus-visible {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cp-hero-logo img,
+    .cp-hero-glow,
+    .cp-hero .typing-cursor {
+        animation: none;
+    }
+
+    .cp-card,
+    .cp-card-bar span {
+        transition: none;
+    }
+
+    .cp-card:hover,
+    .cp-card:focus-visible {
+        transform: none;
+    }
+}
 
 `;
 
@@ -6905,7 +7565,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.85">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.86">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -6920,9 +7580,9 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="${prefix}auth.js?v=0.1.84"></script>
+    <script src="${prefix}auth.js?v=0.1.86"></script>
 
-    <script src="${prefix}user-data.js?v=0.1.84"></script>
+    <script src="${prefix}user-data.js?v=0.1.86"></script>
 
     <script src="${prefix}search.js?v=0.1.84"></script>
 
@@ -8544,34 +9204,62 @@ async function togglePaperStatus(button) {
    PAGE GENERATORS
    ============================================================ */
 
-function generateHome(subjects) {
+function generateHome(subjects, searchCatalog) {
+
+    /* Question papers per subject, for the cards and progress bars. */
+    const paperTotals = {};
+
+    for (const session of searchCatalog.sessions) {
+        paperTotals[session.s] = (paperTotals[session.s] || 0) + session.papers.length;
+    }
 
     const cards = Object.entries(subjects)
-        .map(([key, subject]) => `
+        .map(([key, subject]) => {
 
-            <a class="subject-card" data-subject="${key}" href="${key}/">
+            const total = paperTotals[key] || 0;
+            const name = String(subject.name).toLowerCase();
 
-                <div class="card-icon">
-                    ${
-                        getSubjectIconFile(key)
-                            ? `
-                                <img
-                                    class="card-icon-image"
-                                    src="${assetPath(getSubjectIconFile(key), 0)}"
-                                    alt=""
-                                >
-                            `
-                            : subject.icon
-                    }
+            return `
+
+            <a
+                class="cp-card"
+                data-subject="${key}"
+                data-code="${subject.code}"
+                data-name="${name}"
+                data-total="${total}"
+                href="${key}/"
+            >
+
+                <div class="cp-card-top">
+
+                    <div class="card-icon">
+                        ${
+                            getSubjectIconFile(key)
+                                ? `<img class="card-icon-image" src="${assetPath(getSubjectIconFile(key), 0)}" alt="">`
+                                : subject.icon
+                        }
+                    </div>
+
+                    <span class="cp-card-count">${total} papers</span>
+
                 </div>
 
-                <h2>${subject.name}</h2>
+                <span class="cp-card-name">${name}</span>
 
-                <div class="muted">Cambridge ${subject.code}</div>
+                <span class="cp-card-code">cambridge ${subject.code}</span>
+
+                <div class="cp-card-progress" hidden>
+                    <div class="cp-card-progress-row">
+                        <span>completed</span>
+                        <span class="cp-card-progress-count"></span>
+                    </div>
+                    <div class="cp-card-bar"><span></span></div>
+                </div>
 
             </a>
 
-        `)
+        `;
+        })
         .join("");
 
     return documentHTML(
@@ -8579,241 +9267,104 @@ function generateHome(subjects) {
 
         `
 
-            <div class="home-page">
+            <div class="cp-home">
 
-                <div class="home-scalable">
+                <section class="cp-hero">
 
-            <section class="hero">
+                    <div class="cp-hero-logo" aria-hidden="true">
+                        <div class="cp-hero-glow"></div>
+                        <img src="${assetPath("favicon.svg", 0)}" alt="">
+                    </div>
 
-                <h1 aria-label="your study prompt for today.">
-                    <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
-                </h1>
+                    <h1 aria-label="your study prompt for today.">
+                        <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
+                    </h1>
 
-                <p>organized like a study tool, not a filing cabinet.</p>
+                    <p class="cp-hero-sub">organized like a study tool, not a filing cabinet. all the papers, with none of the mess.</p>
 
-                <p>all the papers, with none of the mess.</p>
+                    <div class="cp-search" id="homeSearch" role="search">
 
-            </section>
+                        <label class="search-visually-hidden" for="homeSearchInput">search papers</label>
 
-            <div class="subject-grid subjects-loading">
+                        <svg class="cp-search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M20 20l-4-4"></path>
+                        </svg>
 
-                ${cards}
+                        <input
+                            id="homeSearchInput"
+                            type="text"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="homeSearchList"
+                            aria-describedby="homeSearchHint"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="try physics june 2024"
+                        >
 
-            </div>
+                        <kbd class="cp-search-key" aria-hidden="true">/</kbd>
 
-                </div>
+                        <ul class="cp-search-list" id="homeSearchList" role="listbox" aria-label="suggestions" hidden></ul>
+
+                        <span class="search-visually-hidden" id="homeSearchStatus" role="status" aria-live="polite"></span>
+
+                    </div>
+
+                    <p class="cp-search-hint" id="homeSearchHint">search by subject, series, year, paper type or code, like economics may june 2024 mcq or 9709_s23_qp_12</p>
+
+                </section>
+
+                <section class="cp-dashboard" id="homeDashboard" aria-label="your dashboard" hidden>
+
+                    <article class="cp-panel cp-panel-exam" id="homeExam"></article>
+
+                    <article class="cp-panel" id="homeWeek"></article>
+
+                    <article class="cp-panel" id="homeNumbers"></article>
+
+                </section>
+
+                <section class="cp-resume" id="homeResume" aria-label="pick up where you left off" hidden>
+
+                    <div class="cp-resume-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M6 3h9l3 3v15H6z"></path>
+                            <path d="M9 11h6M9 15h4"></path>
+                        </svg>
+                    </div>
+
+                    <div class="cp-resume-text">
+                        <p class="cp-resume-label">pick up where you left off</p>
+                        <p class="cp-resume-title"></p>
+                        <p class="cp-resume-meta"></p>
+                    </div>
+
+                    <a class="cp-resume-button" href="viewer/">resume paper</a>
+
+                </section>
+
+                <section class="cp-subjects" aria-labelledby="homeSubjectsTitle">
+
+                    <div class="cp-subjects-head">
+                        <h2 id="homeSubjectsTitle">subjects</h2>
+                        <a id="homeEditSubjects" href="select-subjects/" hidden>edit subjects</a>
+                    </div>
+
+                    <div class="cp-grid cp-loading">
+                        ${cards}
+                    </div>
+
+                </section>
 
             </div>
 
             <script>
+window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
+            </script>
 
-const heroTyping = document.getElementById("heroTyping");
-const heroCursor = document.querySelector(".typing-cursor");
-const studyPrompts = [
-    "what are we working on today?",
-    "ready to make some progress?",
-    "one paper at a time. let's go.",
-    "let's turn plans into progress.",
-    "a little practice goes a long way.",
-    "your next breakthrough starts here.",
-    "time to get those papers done.",
-    "what shall we tackle first?",
-    "small steps. solid progress.",
-    "let's make this study session count.",
-    "another day, another chance to improve.",
-    "pick a paper and get started.",
-    "your future self will thank you.",
-    "focus up. you've got this.",
-    "let's get into the books.",
-    "today is a good day to learn something.",
-    "find your focus and begin.",
-    "progress starts with the first question.",
-    "make every practice session count.",
-    "let's build some exam confidence.",
-    "what topic are we conquering today?",
-    "time to put your knowledge to work.",
-    "start where you are. keep moving.",
-    "a fresh session, a fresh start.",
-    "let's get one step closer to your goals.",
-    "your next study win is waiting.",
-    "take a breath, then take on a paper.",
-    "let's make revision feel rewarding.",
-    "ready when you are. let's begin.",
-    "show those past papers what you've got.",
-    "today's effort builds tomorrow's confidence.",
-    "choose a subject and find your rhythm.",
-    "keep curious. keep practising.",
-    "let's make this time count.",
-    "every question is a chance to improve.",
-    "settle in. it's study time.",
-    "what are we figuring out today?",
-    "make room for a little progress.",
-    "let's get those ideas flowing.",
-    "one focused session can change a lot.",
-    "bring your curiosity. we'll take it from there.",
-    "you've got goals. let's work towards them.",
-    "turn a spare moment into a study win.",
-    "start with one question. build from there.",
-    "ready to sharpen your skills?",
-    "let's make learning happen.",
-    "your study space is ready.",
-    "keep going. every paper teaches you something.",
-    "what will you learn today?",
-    "let's make today a productive one."
-];
-
-const heroText =
-    studyPrompts[
-        Math.floor(
-            Math.random() *
-            studyPrompts.length
-        )
-    ];
-
-if (heroTyping) {
-
-    let heroIndex = 0;
-
-    function typeHeroText() {
-
-        heroTyping.textContent = heroText.slice(0, heroIndex);
-
-        heroIndex += 1;
-
-        if (heroIndex <= heroText.length) {
-            window.setTimeout(typeHeroText, 55);
-        } else if (heroCursor) {
-            window.setTimeout(() => {
-                heroCursor.style.display = "none";
-            }, 650);
-        }
-
-    }
-
-    typeHeroText();
-}
-
-/* -------------------------------------------------------------
-   HOMEPAGE CONTENT-AWARE SCALING
-   ------------------------------------------------------------- */
-
-function updateHomeScale() {
-
-    const page = document.querySelector(".home-page");
-    const scalable = document.querySelector(".home-scalable");
-
-    if (!page || !scalable) {
-        return;
-    }
-
-    const main = page.closest("main");
-
-    if (!main) {
-        return;
-    }
-
-    /*
-       Measure the natural composition before applying a transform.
-       This makes the calculation independent of previous resizes.
-    */
-    scalable.style.transform = "none";
-
-    const contentHeight = scalable.scrollHeight;
-    const contentWidth = scalable.scrollWidth;
-
-    const availableHeight = Math.max(1, main.clientHeight - 18);
-    const availableWidth = Math.max(1, main.clientWidth - 24);
-
-    /*
-       Use almost all of the available space, while leaving a
-       small visual margin. Keep sensible lower/upper bounds.
-    */
-    const heightScale = (availableHeight * 0.99) / Math.max(1, contentHeight);
-    const widthScale = (availableWidth * 0.98) / Math.max(1, contentWidth);
-
-    const scale = Math.max(0.90, Math.min(1.40, heightScale, widthScale));
-
-    scalable.style.setProperty("--home-scale", scale.toFixed(4));
-    scalable.style.transform = "scale(" + scale.toFixed(4) + ")";
-}
-
-function scheduleHomeScale() {
-    window.requestAnimationFrame(updateHomeScale);
-}
-
-scheduleHomeScale();
-
-window.addEventListener("resize", scheduleHomeScale);
-window.addEventListener("orientationchange", scheduleHomeScale);
-window.addEventListener("load", scheduleHomeScale);
-
-async function applySubjectFilter() {
-
-    const subjectGrid =
-        document.querySelector(
-            ".subject-grid"
-        );
-
-    if (!subjectGrid) {
-        return;
-    }
-
-    try {
-
-        const user =
-            typeof getCurrentUser ===
-            "function"
-                ? await getCurrentUser()
-                : null;
-
-        if (!user) {
-            return;
-        }
-
-        const selectedSubjects =
-            await CashewUserData
-                .getSelectedSubjects();
-
-        document
-            .querySelectorAll(
-                ".subject-card[data-subject]"
-            )
-            .forEach(card => {
-
-                const subject =
-                    card.dataset
-                        .subject;
-
-                card.style.display =
-                    selectedSubjects
-                        .includes(subject)
-                        ? ""
-                        : "none";
-
-            });
-
-    } catch (error) {
-
-        console.error(
-            "cashewpapers: unable to load selected subjects",
-            error
-        );
-
-    } finally {
-
-        subjectGrid.classList.remove(
-            "subjects-loading"
-        );
-
-        scheduleHomeScale();
-
-    }
-
-}
-
-applySubjectFilter();
-
-</script>
+            <script src="home.js?v=0.1.86"></script>
 
         `,
 
@@ -11627,6 +12178,107 @@ const paperDisplayCode =
    SESSION PAGE
    ============================================================ */
 
+/* ============================================================
+   HOME PAGE SEARCH CATALOG
+
+   Every session page records its papers here while it is being
+   generated. The home page search reads the result from
+   data/search-catalog.json to suggest subjects, series, paper
+   types and single papers, and to link straight to a session
+   page or to a paper in the viewer.
+   ============================================================ */
+
+const HOME_SEARCH_SESSIONS = [];
+
+/*
+    What kind of paper a component is, from its paper number
+    (the first digit of e.g. "12"). These are the words the
+    search understands: "economics may june 2024 mcq".
+*/
+const PAPER_KINDS = {
+    mathematics: { 1: "pure 1", 2: "pure 2", 3: "pure 3", 4: "mechanics", 5: "probability & statistics 1", 6: "probability & statistics 2" },
+    physics: { 1: "mcq", 2: "written", 3: "practical", 4: "written", 5: "practical" },
+    chemistry: { 1: "mcq", 2: "written", 3: "practical", 4: "written", 5: "practical" },
+    biology: { 1: "mcq", 2: "written", 3: "practical", 4: "written", 5: "practical" },
+    economics: { 1: "mcq", 2: "written", 3: "mcq", 4: "written" },
+    "computer-science": { 1: "theory", 2: "programming", 3: "theory", 4: "programming" }
+};
+
+function paperKind(subjectKey, paperNumber) {
+
+    const component = String(paperNumber || "").charAt(0);
+
+    return (PAPER_KINDS[subjectKey] && PAPER_KINDS[subjectKey][component]) || "written";
+}
+
+function recordSearchSession(subjectKey, subject, categoryKey, year, session, papers) {
+
+    const slug = sessionSlug(session.sessionCode);
+    const sessionPath = `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/`;
+
+    /*
+        Only the viewer's parameters are stored; home.js rebuilds the
+        viewer link from them in the same order as paperViewerHref.
+    */
+    HOME_SEARCH_SESSIONS.push({
+        s: subjectKey,
+        y: Number(year),
+        se: session.sessionCode.charAt(0).toLowerCase(),
+        p: sessionPath,
+        l: sessionName(session.sessionCode, year).replace(" / ", "/"),
+        g: session.gradeBoundary || "",
+        papers: papers
+            .filter(paper => paper.question)
+            .map(paper => {
+                const entry = {
+                    n: String(paper.paper),
+                    code: String(paper.code || "").toLowerCase(),
+                    k: paperKind(subjectKey, paper.paper),
+                    q: paper.question
+                };
+                const insertFile = paper.insert || sharedPaperInsertHref(subjectKey, paper, "");
+                if (paper.markScheme) entry.m = paper.markScheme;
+                if (paper.sourceFile) entry.f = paper.sourceFile;
+                if (insertFile) entry.i = insertFile;
+                return entry;
+            })
+    });
+}
+
+function writeSearchCatalog(subjects) {
+
+    /* Shorten the shared start of every PDF address to "~". */
+    const base = String(pdfStorage.loadManifest().baseUrl || "").replace(/\/?$/, "/");
+    const shorten = value => (typeof value === "string" && value.indexOf(base) === 0 ? "~" + value.slice(base.length) : value);
+
+    for (const session of HOME_SEARCH_SESSIONS) {
+        session.g = shorten(session.g);
+        for (const paper of session.papers) {
+            for (const field of ["q", "m", "f", "i"]) {
+                if (paper[field]) paper[field] = shorten(paper[field]);
+            }
+        }
+    }
+
+    const catalog = {
+        base,
+        subjects: Object.fromEntries(
+            Object.entries(subjects).map(([key, subject]) => [
+                key,
+                { name: String(subject.name).toLowerCase(), code: String(subject.code) }
+            ])
+        ),
+        sessions: HOME_SEARCH_SESSIONS
+    };
+
+    writeFile(
+        path.join(DIST_DIR, "data", "search-catalog.json"),
+        JSON.stringify(catalog)
+    );
+
+    return catalog;
+}
+
 function generateSessionPage(
     subjectKey,
     subject,
@@ -11696,6 +12348,8 @@ function generateSessionPage(
                     }
                 )
         );
+
+    recordSearchSession(subjectKey, subject, categoryKey, year, session, papers);
 
     const cards =
         papers
@@ -12223,6 +12877,55 @@ function generatePdfReaderPage() {
 
     const returnLabelParam =
         params.get("returnLabel");
+
+    /*
+        Remember the last question paper opened, for the home page's
+        "pick up where you left off" card. Stored on this device,
+        per account.
+    */
+    (async function rememberLastPaper() {
+
+        try {
+
+            if (!fileParam || questionPaperParam || typeof getCurrentUser !== "function") {
+                return;
+            }
+
+            const name = decodeURIComponent(String(fileParam).split("/").pop() || "");
+            const match = name.match(/^(\\d{4})_([msw]\\d{2})_qp_(\\d{2})\\.pdf$/i);
+
+            if (!match) {
+                return;
+            }
+
+            const user = await getCurrentUser();
+
+            if (!user) {
+                return;
+            }
+
+            const parts = String(returnToParam || "").split("/").filter(Boolean);
+            const category = parts.length >= 4 ? parts[1] : "";
+            const year = "20" + match[2].slice(1);
+
+            window.localStorage.setItem(
+                "cashewpapers:last-paper:" + user.id,
+                JSON.stringify({
+                    code: name.replace(/\\.pdf$/i, "").toLowerCase(),
+                    label: String(returnLabelParam || "").toLowerCase(),
+                    paperKey: [match[1], category, year, match[2].toLowerCase(), match[3]].join("-"),
+                    href: "viewer/" + window.location.search,
+                    openedAt: new Date().toISOString()
+                })
+            );
+
+        } catch (error) {
+
+            console.warn("cashewpapers: unable to remember the last paper", error);
+
+        }
+
+    })();
 
     const frame =
         document.getElementById(
@@ -16956,6 +17659,13 @@ function generate() {
         path.join(DIST_DIR, "auth.js")
     );
 
+    /* Home page script */
+
+    fs.copyFileSync(
+        path.join(WEB_DIR, "home.js"),
+        path.join(DIST_DIR, "home.js")
+    );
+
     /* Account data layer */
 
     fs.copyFileSync(
@@ -16963,9 +17673,8 @@ function generate() {
         path.join(DIST_DIR, "user-data.js")
     );
 
-    /* Home */
-
-    writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects));
+    /* Home: written at the end, once every session page has been
+       added to the search catalog. */
 
     /* New-user guide */
 
@@ -17056,6 +17765,17 @@ function generate() {
         }
 
     }
+
+    /* Home, with its search catalog and the exam timetable */
+
+    const searchCatalog = writeSearchCatalog(subjects);
+
+    fs.copyFileSync(
+        path.join(__dirname, "data", "exam-timetable-june-2027.json"),
+        path.join(DIST_DIR, "data", "exam-timetable.json")
+    );
+
+    writeFile(path.join(DIST_DIR, "index.html"), generateHome(subjects, searchCatalog));
 
     /* Search engine metadata, sitemap.xml and robots.txt */
 
