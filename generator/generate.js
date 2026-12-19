@@ -8531,6 +8531,199 @@ a.cp-week-paper:hover {
     margin: 0;
 }
 
+/* ---- sign up prompts for visitors ---- */
+
+.cp-teaser {
+    position: relative;
+    border-color: rgba(255, 150, 79, 0.35);
+    background:
+        linear-gradient(165deg, rgba(255, 150, 79, 0.09), rgba(255, 150, 79, 0) 55%),
+        var(--card);
+}
+
+.cp-teaser-preview {
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+    filter: blur(3px);
+    opacity: 0.5;
+    user-select: none;
+    pointer-events: none;
+}
+
+.cp-teaser-week li {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    color: var(--text);
+}
+
+.cp-teaser-week li span {
+    width: 34px;
+    color: var(--muted);
+}
+
+.cp-teaser-title {
+    color: var(--heading);
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+.cp-teaser .cp-panel-button {
+    margin-top: auto;
+}
+
+.cp-teaser .cp-panel-note + .cp-panel-button {
+    margin-top: var(--space-2);
+}
+
+#homeSubjectsTeaser {
+    font-size: var(--font-small);
+}
+
+.cp-signup-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid rgba(255, 150, 79, 0.45);
+    border-radius: var(--radius-card) !important;
+    background:
+        linear-gradient(120deg, rgba(255, 150, 79, 0.12), rgba(255, 150, 79, 0.02) 70%),
+        var(--card);
+    text-transform: lowercase;
+}
+
+.cp-signup-banner[hidden] {
+    display: none;
+}
+
+.cp-signup-banner-text {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.cp-signup-banner-text p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-signup-banner-text .cp-signup-banner-title {
+    margin-bottom: var(--space-1);
+    color: var(--heading);
+    font-size: 18px;
+}
+
+.cp-signup-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.cp-signup-banner-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-control) !important;
+    background: var(--primary);
+    color: var(--button-text) !important;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.cp-signup-banner-button:hover {
+    filter: brightness(1.06);
+}
+
+.cp-signup-banner-login {
+    color: var(--text);
+    font-size: var(--font-small);
+}
+
+.nav-signup-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control) !important;
+    background: var(--primary);
+    color: var(--button-text) !important;
+    font-size: var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-signup-button[hidden] {
+    display: none;
+}
+
+.nav-signup-button:hover {
+    filter: brightness(1.06);
+}
+
+.paper-progress:has(.paper-login-notice) {
+    flex-wrap: wrap;
+}
+
+.paper-login-notice {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 420px;
+    line-height: 1.5;
+}
+
+.paper-login-notice a {
+    color: var(--primary) !important;
+}
+
+@media (max-width: 700px) {
+    .cp-signup-banner {
+        padding: var(--space-4);
+    }
+
+    /* Short on phones, so the subjects stay close to the top. */
+    .cp-teaser .cp-teaser-preview,
+    .cp-teaser .cp-panel-note {
+        display: none;
+    }
+
+    .cp-teaser {
+        padding: var(--space-4) var(--space-6);
+    }
+
+    .cp-teaser .cp-panel-button {
+        margin-top: var(--space-1);
+    }
+
+    .nav-signup-button {
+        min-height: 36px;
+        padding: 0 var(--space-3);
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Room for the sign up button on phones. */
+    .nav-actions.has-signup .nav-guide-link {
+        display: none;
+    }
+
+    .cp-signup-banner-actions {
+        width: 100%;
+    }
+
+    .cp-signup-banner-button {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
 /* ---- pick up where you left off ---- */
 
 .cp-resume {
@@ -8592,7 +8785,7 @@ a.cp-week-paper:hover {
 
 /* ---- subjects ---- */
 
-.cp-dashboard:not([hidden]) + .cp-resume[hidden] + .cp-subjects {
+.cp-dashboard:not([hidden]) ~ .cp-resume[hidden] + .cp-subjects {
     margin-top: var(--space-8);
 }
 
@@ -8861,7 +9054,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.88">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.89">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -8876,13 +9069,13 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="${prefix}auth.js?v=0.1.86"></script>
+    <script src="${prefix}auth.js?v=0.1.89"></script>
 
-    <script src="${prefix}user-data.js?v=0.1.88"></script>
+    <script src="${prefix}user-data.js?v=0.1.89"></script>
 
-    <script src="${prefix}profile.js?v=0.1.88"></script>
+    <script src="${prefix}profile.js?v=0.1.89"></script>
 
-    <script src="${prefix}search.js?v=0.1.88"></script>
+    <script src="${prefix}search.js?v=0.1.89"></script>
 
     ${cashewPdfClientScript()}
 
@@ -8966,6 +9159,15 @@ function documentHTML(title, body, depth = 0) {
             </a>
 
             <a
+                id="navSignup"
+                href="${prefix}signup/"
+                class="nav-signup-button"
+                hidden
+            >
+                sign up
+            </a>
+
+            <a
                 id="authNav"
                 href="${prefix}login/"
                 class="nav-profile-button"
@@ -9020,6 +9222,23 @@ async function updateAuthNavigation() {
     }
 
     const user = await getCurrentUser();
+
+    /* Sign up prompts only make sense to students without an account. */
+    const navSignup = document.getElementById("navSignup");
+
+    if (navSignup) {
+        navSignup.hidden = !!user;
+        const actions = navSignup.closest(".nav-actions");
+        if (actions) actions.classList.toggle("has-signup", !user);
+    }
+
+    document.querySelectorAll("[data-signup-teaser]").forEach(node => {
+        node.hidden = !!user;
+    });
+
+    document.querySelectorAll("[data-auth-link]").forEach(link => {
+        link.href = "${prefix}" + link.dataset.authLink + "/";
+    });
 
     if (user) {
 
@@ -9563,8 +9782,35 @@ function clearLoginNotice(progress) {
     }
 }
 
-function showLoginRequired() {
-    window.location.href = "${prefix}login/";
+function showLoginRequired(anchor) {
+
+    const progress =
+        anchor && anchor.closest
+            ? anchor.closest(".paper-progress")
+            : null;
+
+    if (!progress) {
+        window.location.href = "${prefix}signup/";
+        return;
+    }
+
+    clearLoginNotice(progress);
+
+    const notice = document.createElement("p");
+    notice.className = "paper-login-notice";
+    notice.setAttribute("role", "status");
+
+    const signup = document.createElement("a");
+    signup.href = "${prefix}signup/";
+    signup.textContent = "sign up free";
+
+    const login = document.createElement("a");
+    login.href = "${prefix}login/";
+    login.textContent = "log in";
+
+    notice.append("sign up to tick off papers and log your scores. ", signup, " or ", login, ".");
+
+    progress.appendChild(notice);
 }
 
 function renderPaperStatus(
@@ -9876,7 +10122,7 @@ function createAttemptHistoryRow(progress, key, attempt, index) {
 
         const currentUser = await getCurrentUser();
         if (!currentUser) {
-            showLoginRequired();
+            showLoginRequired(removeButton);
             return;
         }
 
@@ -10003,7 +10249,7 @@ function openAttemptForm(progress, key) {
 
         const user = await getCurrentUser();
         if (!user) {
-            showLoginRequired();
+            showLoginRequired(form);
             return;
         }
 
@@ -10103,7 +10349,7 @@ async function updateOverviewProgressCard(card, user) {
         }
         if (label) {
             label.textContent =
-                "log in to track your progress";
+                "sign up to track your progress";
         }
         return;
     }
@@ -10168,7 +10414,7 @@ async function initializeOverviewProgress() {
 
             if (label) {
                 label.textContent =
-                    "log in to track your progress";
+                    "sign up to track your progress";
                 label.classList.remove(
                     "account-progress-pending"
                 );
@@ -10412,7 +10658,7 @@ async function togglePaperStatus(button) {
         await getCurrentUser();
 
     if (!user) {
-        showLoginRequired();
+        showLoginRequired(button);
         return;
     }
 
@@ -10686,6 +10932,42 @@ function generateHome(subjects, searchCatalog) {
 
                 </section>
 
+                <section class="cp-dashboard cp-teasers" id="homeTeasers" aria-label="what you get with a free account" hidden>
+
+                    <article class="cp-panel cp-teaser cp-panel-exam">
+                        <p class="cp-panel-label">next exam</p>
+                        <div class="cp-teaser-preview" aria-hidden="true">
+                            <div class="cp-exam-count"><span class="cp-exam-days">38</span><span class="cp-exam-unit">days</span></div>
+                            <p class="cp-exam-name">physics · paper 4</p>
+                        </div>
+                        <p class="cp-teaser-title">sign up to count down to your next exam</p>
+                        <p class="cp-panel-note">tell us where you sit your exams and we'll find the dates for you.</p>
+                        <a class="cp-panel-button" href="signup/">sign up free</a>
+                    </article>
+
+                    <article class="cp-panel cp-teaser">
+                        <p class="cp-panel-label">your week</p>
+                        <ul class="cp-teaser-preview cp-teaser-week" aria-hidden="true">
+                            <li><span>mon</span>9702 paper 2</li>
+                            <li><span>wed</span>9709 pure 1</li>
+                            <li><span>sat</span>9700 paper 4</li>
+                        </ul>
+                        <p class="cp-teaser-title">sign up to plan papers on your own calendar</p>
+                        <a class="cp-panel-button" href="signup/">sign up free</a>
+                    </article>
+
+                    <article class="cp-panel cp-teaser">
+                        <p class="cp-panel-label">your numbers</p>
+                        <div class="cp-teaser-preview cp-numbers" aria-hidden="true">
+                            <div class="cp-number"><span class="cp-number-value">24</span><span class="cp-number-label">papers completed</span></div>
+                            <div class="cp-number"><span class="cp-number-value">3</span><span class="cp-number-label">planned this week</span></div>
+                        </div>
+                        <p class="cp-teaser-title">sign up to track every paper and score</p>
+                        <a class="cp-panel-button" href="signup/">sign up free</a>
+                    </article>
+
+                </section>
+
                 <section class="cp-resume" id="homeResume" aria-label="pick up where you left off" hidden>
 
                     <div class="cp-resume-icon" aria-hidden="true">
@@ -10710,6 +10992,7 @@ function generateHome(subjects, searchCatalog) {
                     <div class="cp-subjects-head">
                         <h2 id="homeSubjectsTitle">subjects</h2>
                         <a id="homeEditSubjects" href="account/#subjects" hidden>edit subjects</a>
+                        <a id="homeSubjectsTeaser" href="signup/" hidden>sign up to only see your subjects</a>
                     </div>
 
                     <div class="cp-grid cp-loading">
@@ -10724,7 +11007,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.90"></script>
+            <script src="home.js?v=0.1.91"></script>
 
         `,
 
@@ -10841,7 +11124,7 @@ window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
 window.cashewSubjectComponents = ${JSON.stringify(components)};
             </script>
 
-            <script src="../account.js?v=0.1.88"></script>
+            <script src="../account.js?v=0.1.89"></script>
         `,
         1
     );
@@ -12599,6 +12882,26 @@ function generateSubjectPage(subjectKey, data) {
    BREADCRUMBS
    ============================================================ */
 
+/*
+    A sign up prompt for students without an account. Hidden until the
+    shared script knows nobody is signed in, so members never see it.
+*/
+function signupTeaserHTML(title, text) {
+
+    return `
+            <aside class="cp-signup-banner" data-signup-teaser hidden>
+                <div class="cp-signup-banner-text">
+                    <p class="cp-signup-banner-title">${title}</p>
+                    <p>${text}</p>
+                </div>
+                <div class="cp-signup-banner-actions">
+                    <a class="cp-signup-banner-button" data-auth-link="signup" href="#">sign up free</a>
+                    <a class="cp-signup-banner-login" data-auth-link="login" href="#">log in</a>
+                </div>
+            </aside>
+    `;
+}
+
 function breadcrumbHTML(items) {
 
     return `
@@ -14194,6 +14497,11 @@ const paperDisplayCode =
                 </p>
 
             </div>
+
+            ${signupTeaserHTML(
+                "sign up to track your past papers",
+                "tick off papers as you finish them, log your scores and plan the rest on your own calendar. it's free."
+            )}
 
             <div class="paper-list">
 
@@ -16387,6 +16695,11 @@ function generateSchedulerPage() {
                 </p>
             </div>
 
+            ${signupTeaserHTML(
+                "sign up to plan your papers",
+                "your calendar is saved to your account, so you can schedule papers before your exams and see every paper you've completed."
+            )}
+
             <div
                 id="schedulingBanner"
                 class="calendar-scheduling-banner"
@@ -16991,7 +17304,7 @@ function generateSchedulerPage() {
         if (!calendarUserId) {
 
             note.textContent =
-                "log in to see your completed papers.";
+                "sign up to keep a record of every paper you complete.";
 
             return;
         }
@@ -17178,9 +17491,15 @@ function generateSchedulerPage() {
         });
 
         if (!seen && !schedulingActive) {
-            intro.hidden = false;
-            const button = intro.querySelector(".calendar-intro-ok");
-            if (button) button.focus();
+            /* The tip is about papers on your calendar, so it waits for an account. */
+            Promise.resolve(typeof getCurrentUser === "function" ? getCurrentUser() : null)
+                .catch(() => null)
+                .then(user => {
+                    if (!user) return;
+                    intro.hidden = false;
+                    const button = intro.querySelector(".calendar-intro-ok");
+                    if (button) button.focus();
+                });
         }
     }
 

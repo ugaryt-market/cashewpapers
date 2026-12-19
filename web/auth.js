@@ -65,6 +65,28 @@ async function signUpUser(
 }
 
 
+/*
+    Sends the verification email again, for students who can't
+    find the first one.
+*/
+async function resendSignupEmail(email) {
+
+    const { error } =
+        await cashewSupabase.auth.resend({
+            type: "signup",
+            email,
+            options: {
+                emailRedirectTo:
+                    "https://cashewpapers.com/email-confirmed/"
+            }
+        });
+
+    if (error) {
+        throw error;
+    }
+}
+
+
 async function signInUser(
     email,
     password

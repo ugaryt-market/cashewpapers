@@ -110,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.88"
+        href="../style.css?v=0.1.89"
     >
 
     <link
@@ -132,11 +132,11 @@ function generateSubjectSelectionPage(subjects) {
         src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
 
-    <script src="../auth.js?v=0.1.86"></script>
+    <script src="../auth.js?v=0.1.89"></script>
 
-    <script src="../user-data.js?v=0.1.88"></script>
+    <script src="../user-data.js?v=0.1.89"></script>
 
-    <script src="../profile.js?v=0.1.88"></script>
+    <script src="../profile.js?v=0.1.89"></script>
 
     <style>
 
@@ -310,6 +310,55 @@ function generateSubjectSelectionPage(subjects) {
             color: #333438;
         }
 
+        .setup-step {
+            margin-bottom: var(--space-12);
+        }
+
+        .setup-step-head {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .setup-step-number {
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50% !important;
+            background: var(--primary);
+            color: #333438;
+            font-size: 16px;
+            transform: translateY(-2px);
+        }
+
+        .setup-step-head h2 {
+            color: var(--heading);
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        .setup-step-head p {
+            margin-top: var(--space-1);
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .setup-exams {
+            max-width: 720px;
+            padding: var(--space-6);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card) !important;
+        }
+
+        .setup-exams.needs-answer {
+            border-color: var(--primary);
+        }
+
         .continue-wrapper {
             margin-top: var(--space-8);
             text-align: center;
@@ -419,18 +468,44 @@ function generateSubjectSelectionPage(subjects) {
     <section class="hero">
 
         <h1>
-            What subjects are you studying?
+            Set up your study profile
         </h1>
 
         <p>
-            Select all the subjects you want to see on your Cashew Papers homepage.
+            Two quick steps, then you're in.
         </p>
 
     </section>
 
-<div class="subject-grid">
-    ${cards}
-</div>
+<section class="setup-step" aria-labelledby="stepExamsTitle">
+
+    <div class="setup-step-head">
+        <span class="setup-step-number" aria-hidden="true">1</span>
+        <div>
+            <h2 id="stepExamsTitle">your exams</h2>
+            <p>we use this to count down to your next exam and to show the right papers.</p>
+        </div>
+    </div>
+
+    <div class="setup-exams" id="setupExams"></div>
+
+</section>
+
+<section class="setup-step" aria-labelledby="stepSubjectsTitle">
+
+    <div class="setup-step-head">
+        <span class="setup-step-number" aria-hidden="true">2</span>
+        <div>
+            <h2 id="stepSubjectsTitle">your subjects</h2>
+            <p>select all the subjects you want to see on your cashew papers homepage.</p>
+        </div>
+    </div>
+
+    <div class="subject-grid">
+        ${cards}
+    </div>
+
+</section>
 
 <div class="continue-wrapper">
 
@@ -463,6 +538,20 @@ let selectedSubjects =
 let mathsPapers =
     null;
 
+let examFields =
+    null;
+
+function examAnswers() {
+
+    if (!examFields) return null;
+
+    const exam = examFields.read();
+
+    if (!exam.level || !exam.country || !exam.zone) return null;
+
+    return exam;
+}
+
 async function loadSubjects() {
 
     try {
@@ -493,11 +582,37 @@ async function loadSubjects() {
         const studyProfile =
             CashewUserData.getExamProfile(user);
 
+        if (!examFields) {
+
+            const examBox =
+                document.getElementById("setupExams");
+
+            examFields =
+                CashewProfile.mountExamFields(
+                    examBox,
+                    studyProfile,
+                    { prefix: "../", required: true }
+                );
+
+            examBox.addEventListener("change", () => {
+
+                examBox.classList.remove("needs-answer");
+
+                const level = examFields.read().level;
+
+                if (mathsPapers && level && mathsPapers.setLevel) {
+                    mathsPapers.setLevel(level);
+                }
+
+                updateUI();
+            });
+        }
+
         mathsPapers =
             CashewProfile.mountMathsPapers(
                 document.getElementById("mathsPapers"),
                 studyProfile.mathsPapers || [],
-                { level: studyProfile.level }
+                { level: (examFields && examFields.read().level) || studyProfile.level }
             );
 
         updateUI();
@@ -626,6 +741,24 @@ async function saveSubjects() {
             "continueButton"
         );
 
+    const exam =
+        examAnswers();
+
+    if (!exam) {
+
+        const examBox =
+            document.getElementById("setupExams");
+
+        examBox.classList.add("needs-answer");
+
+        examBox.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        document.getElementById("selectionCount").textContent =
+            "answer the questions in step 1 first.";
+
+        return;
+    }
+
     continueButton.disabled =
         true;
 
@@ -636,14 +769,21 @@ async function saveSubjects() {
                 [...selectedSubjects]
             );
 
+        const profileChanges = {
+            level: exam.level,
+            country: exam.country,
+            zone: exam.zone,
+            series: exam.series
+        };
+
         if (
             mathsPapers &&
             selectedSubjects.has("mathematics")
         ) {
-            await CashewUserData.saveStudyProfile({
-                mathsPapers: mathsPapers.read()
-            });
+            profileChanges.mathsPapers = mathsPapers.read();
         }
+
+        await CashewUserData.saveStudyProfile(profileChanges);
 
         window.location.href =
             "../";

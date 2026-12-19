@@ -1657,12 +1657,21 @@
         catalog = { subjects: catalogSubjects, sessions: [], byCode: {} };
     }
 
+    /* "sign up to..." cards in place of the dashboard for visitors. */
+    function setTeasers(show) {
+        const teasers = document.getElementById("homeTeasers");
+        const subjectsTeaser = document.getElementById("homeSubjectsTeaser");
+        if (teasers) teasers.hidden = !show;
+        if (subjectsTeaser) subjectsTeaser.hidden = !show;
+    }
+
     function showSignedOut() {
         root.classList.remove("is-signed-in");
         document.getElementById("homeDashboard").hidden = true;
         document.getElementById("homeResume").hidden = true;
         document.getElementById("homeEditSubjects").hidden = true;
         document.getElementById("homeSubjectsTitle").textContent = "subjects";
+        setTeasers(true);
         root.querySelectorAll(".cp-card").forEach(card => { card.hidden = false; });
         root.querySelectorAll(".cp-card-progress").forEach(node => { node.hidden = true; });
         signedInSubjects = null;
@@ -1692,6 +1701,7 @@
             });
 
             root.classList.add("is-signed-in");
+            setTeasers(false);
             document.getElementById("homeSubjectsTitle").textContent = "your subjects";
             document.getElementById("homeEditSubjects").hidden = false;
             document.getElementById("homeDashboard").hidden = false;
