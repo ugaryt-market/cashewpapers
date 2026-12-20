@@ -8700,12 +8700,57 @@ body:has(.pdf-v2) main {
     white-space: nowrap;
 }
 
-#nativePdfQuestionPaper { order: 0; }
-#nativePdfMarkScheme { order: 3; }
+#nativePdfQuestionPaperItem { order: 0; }
+#nativePdfMarkSchemeItem { order: 3; }
 
-a.pdf-switch-option:hover {
-    color: var(--heading);
+/* A switch option plus its small "open in a new tab" arrow. */
+.pdf-switch-item {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px !important;
+}
+
+.pdf-switch-item[hidden] {
+    display: none !important;
+}
+
+.pdf-switch-item:hover {
     background: rgba(255, 255, 255, 0.05);
+}
+
+.pdf-switch-item:hover .pdf-switch-option {
+    color: var(--heading);
+}
+
+.pdf-newtab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0 4px 0 -10px;
+    border-radius: 999px !important;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.pdf-switch:hover .pdf-newtab,
+.pdf-newtab:focus-visible {
+    opacity: 1;
+}
+
+.pdf-newtab:hover {
+    background: rgba(255, 150, 79, 0.16);
+    color: var(--primary);
+}
+
+/* Phones can't hover, so the arrow is always there. */
+@media (hover: none) {
+    .pdf-newtab {
+        opacity: 1;
+    }
 }
 
 .pdf-switch-option.is-current {
@@ -8800,6 +8845,12 @@ a.pdf-switch-option:hover {
         height: 28px;
         padding: 0 9px;
         font-size: 13px;
+    }
+
+    .pdf-newtab {
+        width: 22px;
+        height: 22px;
+        margin: 0 3px 0 -6px;
     }
 
     .pdf-v2 .pdf-back,
@@ -9368,7 +9419,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.93">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.94">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -14850,11 +14901,17 @@ function generatePdfReaderPage() {
 
                     <div class="pdf-switch" id="nativePdfSwitch" role="group" aria-label="document">
 
-                        <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#" target="_blank" rel="noopener noreferrer" title="opens in a new tab">question paper</a>
+                        <span class="pdf-switch-item" id="nativePdfQuestionPaperItem">
+                            <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#">question paper</a>
+                            <a class="pdf-newtab" id="nativePdfQuestionPaperNewTab" href="#" target="_blank" rel="noopener noreferrer" title="open question paper in a new tab" aria-label="open question paper in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+                        </span>
 
                         <span class="pdf-switch-option is-current" id="nativePdfCurrent" aria-current="page">question paper</span>
 
-                        <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#" target="_blank" rel="noopener noreferrer" title="opens in a new tab">mark scheme</a>
+                        <span class="pdf-switch-item" id="nativePdfMarkSchemeItem">
+                            <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#">mark scheme</a>
+                            <a class="pdf-newtab" id="nativePdfMarkSchemeNewTab" href="#" target="_blank" rel="noopener noreferrer" title="open mark scheme in a new tab" aria-label="open mark scheme in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+                        </span>
 
                     </div>
 
@@ -15142,6 +15199,7 @@ function generatePdfReaderPage() {
         if (markSchemeButton) {
             markSchemeButton.style.display =
                 "none";
+            markSchemeButton.parentElement.hidden = true;
         }
 
     }
@@ -15151,6 +15209,7 @@ function generatePdfReaderPage() {
     if (questionPaperButton) {
         questionPaperButton.style.display =
             "none";
+        questionPaperButton.parentElement.hidden = true;
     }
 
 }
@@ -15312,6 +15371,7 @@ if (
 
         markSchemeButton.href =
             preserveViewerReturnContext(markSchemeUrl);
+        document.getElementById("nativePdfMarkSchemeNewTab").href = markSchemeButton.href;
 
     } catch (error) {
 
@@ -15373,6 +15433,7 @@ if (questionPaperButton) {
 
             questionPaperButton.href =
                 preserveViewerReturnContext(questionPaperTarget);
+            document.getElementById("nativePdfQuestionPaperNewTab").href = questionPaperButton.href;
 
             questionPaperButton.style.display =
                 "inline-flex";
