@@ -14854,7 +14854,7 @@ function generatePdfReaderPage() {
 
                         <span class="pdf-switch-option is-current" id="nativePdfCurrent" aria-current="page">question paper</span>
 
-                        <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#">mark scheme</a>
+                        <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#" target="_blank" rel="noopener noreferrer" title="opens in a new tab">mark scheme</a>
 
                     </div>
 
