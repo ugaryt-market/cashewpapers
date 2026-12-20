@@ -14850,7 +14850,7 @@ function generatePdfReaderPage() {
 
                     <div class="pdf-switch" id="nativePdfSwitch" role="group" aria-label="document">
 
-                        <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#">question paper</a>
+                        <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#" target="_blank" rel="noopener noreferrer" title="opens in a new tab">question paper</a>
 
                         <span class="pdf-switch-option is-current" id="nativePdfCurrent" aria-current="page">question paper</span>
 
@@ -15020,6 +15020,19 @@ function generatePdfReaderPage() {
         document.getElementById(
             "nativePdfFullscreen"
         );
+
+    /*
+        Browsers ignore "fit to width" hints unevenly (Chrome shows the
+        whole page, small). An exact zoom works everywhere: the frame's
+        width over an A4 page's width (794px at 100%), less room for
+        the scrollbar and margins.
+    */
+    function fitWidthHash() {
+        const width = frame ? frame.clientWidth : 0;
+        if (!width) return "#page=1&view=FitH";
+        const zoom = Math.max(50, Math.min(250, Math.floor(((width - 48) / 794) * 100)));
+        return "#page=1&zoom=" + zoom;
+    }
 
     /* The paper's code and what kind of document is showing. */
     (function labelDocument() {
@@ -15206,7 +15219,7 @@ function generatePdfReaderPage() {
                 .loadIntoFrame(
                     frame,
                     questionPaperUrl,
-                    "#page=1&view=FitH&zoom=page-width"
+                    fitWidthHash()
                 )
                 .then(displayedUrl => {
                     if (fullscreen) {
