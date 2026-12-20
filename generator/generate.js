@@ -8567,24 +8567,6 @@ a.cp-week-paper:hover {
     margin: 0;
 }
 
-.calendar-cell.is-flash {
-    animation: calendarTodayFlash 1.5s ease;
-}
-
-@keyframes calendarTodayFlash {
-    0%, 60% {
-        box-shadow: 0 0 0 2px var(--primary), 0 0 24px rgba(255, 150, 79, 0.45);
-        background: rgba(255, 150, 79, 0.16);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .calendar-cell.is-flash {
-        animation: none;
-        outline: 2px solid var(--primary);
-    }
-}
-
 /* ---- search bar at the top of every page ---- */
 
 .nav-search .nav-search-icon {
@@ -9137,7 +9119,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.91">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.92">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -16910,12 +16892,6 @@ function generateSchedulerPage() {
 
                 </div>
 
-                <div class="ccm-group">
-                    <button type="button" class="ccm-item" id="calendarContextToday" role="menuitem">
-                        <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>go to today</span>
-                    </button>
-                </div>
-
                 <div class="ccm-group ccm-schedule-only">
                     <button type="button" class="ccm-item ccm-danger" id="calendarContextDelete" role="menuitem">
                         <svg class="ccm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/></svg><span>remove from calendar</span>
@@ -17784,26 +17760,6 @@ function generateSchedulerPage() {
         document.getElementById("calendarContextColours").addEventListener("click", event => {
             const button = event.target.closest("[data-color]");
             if (button && !button.disabled) setContextEntryColor(button.dataset.color);
-        });
-
-        document.getElementById("calendarContextToday").addEventListener("click", () => {
-            closeCalendarContextMenu();
-            currentMonth = new Date();
-            currentMonth.setDate(1);
-            currentMonth.setHours(0, 0, 0, 0);
-            renderGrid();
-
-            /* Even when this month is already showing, point out today. */
-            const todayCell = document.querySelector("#calendarGrid .calendar-cell.today:not(.outside)") ||
-                document.querySelector(".calendar-cell.today:not(.outside)");
-
-            if (todayCell) {
-                todayCell.scrollIntoView({ behavior: "smooth", block: "center" });
-                todayCell.classList.remove("is-flash");
-                void todayCell.offsetWidth;
-                todayCell.classList.add("is-flash");
-                window.setTimeout(() => todayCell.classList.remove("is-flash"), 1600);
-            }
         });
 
         menu.addEventListener("contextmenu", event => event.preventDefault());

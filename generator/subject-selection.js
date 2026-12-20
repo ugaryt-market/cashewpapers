@@ -110,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.91"
+        href="../style.css?v=0.1.92"
     >
 
     <link
