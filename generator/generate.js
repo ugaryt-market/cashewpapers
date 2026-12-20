@@ -8567,6 +8567,255 @@ a.cp-week-paper:hover {
     margin: 0;
 }
 
+/* ============================================================
+   PDF VIEWER: the paper fills the screen under one slim toolbar
+   ============================================================ */
+
+body:has(.pdf-v2) {
+    height: 100dvh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+body:has(.pdf-v2) > nav {
+    flex: none;
+}
+
+body:has(.pdf-v2) main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: stretch !important;
+    margin: 0 !important;
+    padding: var(--space-3) var(--space-4) var(--space-4) !important;
+    overflow: hidden !important;
+}
+
+.native-pdf-page.pdf-v2 {
+    width: min(1180px, 100%) !important;
+    height: 100%;
+    min-height: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card) !important;
+    background: var(--card);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.pdf-v2 .native-pdf-window {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ---- toolbar ---- */
+
+.pdf-bar {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    padding: 8px 10px;
+    text-transform: lowercase;
+}
+
+.pdf-bar-start,
+.pdf-bar-end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.pdf-bar-end {
+    justify-content: flex-end;
+}
+
+.pdf-v2 .pdf-back,
+.pdf-v2 .pdf-back.native-pdf-return-ready {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-control) !important;
+    background: var(--surface-raised) !important;
+    color: var(--text) !important;
+    font-size: var(--font-small);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pdf-v2 .pdf-back:hover {
+    border-color: var(--muted) !important;
+    color: var(--heading) !important;
+}
+
+.pdf-code {
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 6px;
+    color: var(--muted);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdf-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 999px !important;
+    background: #26272a;
+}
+
+.pdf-switch-option {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px !important;
+    color: var(--muted);
+    font-size: var(--font-small);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#nativePdfQuestionPaper { order: 0; }
+#nativePdfMarkScheme { order: 3; }
+
+a.pdf-switch-option:hover {
+    color: var(--heading);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.pdf-switch-option.is-current {
+    background: var(--primary);
+    color: var(--button-text);
+}
+
+.pdf-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control) !important;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-small);
+    text-decoration: none;
+    text-transform: lowercase;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pdf-tool svg {
+    color: var(--primary);
+    flex: none;
+}
+
+.pdf-tool:hover,
+.pdf-tool[aria-expanded="true"] {
+    border-color: var(--border);
+    background: var(--surface-raised);
+    color: var(--heading);
+}
+
+.pdf-tool-icon {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    border-color: var(--border);
+}
+
+/* ---- grade boundaries, inside the card ---- */
+
+.pdf-v2 .native-pdf-grade-boundaries-panel {
+    flex: none;
+    margin: 0 10px 10px !important;
+}
+
+@media (max-width: 1000px) {
+    .pdf-code {
+        display: none;
+    }
+}
+
+@media (max-width: 820px) {
+    body:has(.pdf-v2) main {
+        padding: var(--space-2) !important;
+    }
+
+    .pdf-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 6px;
+    }
+
+    .pdf-bar-end {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .pdf-bar-end::-webkit-scrollbar {
+        display: none;
+    }
+
+    .pdf-bar-end .pdf-tool-icon {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .pdf-bar {
+        column-gap: 6px;
+        padding: 6px;
+    }
+
+    .pdf-switch-option {
+        height: 28px;
+        padding: 0 9px;
+        font-size: 13px;
+    }
+
+    .pdf-v2 .pdf-back,
+    .pdf-v2 .pdf-back.native-pdf-return-ready {
+        min-width: 0;
+        flex: 0 1 auto;
+        padding: 0 8px 0 4px;
+        font-size: 13px;
+    }
+
+    .pdf-back-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
 /* ---- search bar at the top of every page ---- */
 
 .nav-search .nav-search-icon {
@@ -9119,7 +9368,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.92">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.93">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -14584,81 +14833,55 @@ function generatePdfReaderPage() {
     return documentHTML(
         "PDF Viewer",
         `
-            <div class="native-pdf-page">
+            <div class="native-pdf-page pdf-v2">
 
-                <div class="native-pdf-controls">
+                <div class="pdf-bar">
 
-                    <a
-                        class="native-pdf-return native-pdf-toolbar-emphasis"
-                        id="nativePdfReturn"
-                        href="#"
-                    >
-                        ← return to paper
-                    </a>
+                    <div class="pdf-bar-start">
 
-                    <div class="native-pdf-control-actions">
-
-                        <a
-                            class="native-pdf-source-file"
-                            id="nativePdfSourceFile"
-                            href="#"
-                            download
-                        >
-                            download sourcefile
+                        <a class="pdf-back" id="nativePdfReturn" href="#">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+                            <span class="pdf-back-text">back</span>
                         </a>
 
-                        <button
-                            type="button"
-                            class="native-pdf-mark"
-                            id="nativePdfMark"
-                        >
-                            mark paper
-                        </button>
+                        <span class="pdf-code" id="nativePdfCode"></span>
 
-                       <a
-    class="native-pdf-mark-scheme"
-    id="nativePdfMarkScheme"
-    href="#"
-    target="_blank"
-    rel="noopener noreferrer"
->
-    mark scheme
-</a>
+                    </div>
 
-<a
-    class="native-pdf-mark-scheme"
-    id="nativePdfQuestionPaper"
-    href="#"
->
-    question paper
-</a>
+                    <div class="pdf-switch" id="nativePdfSwitch" role="group" aria-label="document">
 
-                        <a
-                            class="native-pdf-mark-scheme"
-                            id="nativePdfInsert"
-                            href="#"
-                        >
-                            insert
+                        <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#">question paper</a>
+
+                        <span class="pdf-switch-option is-current" id="nativePdfCurrent" aria-current="page">question paper</span>
+
+                        <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#">mark scheme</a>
+
+                    </div>
+
+                    <div class="pdf-bar-end">
+
+                        <a class="pdf-tool" id="nativePdfInsert" href="#">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>
+                            <span>insert</span>
                         </a>
 
-                        <button
-                            type="button"
-                            class="native-pdf-grade-boundaries"
-                            id="nativePdfGradeBoundaries"
-                            aria-controls="nativePdfGradeBoundariesPanel"
-                            aria-expanded="false"
-                        >
-                            grade boundaries
+                        <a class="pdf-tool" id="nativePdfSourceFile" href="#" download>
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+                            <span>source files</span>
+                        </a>
+
+                        <button type="button" class="pdf-tool" id="nativePdfMark">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l4 4 10-10"/></svg>
+                            <span>mark paper</span>
                         </button>
 
-                        <a
-                            class="native-pdf-fullscreen native-pdf-toolbar-emphasis"
-                            id="nativePdfFullscreen"
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            go to fullscreen ↗
+                        <button type="button" class="pdf-tool" id="nativePdfGradeBoundaries" aria-controls="nativePdfGradeBoundariesPanel" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+                            <span>grade boundaries</span>
+                        </button>
+
+                        <a class="pdf-tool pdf-tool-icon" id="nativePdfFullscreen" href="#" target="_blank" rel="noopener noreferrer" aria-label="open the pdf in a new tab" title="open the pdf in a new tab">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
                         </a>
 
                     </div>
@@ -14797,6 +15020,31 @@ function generatePdfReaderPage() {
         document.getElementById(
             "nativePdfFullscreen"
         );
+
+    /* The paper's code and what kind of document is showing. */
+    (function labelDocument() {
+
+        const name = decodeURIComponent(String(fileParam || "").split("/").pop() || "").replace(/\.(pdf)$/i, "");
+        const code = document.getElementById("nativePdfCode");
+        const current = document.getElementById("nativePdfCurrent");
+
+        if (code) code.textContent = name.toLowerCase();
+
+        let kind = "pdf";
+        if (/_qp_/i.test(name)) kind = "question paper";
+        else if (/_ms_/i.test(name)) kind = "mark scheme";
+        else if (/_in_|insert/i.test(name)) kind = "insert";
+        else if (/_gt$/i.test(name)) kind = "grade thresholds";
+        else if (/_er$/i.test(name)) kind = "examiner report";
+
+        if (current) {
+            current.textContent = kind;
+            /* Mark schemes sit to the right of the question paper. */
+            current.style.order = kind === "mark scheme" ? "2" : "1";
+        }
+
+        if (name) document.title = name.toLowerCase() + " · cashew papers";
+    })();
 
     const pdfPage =
         document.querySelector(
@@ -14958,7 +15206,7 @@ function generatePdfReaderPage() {
                 .loadIntoFrame(
                     frame,
                     questionPaperUrl,
-                    "#zoom=page-fit&page=1"
+                    "#page=1&view=FitH&zoom=page-width"
                 )
                 .then(displayedUrl => {
                     if (fullscreen) {
@@ -14980,8 +15228,12 @@ function generatePdfReaderPage() {
                 .replace(/^October\\/November/i, "oct/nov")
                 .toLowerCase();
 
-            returnButton.textContent =
-                "← back to " + seriesLabel;
+            const backText = returnButton.querySelector(".pdf-back-text");
+            if (backText) {
+                backText.textContent = seriesLabel;
+            } else {
+                returnButton.textContent = "← back to " + seriesLabel;
+            }
             returnButton.setAttribute(
                 "aria-label",
                 "back to " + seriesLabel

@@ -26,7 +26,7 @@ function authPageHTML(
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.92"
+        href="../style.css?v=0.1.93"
     >
 
 
