@@ -1791,7 +1791,13 @@ function highlightSearchTargetAfterLoad() {
     */
     window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-            highlightPaper(code);
+            /*
+                Once the paper is highlighted, drop ?search= and
+                #paper-... so the address bar shows the plain page.
+            */
+            if (highlightPaper(code) && window.history.replaceState) {
+                window.history.replaceState(window.history.state, "", window.location.pathname);
+            }
         });
     });
 
@@ -9492,7 +9498,7 @@ function documentPageHTML(title, body, prefix, depth) {
 
     <script src="${prefix}search.js?v=0.1.91"></script>
 
-    <script src="${prefix}smart-search.js?v=0.1.91"></script>
+    <script src="${prefix}smart-search.js?v=0.1.97"></script>
 
     ${cashewPdfClientScript()}
 
@@ -13794,6 +13800,46 @@ function sharedPaperInsertHref(
 */
 const PAPER_PAGES = new Map();
 
+/*
+    Paper details by code (9702_s24_qp_11), written to data/papers.json.
+    The calendar button and "mark paper" link carry only the code
+    (scheduler/?add=9702_s24_qp_11, mark/?paper=9702_s24_qp_11) and the
+    page looks the rest up here, instead of packing every detail and
+    the full PDF address into the link.
+*/
+const PAPER_DETAILS = {};
+
+function schedulerHrefFor(resourcePrefix, details) {
+
+    const code = String(details.code || "").toLowerCase();
+
+    if (/^\d{4}_[msw]\d{2}_qp_\d+$/.test(code) && details.file) {
+
+        if (!PAPER_DETAILS[code]) {
+            PAPER_DETAILS[code] = {
+                k: details.key,
+                c: details.code,
+                s: details.subject,
+                n: String(details.paper),
+                p: details.path,
+                f: details.file
+            };
+        }
+
+        return resourcePrefix + "scheduler/?add=" + code;
+    }
+
+    /* Anything without a standard code keeps the full link. */
+    return resourcePrefix + "scheduler/?" + new URLSearchParams({
+        key: details.key,
+        code: details.code,
+        subject: details.subject,
+        paper: details.paper,
+        path: details.path,
+        file: details.file
+    }).toString();
+}
+
 function paperPageSlug(file) {
     return String(file || "")
         .split("/").pop()
@@ -13835,6 +13881,29 @@ function writePaperPages() {
 
         redirects[code] = entry.path;
     }
+
+    /* Paper details for scheduler/?add= and mark/?paper= (see PAPER_DETAILS). */
+    const base = pdfStorage.PDF_STORAGE_BASE + "/";
+    const details = {};
+
+    for (const [code, entry] of Object.entries(PAPER_DETAILS)) {
+        const page = PAPER_PAGES.get(entry.f);
+        /* Kept small: the session path, page and code are rebuilt from the key. */
+        details[code] = {
+            k: entry.k,
+            s: entry.s,
+            n: entry.n,
+            p: entry.p.split("#")[0],
+            f: entry.f.indexOf(base) === 0 ? "~" + entry.f.slice(base.length) : entry.f
+        };
+        if (entry.c !== code) details[code].c = entry.c;
+        if (!page || page.path !== details[code].p + paperPageSlug(code) + "/") details[code].page = page ? page.path : "";
+    }
+
+    writeFile(
+        path.join(DIST_DIR, "data", "papers.json"),
+        JSON.stringify({ base, papers: details })
+    );
 
     /* Lets server.js send old viewer/?file=... links to the paper's page. */
     writeFile(
@@ -14116,33 +14185,14 @@ const paperDisplayCode =
                                         paper.insert ||
                                         sharedPaperInsertHref(subjectKey, paper, "");
 
-                                    const schedulerHref =
-                                        resourcePrefix +
-                                        "scheduler/?key=" +
-                                        encodeURIComponent(
-                                            paperStatusKey
-                                        ) +
-                                        "&code=" +
-                                        encodeURIComponent(
-                                            paperDisplayCode
-                                        ) +
-                                        "&subject=" +
-                                        encodeURIComponent(
-                                            subject.name
-                                        ) +
-                                        "&paper=" +
-                                        encodeURIComponent(
-                                            paper.paper
-                                        ) +
-                                        "&path=" +
-                                        encodeURIComponent(
-                                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/#paper-${paper.code}`
-                                        ) +
-                                        "&file=" +
-                                        encodeURIComponent(
-                                            paper.question ||
-                                            ""
-                                        );
+                                    const schedulerHref = schedulerHrefFor(resourcePrefix, {
+                                        key: paperStatusKey,
+                                        code: paperDisplayCode,
+                                        subject: subject.name,
+                                        paper: paper.paper,
+                                        path: `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/#paper-${paper.code}`,
+                                        file: paper.question || ""
+                                    });
 
                                     return `
 
@@ -14528,7 +14578,7 @@ function recordSearchSession(subjectKey, subject, categoryKey, year, session, pa
 function writeSearchCatalog(subjects) {
 
     /* Shorten the shared start of every PDF address to "~". */
-    const base = String(pdfStorage.loadManifest().baseUrl || "").replace(/\/?$/, "/");
+    const base = pdfStorage.PDF_STORAGE_BASE + "/";
     const shorten = value => (typeof value === "string" && value.indexOf(base) === 0 ? "~" + value.slice(base.length) : value);
 
     for (const session of HOME_SEARCH_SESSIONS) {
@@ -14694,33 +14744,14 @@ const paperDisplayCode =
                         paper.insert ||
                         sharedPaperInsertHref(subjectKey, paper, "");
 
-                    const schedulerHref =
-                        resourcePrefix +
-                        "scheduler/?key=" +
-                        encodeURIComponent(
-                            paperStatusKey
-                        ) +
-                        "&code=" +
-                        encodeURIComponent(
-                            paperDisplayCode
-                        ) +
-                        "&subject=" +
-                        encodeURIComponent(
-                            subject.name
-                        ) +
-                        "&paper=" +
-                        encodeURIComponent(
-                            paper.paper
-                        ) +
-                        "&path=" +
-                        encodeURIComponent(
-                            `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/#paper-${paper.code}`
-                        ) +
-                        "&file=" +
-                        encodeURIComponent(
-                            paper.question ||
-                            ""
-                        );
+                    const schedulerHref = schedulerHrefFor(resourcePrefix, {
+                                        key: paperStatusKey,
+                                        code: paperDisplayCode,
+                                        subject: subject.name,
+                                        paper: paper.paper,
+                                        path: `${subjectKey}/${categoryKey ? categoryKey + "/" : ""}${year}/${slug}/#paper-${paper.code}`,
+                                        file: paper.question || ""
+                                    });
 
                     return `
 
@@ -15161,6 +15192,17 @@ function generatePdfReaderPage(paperPage = null) {
     /* The site root, relative to this page ("../" on viewer/). */
     const siteRoot = document.body.dataset.searchPrefix || "../";
 
+    /*
+        Short links write the PDF storage address as "~"
+        (viewer/?file=~papers/...pdf); expand it back here.
+    */
+    ["file", "markScheme", "questionPaper", "insertFile", "sourceFile", "gradeBoundary"].forEach(name => {
+        const value = params.get(name);
+        if (value && value.charAt(0) === "~" && window.cashewPdf && window.cashewPdf.storageBase) {
+            params.set(name, window.cashewPdf.storageBase + "/" + value.slice(1));
+        }
+    });
+
     const fileParam =
         params.get("file");
 
@@ -15461,7 +15503,15 @@ function generatePdfReaderPage(paperPage = null) {
                 siteRoot + decodeURIComponent(returnToParam),
                 window.location.href
             ).href;
-            const seriesLabel = String(returnLabelParam || "paper list")
+            /* Short links leave out returnLabel; work it out from the path. */
+            const derivedLabel = (function () {
+                const parts = decodeURIComponent(returnToParam).split("/").filter(Boolean);
+                const names = { "february-march": "feb/mar", "may-june": "may/june", "october-november": "oct/nov" };
+                const session = parts[parts.length - 1];
+                const year = parts[parts.length - 2];
+                return names[session] && /^\\d{4}$/.test(year) ? names[session] + " " + year : "";
+            })();
+            const seriesLabel = String(returnLabelParam || derivedLabel || "paper list")
                 .replace(/\\s*\\/\\s*/g, "/")
                 .replace(/^February\\/March/i, "feb/mar")
                 .replace(/^May\\/June/i, "may/june")
@@ -15995,11 +16045,13 @@ if (questionPaperButton) {
         markButton.style.display =
             "inline-flex";
 
+        /* Short link when the paper has a standard code (see PAPER_DETAILS). */
+        const paperCode = (decodedFile.split("/").pop() || "").replace(/\\.pdf$/i, "").toLowerCase();
+
         const markPageUrl =
-            siteRoot + "mark/?file=" +
-            encodeURIComponent(
-                decodedFile
-            );
+            /^\\d{4}_[msw]\\d{2}_qp_\\d+$/.test(paperCode)
+                ? siteRoot + "mark/?paper=" + paperCode
+                : siteRoot + "mark/?file=" + encodeURIComponent(decodedFile);
 
         markButton.addEventListener(
             "click",
@@ -16252,8 +16304,30 @@ function generateMarkingPage() {
             window.location.search
         );
 
-    const fileParam =
+    let fileParam =
         params.get("file");
+
+    /* The paper's own page, for the "back" button (short links only). */
+    let paperPagePath = "";
+
+    /*
+        Short links (mark/?paper=9702_s24_qp_11) carry only the code;
+        the PDF address comes from data/papers.json.
+    */
+    if (!fileParam && params.get("paper")) {
+        try {
+            const response = await fetch("../data/papers.json");
+            const data = await response.json();
+            const paper = data.papers[String(params.get("paper")).toLowerCase()];
+            if (paper) {
+                fileParam = paper.f.charAt(0) === "~" ? data.base + paper.f.slice(1) : paper.f;
+                const code = String(params.get("paper")).toLowerCase();
+                paperPagePath = paper.page !== undefined ? paper.page : paper.p + code.replace(/_/g, "-") + "/";
+            }
+        } catch (error) {
+            console.error("cashewpapers: unable to look up the paper", error);
+        }
+    }
 
     const answerInput =
     document.getElementById(
@@ -17184,12 +17258,14 @@ setStatus(
 
                 const viewerUrl =
                     new URL(
-                        "../viewer/?file=" +
-                        encodeURIComponent(
-                            decodeURIComponent(
-                                fileParam
-                            )
-                        ),
+                        paperPagePath
+                            ? "../" + paperPagePath
+                            : "../viewer/?file=" +
+                                encodeURIComponent(
+                                    decodeURIComponent(
+                                        fileParam
+                                    )
+                                ),
                         window.location.href
                     ).href;
 
@@ -17463,23 +17539,46 @@ function generateSchedulerPage() {
             window.location.search
         );
 
-    const schedulingKey =
+    let schedulingKey =
         params.get("key");
 
-    const schedulingCode =
+    let schedulingCode =
         params.get("code");
 
-    const schedulingSubject =
+    let schedulingSubject =
         params.get("subject");
 
-    const schedulingPaper =
+    let schedulingPaper =
         params.get("paper");
 
-    const schedulingPath =
+    let schedulingPath =
         params.get("path");
 
-    const schedulingFile =
+    let schedulingFile =
         params.get("file");
+
+    /*
+        Short calendar links (scheduler/?add=9702_s24_qp_11) carry only
+        the paper's code; its details come from data/papers.json.
+    */
+    if (params.get("add") && !schedulingKey) {
+        try {
+            const response = await fetch("../data/papers.json");
+            const data = await response.json();
+            const paper = data.papers[String(params.get("add")).toLowerCase()];
+            if (paper) {
+                const code = String(params.get("add")).toLowerCase();
+                schedulingKey = paper.k;
+                schedulingCode = paper.c || code;
+                schedulingSubject = paper.s;
+                schedulingPaper = paper.n;
+                schedulingPath = paper.p + "#paper-" + (paper.c || code);
+                schedulingFile = paper.f.charAt(0) === "~" ? data.base + paper.f.slice(1) : paper.f;
+            }
+        } catch (error) {
+            console.error("cashewpapers: unable to look up the paper to schedule", error);
+        }
+    }
 
     let activeTab =
         params.get("tab") === "completed"
@@ -18936,6 +19035,10 @@ function generateSchedulerPage() {
 
             url.searchParams.delete(
                 "file"
+            );
+
+            url.searchParams.delete(
+                "add"
             );
 
             window.history.replaceState(

@@ -114,11 +114,31 @@
         Group the per-category session pages into one entry per
         subject + year + series, and index every paper by its code.
     */
+    /*
+        Question papers and mark schemes have their own page next to
+        their session page, e.g. physics/written/2024/may-june/9702-s24-qp-11/.
+    */
+    function paperPageHref(file, page) {
+        const slug = fileName(file).replace(/\.pdf$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return page.p + slug + "/";
+    }
+
+    /*
+        Other files (inserts, grade thresholds) open in the viewer. The
+        PDF storage address is written as "~" and slashes are left
+        unescaped, which keeps these links short and readable.
+    */
     function viewerHref(file, options) {
 
-        const add = (name, value) => value ? "&" + name + "=" + encodeURIComponent(value) : "";
+        const encode = value => {
+            const base = catalog && catalog.base;
+            const short = base && value.indexOf(base) === 0 ? "~" + value.slice(base.length) : value;
+            return encodeURIComponent(short).replace(/%2F/gi, "/");
+        };
 
-        return "viewer/?file=" + encodeURIComponent(file) +
+        const add = (name, value) => value ? "&" + name + "=" + encode(value) : "";
+
+        return "viewer/?file=" + encode(file) +
             add("gradeBoundary", options.gradeBoundary) +
             add("markScheme", options.markScheme) +
             add("questionPaper", options.questionPaper) +
@@ -163,8 +183,8 @@
                     k: paper.k,
                     insert: expand(paper.i),
                     source: expand(paper.f),
-                    qp: viewerHref(question, Object.assign({ markScheme, sourceFile: expand(paper.f) }, shared)),
-                    ms: markScheme ? viewerHref(markScheme, Object.assign({ questionPaper: question }, shared)) : ""
+                    qp: paperPageHref(question, page),
+                    ms: markScheme ? paperPageHref(markScheme, page) : ""
                 };
 
                 groups[key].papers.push(entry);
@@ -184,7 +204,7 @@
             a.subject.localeCompare(b.subject)
         );
 
-        return { subjects: data.subjects || {}, sessions, byCode, thresholds: data.thresholds || {} };
+        return { subjects: data.subjects || {}, sessions, byCode, thresholds: data.thresholds || {}, base };
     }
 
     function normalizeQuery(value) {
@@ -495,7 +515,7 @@
             detail: fileName(file) + (kind === "source" ? " · downloads the zip" : " · opens the pdf"),
             href: kind === "source"
                 ? file
-                : viewerHref(file, { returnTo: paper.page.p, returnLabel: paper.page.l })
+                : viewerHref(file, { returnTo: paper.page.p })
         };
     }
 
@@ -511,7 +531,7 @@
         return {
             label: sessionLabel(group) + " grade thresholds",
             detail: thresholdKey(group) + "_gt · opens the pdf",
-            href: viewerHref(file, { returnTo: page.p, returnLabel: page.l })
+            href: viewerHref(file, { returnTo: page.p })
         };
     }
 
