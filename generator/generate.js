@@ -1798,6 +1798,9 @@ function highlightSearchTargetAfterLoad() {
 
 window.addEventListener("load", highlightSearchTargetAfterLoad);
 
+/* A search result on the page already open only changes the hash. */
+window.addEventListener("hashchange", highlightSearchTargetAfterLoad);
+
 `;
 
     writeFile(path.join(DIST_DIR, "search.js"), searchScript);
@@ -8564,6 +8567,53 @@ a.cp-week-paper:hover {
     margin: 0;
 }
 
+.calendar-cell.is-flash {
+    animation: calendarTodayFlash 1.5s ease;
+}
+
+@keyframes calendarTodayFlash {
+    0%, 60% {
+        box-shadow: 0 0 0 2px var(--primary), 0 0 24px rgba(255, 150, 79, 0.45);
+        background: rgba(255, 150, 79, 0.16);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calendar-cell.is-flash {
+        animation: none;
+        outline: 2px solid var(--primary);
+    }
+}
+
+/* ---- search bar at the top of every page ---- */
+
+.nav-search .nav-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.nav-search input {
+    padding-left: 38px !important;
+    padding-right: var(--space-3) !important;
+}
+
+.nav-search input:focus + .cp-search-list,
+.nav-search .cp-search-list {
+    z-index: 120;
+}
+
+.nav-search .cp-search-label {
+    font-size: var(--font-small);
+}
+
+.nav-search .cp-search-detail {
+    font-size: 12px;
+}
+
 /* ---- sign up prompts for visitors ---- */
 
 .cp-teaser {
@@ -9087,7 +9137,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.90">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.91">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9108,7 +9158,9 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="${prefix}profile.js?v=0.1.90"></script>
 
-    <script src="${prefix}search.js?v=0.1.90"></script>
+    <script src="${prefix}search.js?v=0.1.91"></script>
+
+    <script src="${prefix}smart-search.js?v=0.1.91"></script>
 
     ${cashewPdfClientScript()}
 
@@ -9131,45 +9183,32 @@ function documentHTML(title, body, depth = 0) {
             >
         </a>
 
-        <div class="paper-search" id="paperSearchForm" role="search">
+        <div class="paper-search nav-search" id="navSearch" role="search">
 
             <div class="paper-search-field">
 
-                <label class="search-visually-hidden" for="paperSearchInput">
-                    search paper code
-                </label>
+                <label class="search-visually-hidden" for="navSearchInput">search papers</label>
+
+                <svg class="nav-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-4-4"></path>
+                </svg>
 
                 <input
-                    id="paperSearchInput"
+                    id="navSearchInput"
                     type="text"
-                    inputmode="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="navSearchList"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="e.g. 9709_s25_qp_12"
-                    aria-label="search paper code"
-                    aria-describedby="paperSearchFormat paperSearchStatus"
+                    placeholder="search papers, like physics june 2024"
                 >
 
-                <span id="paperSearchFormat" class="search-visually-hidden">
-                    enter the full paper code, for example 9709_s25_qp_12
-                </span>
+                <ul class="cp-search-list" id="navSearchList" role="listbox" aria-label="suggestions" hidden></ul>
 
-                <div
-                    id="paperSearchStatus"
-                    class="paper-search-status"
-                    role="status"
-                    aria-live="polite"
-                    hidden
-                ></div>
-
-                <button
-                    type="button"
-                    id="paperSearchButton"
-                    aria-label="search"
-                    title="search"
-                >
-                    →
-                </button>
+                <span class="search-visually-hidden" id="navSearchStatus" role="status" aria-live="polite"></span>
 
             </div>
 
@@ -11040,7 +11079,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.92"></script>
+            <script src="home.js?v=0.1.93"></script>
 
         `,
 
@@ -17753,6 +17792,18 @@ function generateSchedulerPage() {
             currentMonth.setDate(1);
             currentMonth.setHours(0, 0, 0, 0);
             renderGrid();
+
+            /* Even when this month is already showing, point out today. */
+            const todayCell = document.querySelector("#calendarGrid .calendar-cell.today:not(.outside)") ||
+                document.querySelector(".calendar-cell.today:not(.outside)");
+
+            if (todayCell) {
+                todayCell.scrollIntoView({ behavior: "smooth", block: "center" });
+                todayCell.classList.remove("is-flash");
+                void todayCell.offsetWidth;
+                todayCell.classList.add("is-flash");
+                window.setTimeout(() => todayCell.classList.remove("is-flash"), 1600);
+            }
         });
 
         menu.addEventListener("contextmenu", event => event.preventDefault());
@@ -18991,6 +19042,13 @@ function generate() {
     fs.copyFileSync(
         path.join(WEB_DIR, "account.js"),
         path.join(DIST_DIR, "account.js")
+    );
+
+    /* Predictive search, shared by the home page and the top bar */
+
+    fs.copyFileSync(
+        path.join(WEB_DIR, "smart-search.js"),
+        path.join(DIST_DIR, "smart-search.js")
     );
 
     /* Home page script */
