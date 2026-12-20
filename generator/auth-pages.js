@@ -26,7 +26,7 @@ function authPageHTML(
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.96"
+        href="../style.css?v=0.1.97"
     >
 
 
@@ -49,7 +49,7 @@ function authPageHTML(
 
 
     <script
-        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"
     ></script>
 
 

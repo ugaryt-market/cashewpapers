@@ -14,10 +14,11 @@ const {
 } = require("./auth-pages");
 
 const pdfStorage = require("./pdf-storage");
+const { GUIDE_FAQ, INSTAGRAM_URL } = require("./seo");
 
 /*
     Cashew Papers Static Site Generator
-    Version Alpha 0.1.96
+    Version Alpha 0.1.97
 */
 
 const ROOT = path.resolve(__dirname, "..");
@@ -3799,6 +3800,18 @@ body:has(.native-pdf-page) main {
     color: var(--text);
     font-size: var(--font-body);
     font-weight: 600;
+}
+
+.native-pdf-grade-boundaries-all {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--primary);
+    font-size: var(--font-small);
+    text-decoration: none;
+}
+
+.native-pdf-grade-boundaries-all:hover {
+    text-decoration: underline;
 }
 
 .native-pdf-grade-boundaries-close {
@@ -8640,6 +8653,354 @@ body:has(.pdf-v2) main {
     box-shadow: none !important;
 }
 
+/* ---- footer links ---- */
+
+footer .footer-links {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: 14px;
+}
+
+footer .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+footer .footer-links a:hover {
+    color: var(--heading);
+}
+
+/* ---- links under a subject heading ---- */
+
+.subject-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: var(--space-3);
+    font-size: 15px;
+}
+
+.subject-quick-links a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.subject-quick-links a:hover {
+    text-decoration: underline;
+}
+
+/* ---- grade threshold pages ---- */
+
+.gt-years {
+    display: grid;
+    gap: var(--space-3);
+    width: min(100%, 760px);
+}
+
+.gt-year {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+}
+
+.gt-year h2 {
+    margin: 0;
+    min-width: 56px;
+    font-size: 20px !important;
+}
+
+.gt-series-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gt-series-links a,
+.gt-pager a {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.gt-series-links a:hover,
+.gt-pager a:hover {
+    border-color: var(--primary);
+    color: var(--heading);
+}
+
+.gt-card {
+    width: min(100%, 760px);
+    padding: 6px 0 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    overflow: hidden;
+}
+
+.gt-table-wrap,
+.tt-table-wrap {
+    overflow-x: auto;
+}
+
+.gt-table,
+.tt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.gt-table th,
+.gt-table td,
+.tt-table th,
+.tt-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.gt-table thead th,
+.tt-table thead th {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 13px;
+}
+
+.gt-table tbody th {
+    color: var(--heading);
+    font-weight: 600;
+}
+
+.gt-table td {
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+}
+
+.gt-table td.gt-max {
+    color: var(--muted);
+}
+
+.gt-table tbody th a.gt-paper {
+    color: inherit;
+    text-decoration: none;
+}
+
+.gt-table a,
+.tt-table a,
+.gt-source a,
+.tt-sources a,
+.guide-faq-item a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.gt-table a:hover,
+.tt-table a:hover,
+.gt-source a:hover,
+.tt-sources a:hover,
+.guide-faq-item a:hover {
+    text-decoration: underline;
+}
+
+.gt-source,
+.gt-note,
+.tt-sources {
+    margin: 0;
+    padding: 12px 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.gt-note {
+    padding: var(--space-4) 0 0;
+}
+
+.gt-pager {
+    display: flex;
+    justify-content: space-between;
+    width: min(100%, 760px);
+    margin-top: var(--space-4);
+}
+
+.gt-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    width: min(100%, 760px);
+    margin-top: var(--space-6);
+    padding: 16px 18px;
+    border: 1px solid rgba(255, 150, 79, 0.45);
+    border-radius: var(--radius-card);
+    background: rgba(255, 150, 79, 0.08);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.gt-cta strong {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.gt-cta:hover {
+    background: rgba(255, 150, 79, 0.14);
+}
+
+/* ---- exam timetable page ---- */
+
+.tt-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    width: min(100%, 760px);
+}
+
+.tt-controls label {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 220px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.tt-controls label,
+.tt-controls select {
+    min-width: 0;
+}
+
+.tt-controls select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--heading);
+    font: inherit;
+    font-size: 15px;
+}
+
+.tt-zone-note {
+    width: min(100%, 760px);
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.tt-series {
+    width: min(100%, 760px);
+    margin-top: var(--space-6);
+}
+
+.tt-series > h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: var(--space-3);
+}
+
+.tt-only {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.tt-subject {
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    overflow: hidden;
+}
+
+.tt-subject h3 {
+    margin: 0;
+    padding: 12px 14px 6px;
+    font-size: 17px !important;
+}
+
+.tt-subject h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tt-table td:first-child {
+    color: var(--heading);
+}
+
+.tt-level {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tt-table tbody tr:last-child td,
+.gt-table tbody tr:last-child th,
+.gt-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ---- guide: questions students ask ---- */
+
+.guide-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+}
+
+.guide-faq-item {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+}
+
+.guide-faq-item h3 {
+    margin: 0 0 6px;
+    font-size: 17px !important;
+}
+
+.guide-faq-item p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+    .guide-faq-list {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-year {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .gt-table th,
+    .gt-table td,
+    .tt-table th,
+    .tt-table td {
+        padding: 9px 8px;
+    }
+
+    .gt-table .gt-open {
+        display: none;
+    }
+
+    .gt-table tbody th a.gt-paper {
+        color: var(--primary);
+    }
+}
+
 /* ---- about this paper: one slim strip under the paper ---- */
 
 .paper-facts {
@@ -9541,7 +9902,7 @@ function documentPageHTML(title, body, prefix, depth) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.96">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.97">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9554,7 +9915,7 @@ function documentPageHTML(title, body, prefix, depth) {
 
     <link rel="icon" type="image/svg+xml" href="${prefix}assets/favicon.svg">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
     <script src="${prefix}auth.js?v=0.1.90"></script>
 
@@ -9682,6 +10043,8 @@ ${body}
 <footer>
 
     <span>cashew papers · <span data-current-year>${new Date().getFullYear()}</span> · version beta 0.1.2</span>
+
+    <span class="footer-links"><a href="${prefix}timetable/">exam timetable</a> · <a href="${prefix}guide/#faq">faq</a> · <a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">instagram</a></span>
 
 </footer>
 
@@ -11660,6 +12023,12 @@ function guideStats(subjects) {
     the bottom of the page; with "reduce motion" switched on they show
     their finished state instead.
 */
+/* Extra links shown under some guide FAQ answers (not in the structured data). */
+const GUIDE_FAQ_LINKS = {
+    "What are grade thresholds?": { href: "../physics/grade-thresholds/", label: "see physics 9702's →" },
+    "How do I find my exam dates?": { href: "../timetable/", label: "open the timetable →" }
+};
+
 function generateGuidePage(stats) {
 
     const formatCount = value => Number(value).toLocaleString("en-GB");
@@ -12751,6 +13120,21 @@ function generateGuidePage(stats) {
 
                 </section>
 
+                <section class="guide-section why-us-section guide-faq" id="faq">
+
+                    <h2>questions students ask</h2>
+
+                    <div class="guide-faq-list">
+                        ${GUIDE_FAQ.map(item => `
+                            <div class="guide-faq-item">
+                                <h3>${item.question.toLowerCase()}</h3>
+                                <p>${item.answer.toLowerCase()}${GUIDE_FAQ_LINKS[item.question] ? ` <a href="${GUIDE_FAQ_LINKS[item.question].href}">${GUIDE_FAQ_LINKS[item.question].label}</a>` : ""}</p>
+                            </div>
+                        `).join("")}
+                    </div>
+
+                </section>
+
                 <section class="guide-start">
 
                     <div class="why-marquee" aria-hidden="true">
@@ -13188,6 +13572,16 @@ function generateGuidePage(stats) {
    business) skip straight to the year grid.
    ============================================================ */
 
+/* Links under a subject page's heading (the pages sit one level below the subject). */
+function subjectQuickLinks() {
+    return `
+        <p class="subject-quick-links">
+            <a href="grade-thresholds/">grade thresholds →</a>
+            <a href="../timetable/">exam dates →</a>
+        </p>
+    `;
+}
+
 function generateSubjectPage(subjectKey, data) {
 
     const subject = data.subject;
@@ -13241,6 +13635,8 @@ function generateSubjectPage(subjectKey, data) {
                     <h1>${subject.name} ${subject.code}</h1>
 
                     <p>Choose a ${subject.name} component.</p>
+
+                    ${subjectQuickLinks()}
 
                 </div>
 
@@ -13343,6 +13739,8 @@ function generateSubjectPage(subjectKey, data) {
                 <h1>${subject.name} ${subject.code}</h1>
 
                 <p>${subject.description}</p>
+
+                ${subjectQuickLinks()}
 
             </div>
 
@@ -15251,6 +15649,7 @@ function generatePdfReaderPage(paperPage = null) {
                     </div>
 
                     <div id="nativePdfGradeBoundariesContent"></div>
+                    ${paperPage ? "<!--threshold-series-link-->" : ""}
                 </section>
 
                 <div class="native-pdf-window">
@@ -19673,6 +20072,491 @@ function writeUncategorizedSubjectPages(subjectKey, data) {
    GENERATE EVERYTHING
    ============================================================ */
 
+/* ============================================================
+   GRADE THRESHOLD PAGES
+
+   /<subject>/grade-thresholds/ lists every exam series with a
+   threshold table, and /<subject>/grade-thresholds/<series>/
+   shows one series (e.g. may-june-2024). Students search for these
+   ("9702 grade thresholds june 2024"), most of all on results day.
+
+   generate.js clears dist/ when it starts, so the tables themselves
+   are filled in afterwards by paper-facts.js from
+   data/grade-boundaries.json (written by grade-boundaries.js).
+   ============================================================ */
+
+const THRESHOLD_SERIES = {
+    m: { slug: "february-march", label: "feb/march", month: "march", order: 1 },
+    s: { slug: "may-june", label: "may/june", month: "june", order: 2 },
+    w: { slug: "october-november", label: "oct/nov", month: "november", order: 3 }
+};
+
+/* { subjectKey: [{ key: "9702_s24", year, letter, slug, label, pdf }] }, newest first */
+function thresholdSeriesBySubject(subjects) {
+
+    const byCode = {};
+    for (const [subjectKey, subject] of Object.entries(subjects)) {
+        byCode[String(subject.code)] = subjectKey;
+    }
+
+    const result = {};
+    const seen = new Set();
+
+    for (const file of scanFiles(PAPERS_DIR)) {
+
+        const parsed = parseGradeBoundaryFilename(path.basename(file.relative));
+        if (!parsed || file.external) continue;
+
+        const subjectKey = byCode[parsed.code];
+        const series = THRESHOLD_SERIES[parsed.sessionCode[0]];
+        if (!subjectKey || !series) continue;
+
+        const key = parsed.code + "_" + parsed.sessionCode;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const year = "20" + parsed.sessionCode.slice(1);
+
+        (result[subjectKey] = result[subjectKey] || []).push({
+            key,
+            year,
+            letter: parsed.sessionCode[0],
+            slug: series.slug + "-" + year,
+            label: series.label + " " + year,
+            month: series.month + " " + year,
+            pdf: "papers/" + file.relative.split(path.sep).join("/")
+        });
+    }
+
+    for (const list of Object.values(result)) {
+        list.sort((a, b) =>
+            Number(b.year) - Number(a.year) ||
+            THRESHOLD_SERIES[b.letter].order - THRESHOLD_SERIES[a.letter].order
+        );
+    }
+
+    return result;
+}
+
+function generateThresholdHubPage(subjectKey, subject, list) {
+
+    const years = [];
+    for (const series of list) {
+        let group = years.find(entry => entry.year === series.year);
+        if (!group) {
+            group = { year: series.year, series: [] };
+            years.push(group);
+        }
+        group.series.push(series);
+    }
+
+    const name = subject.name.toLowerCase();
+
+    return documentHTML(
+        `${subject.name} grade thresholds`,
+        `
+            <div class="page-header">
+
+                ${breadcrumbHTML([
+                    { label: "subjects", href: "../../" },
+                    { label: subjectShortLabel(subjectKey, subject), href: "../" },
+                    { label: "grade thresholds", current: true }
+                ])}
+
+                <h1>${name} ${subject.code} grade thresholds</h1>
+
+                <p>the lowest raw mark you need for grades a to e on every ${name} paper, for each exam series since ${years[years.length - 1].year}. pick a series.</p>
+
+            </div>
+
+            <div class="gt-years">
+                ${years.map(group => `
+                    <section class="gt-year">
+                        <h2>${group.year}</h2>
+                        <div class="gt-series-links">
+                            ${group.series
+                                .slice()
+                                .sort((a, b) => THRESHOLD_SERIES[a.letter].order - THRESHOLD_SERIES[b.letter].order)
+                                .map(series => `<a href="${series.slug}/">${THRESHOLD_SERIES[series.letter].label}</a>`)
+                                .join("")}
+                        </div>
+                    </section>
+                `).join("")}
+            </div>
+
+            <p class="gt-note">a* isn't set for single papers: cambridge only awards it for the whole qualification.</p>
+        `,
+        2
+    );
+}
+
+function generateThresholdSeriesPage(subjectKey, subject, series, newer, older) {
+
+    const name = subject.name.toLowerCase();
+
+    return documentHTML(
+        `${subject.code} grade thresholds ${series.label}`,
+        `
+            <div class="page-header">
+
+                ${breadcrumbHTML([
+                    { label: "subjects", href: "../../../" },
+                    { label: subjectShortLabel(subjectKey, subject), href: "../../" },
+                    { label: "grade thresholds", href: "../" },
+                    { label: series.label, current: true }
+                ])}
+
+                <h1>${subject.code} grade thresholds · ${series.label}</h1>
+
+                <p>the lowest raw mark you need for each grade on every ${name} (${subject.code}) paper in the ${series.month} exams (${series.key}_gt). a* isn't set for single papers: cambridge only awards it for the whole qualification.</p>
+
+            </div>
+
+            <section class="gt-card">
+                <!--threshold-table:${series.key}-->
+                <p class="gt-source">from cambridge's official table: <a href="../../../${series.pdf}">${series.key}_gt.pdf</a></p>
+            </section>
+
+            <nav class="gt-pager" aria-label="other exam series">
+                ${newer ? `<a href="../${newer.slug}/">← ${newer.label}</a>` : "<span></span>"}
+                ${older ? `<a href="../${older.slug}/">${older.label} →</a>` : "<span></span>"}
+            </nav>
+
+            <a class="gt-cta" href="../../../signup/">
+                <span>mark your papers and see the grade you'd get.</span>
+                <strong>sign up free →</strong>
+            </a>
+        `,
+        3
+    );
+}
+
+function writeThresholdPages(subjects) {
+
+    const all = thresholdSeriesBySubject(subjects);
+    let count = 0;
+
+    for (const [subjectKey, list] of Object.entries(all)) {
+
+        const subject = subjects[subjectKey];
+        const dir = path.join(DIST_DIR, subjectKey, "grade-thresholds");
+
+        writeFile(path.join(dir, "index.html"), generateThresholdHubPage(subjectKey, subject, list));
+
+        list.forEach((series, index) => {
+            writeFile(
+                path.join(dir, series.slug, "index.html"),
+                generateThresholdSeriesPage(subjectKey, subject, series, list[index - 1], list[index + 1])
+            );
+            count++;
+        });
+    }
+
+    console.log(`Grade threshold pages: ${count}`);
+}
+
+
+/* ============================================================
+   LLMS.TXT
+
+   A short plain-text map of the site for AI assistants and
+   answer engines (the llmstxt.org format): what the site is,
+   where each subject lives and how paper URLs are built.
+   ============================================================ */
+
+function llmsText(subjects) {
+
+    const site = "https://cashewpapers.com";
+    const thresholds = thresholdSeriesBySubject(subjects);
+
+    const subjectLines = Object.entries(subjects).map(([key, subject]) => {
+        const extra = thresholds[key]
+            ? ` Grade thresholds: ${site}/${key}/grade-thresholds/`
+            : "";
+        return `- [${subject.name} ${subject.code}](${site}/${key}/): past papers and mark schemes by paper, year and series.${extra}`;
+    });
+
+    const faqLines = GUIDE_FAQ.map(item => `- ${item.question} ${item.answer}`);
+
+    const sample = PAPER_DETAILS["9702_s24_qp_11"] && PAPER_PAGES.get(PAPER_DETAILS["9702_s24_qp_11"].f);
+    const sampleURL = sample ? `${site}/${sample.path.replace(/^\/+|\/+$/g, "")}/` : `${site}/physics/`;
+
+    return [
+        "# Cashew Papers",
+        "",
+        "> Free Cambridge International AS & A Level past papers, mark schemes, inserts and grade thresholds from 2021 onwards, sorted by subject, paper, year and series. Built by a student to make finding and practising past papers simple.",
+        "",
+        "Every paper has its own page with the question paper, the mark scheme a click away, and the grade thresholds for that series. No account is needed to view anything. A free account saves progress, scores and an exam calendar.",
+        "",
+        "## Subjects",
+        "",
+        ...subjectLines,
+        "",
+        "## How pages are organised",
+        "",
+        `- Paper page: ${site}/{subject}/{paper type}/{year}/{series}/{code}/, for example ${sampleURL}`,
+        "- Paper codes follow Cambridge's format: syllabus_series+year_type_paper, e.g. 9702_s24_qp_11 (s = May/June, m = February/March, w = October/November; qp = question paper, ms = mark scheme, in = insert, gt = grade thresholds).",
+        `- Grade thresholds per series: ${site}/{subject}/grade-thresholds/{series}-{year}/, for example ${site}/physics/grade-thresholds/may-june-2024/`,
+        "",
+        "## Tools",
+        "",
+        `- [Exam timetable](${site}/timetable/): upcoming Cambridge AS & A Level exam dates for these subjects, by administrative zone and country.`,
+        `- [Why Cashew Papers](${site}/guide/): what the site does and common questions.`,
+        `- [Sign up](${site}/signup/): free account to track papers and scores.`,
+        "",
+        "## Common questions",
+        "",
+        ...faqLines,
+        "",
+        "## Optional",
+        "",
+        `- [Sitemap](${site}/sitemap.xml)`,
+        `- [Instagram](${INSTAGRAM_URL})`,
+        ""
+    ].join("\n");
+}
+
+
+/* ============================================================
+   EXAM TIMETABLE PAGE
+
+   /timetable/: the upcoming Cambridge exam dates for the eight
+   subjects, per administrative zone, from exam-timetables.json.
+   Every zone is in the HTML; a small script shows the one picked.
+   ============================================================ */
+
+const TIMETABLE_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const TIMETABLE_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+function timetableDate(iso) {
+    const [year, month, day] = iso.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return `${TIMETABLE_DAYS[date.getUTCDay()]} ${day} ${TIMETABLE_MONTHS[month - 1]}`;
+}
+
+/* The most recent question paper page for a component, e.g. 9702 paper 12. */
+function latestPaperPageFor(code, component) {
+
+    let best = null;
+
+    for (const [paperCode, details] of Object.entries(PAPER_DETAILS)) {
+
+        const match = paperCode.match(/^(\d{4})_([msw])(\d{2})_qp_(\d+)$/);
+        if (!match || match[1] !== code || match[4] !== component) continue;
+
+        const page = PAPER_PAGES.get(details.f);
+        if (!page) continue;
+
+        const rank = Number(match[3]) * 10 + { m: 1, s: 2, w: 3 }[match[2]];
+        if (!best || rank > best.rank) best = { rank, code: paperCode, path: page.path };
+    }
+
+    return best;
+}
+
+function generateTimetablePage(subjects) {
+
+    const timetables = readJSON(path.join(__dirname, "data", "exam-timetables.json"));
+    const countries = readJSON(path.join(__dirname, "data", "countries.json"));
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const subjectByCode = {};
+    for (const [subjectKey, subject] of Object.entries(subjects)) {
+        subjectByCode[String(subject.code)] = { subjectKey, subject };
+    }
+
+    /* Upcoming series first: the one that starts soonest. */
+    const seriesList = Object.entries(timetables.series)
+        .map(([id, series]) => {
+            const dates = Object.values(series.zones).flat().map(row => row.date).sort();
+            return { id, series, first: dates[0], last: dates[dates.length - 1] };
+        })
+        .filter(entry => entry.last >= today)
+        .sort((a, b) => (a.first < b.first ? -1 : 1));
+
+    const zoneIds = Object.keys(countries.zones);
+    const defaultZone = "4";
+
+    const zoneOptions = zoneIds
+        .map(zone => `<option value="${zone}"${zone === defaultZone ? " selected" : ""}>zone ${zone}: ${countries.zones[zone].name}</option>`)
+        .join("");
+
+    const countryOptions = countries.countries
+        .map(country => `<option value="${country.zones.join(",")}">${country.name}</option>`)
+        .join("");
+
+    const latestByComponent = {};
+
+    function rowHTML(row) {
+
+        const cacheKey = row.code + "_" + row.component;
+        if (!(cacheKey in latestByComponent)) {
+            latestByComponent[cacheKey] = latestPaperPageFor(row.code, row.component);
+        }
+        const latest = latestByComponent[cacheKey];
+
+        return `
+            <tr>
+                <td>${timetableDate(row.date)}</td>
+                <td>paper ${row.component} <span class="tt-level">${row.level === "AL" ? "a2" : "as"}</span></td>
+                <td>${row.session ? row.session.toLowerCase() : "test window"}</td>
+                <td>${row.duration || "–"}</td>
+                <td>${latest ? `<a href="../${latest.path}">${latest.code}</a>` : ""}</td>
+            </tr>
+        `;
+    }
+
+    function zoneHTML(rows) {
+
+        const bySubject = {};
+        for (const row of rows) {
+            (bySubject[row.code] = bySubject[row.code] || []).push(row);
+        }
+
+        return Object.keys(subjects)
+            .map(subjectKey => subjects[subjectKey])
+            .filter(subject => bySubject[subject.code])
+            .map(subject => {
+
+                /* The same paper can be listed twice (e.g. a test window per level). */
+                const seen = new Set();
+                const subjectRows = bySubject[subject.code]
+                    .slice()
+                    .sort((a, b) => (a.date + (a.session || "") + a.component < b.date + (b.session || "") + b.component ? -1 : 1))
+                    .filter(row => {
+                        const id = row.component + row.date + row.session;
+                        if (seen.has(id)) return false;
+                        seen.add(id);
+                        return true;
+                    });
+
+                return `
+                    <section class="tt-subject">
+                        <h3><a href="../${subjectByCode[subject.code].subjectKey}/">${subject.name.toLowerCase()} ${subject.code}</a></h3>
+                        <div class="tt-table-wrap">
+                            <table class="tt-table">
+                                <thead>
+                                    <tr><th scope="col">date</th><th scope="col">paper</th><th scope="col">session</th><th scope="col">length</th><th scope="col">latest past paper</th></tr>
+                                </thead>
+                                <tbody>${subjectRows.map(rowHTML).join("")}</tbody>
+                            </table>
+                        </div>
+                    </section>
+                `;
+            })
+            .join("");
+    }
+
+    const seriesHTML = seriesList
+        .map(({ id, series }) => {
+
+            const zones = Object.keys(series.zones);
+            const singleZone = zones.length === 1;
+
+            return `
+                <section class="tt-series" data-series="${id}">
+                    <h2>${series.label}${singleZone ? ` <span class="tt-only">india only (zone ${zones[0]})</span>` : ""}</h2>
+                    ${zones.map(zone => `
+                        <div class="tt-zone" data-zone="${zone}"${singleZone || zone === defaultZone ? "" : " hidden"}>
+                            ${zoneHTML(series.zones[zone])}
+                        </div>
+                    `).join("")}
+                    ${singleZone
+                        ? `<p class="tt-missing" hidden>this series is only sat in india, so it isn't on your timetable.</p>`
+                        : `<p class="tt-missing" hidden>no timetable for this zone in this series.</p>`}
+                    <p class="tt-sources">from cambridge's final timetables: ${Object.entries(series.sources)
+                        .map(([zone, url]) => `<a href="${url}" rel="noopener">zone ${zone}</a>`)
+                        .join(" · ")}</p>
+                </section>
+            `;
+        })
+        .join("");
+
+    const firstSeries = seriesList[0];
+    const headline = firstSeries
+        ? firstSeries.series.label
+        : "";
+
+    return documentHTML(
+        "exam timetable",
+        `
+            <div class="page-header">
+
+                ${breadcrumbHTML([
+                    { label: "subjects", href: "../" },
+                    { label: "exam timetable", current: true }
+                ])}
+
+                <h1>cie a level exam timetable ${headline ? headline.replace(/^.* /, "") : ""}</h1>
+
+                <p>${seriesList.map(entry => entry.series.label).join(" and ")} exam dates for maths, physics, chemistry, biology, economics, computer science, psychology and business, from cambridge's final timetables. your zone depends on the country your school is in.</p>
+
+            </div>
+
+            <div class="tt-controls">
+                <label>
+                    <span>country</span>
+                    <select id="ttCountry">
+                        <option value="">choose your country</option>
+                        ${countryOptions}
+                    </select>
+                </label>
+                <label>
+                    <span>zone</span>
+                    <select id="ttZone">${zoneOptions}</select>
+                </label>
+            </div>
+
+            <p class="tt-zone-note" id="ttZoneNote">${countries.zones[defaultZone].examples}</p>
+
+            ${seriesHTML}
+
+            <a class="gt-cta" href="../signup/">
+                <span>get a countdown to your next exam and plan papers on a calendar.</span>
+                <strong>sign up free →</strong>
+            </a>
+
+            <script>
+            (function () {
+                var zones = ${JSON.stringify(Object.fromEntries(zoneIds.map(zone => [zone, countries.zones[zone].examples])))};
+                var zoneSelect = document.getElementById("ttZone");
+                var countrySelect = document.getElementById("ttCountry");
+                var note = document.getElementById("ttZoneNote");
+
+                function show(zone) {
+                    document.querySelectorAll(".tt-series").forEach(function (series) {
+                        var blocks = series.querySelectorAll(".tt-zone");
+                        var found = false;
+                        blocks.forEach(function (block) {
+                            var match = block.getAttribute("data-zone") === zone;
+                            block.hidden = !match;
+                            if (match) found = true;
+                        });
+                        var missing = series.querySelector(".tt-missing");
+                        if (missing) missing.hidden = found;
+                    });
+                    note.textContent = zones[zone] || "";
+                    zoneSelect.value = zone;
+                    try { localStorage.setItem("cp-timetable-zone", zone); } catch (error) {}
+                }
+
+                zoneSelect.addEventListener("change", function () { show(zoneSelect.value); });
+                countrySelect.addEventListener("change", function () {
+                    if (countrySelect.value) show(countrySelect.value.split(",")[0]);
+                });
+
+                var saved = null;
+                try { saved = localStorage.getItem("cp-timetable-zone"); } catch (error) {}
+                if (saved && zones[saved]) show(saved);
+            })();
+            </script>
+        `,
+        1
+    );
+}
+
+
 function generate() {
 
     const subjects = readJSON(SUBJECTS_FILE);
@@ -19867,6 +20751,18 @@ function generate() {
     /* One viewer page per paper, at a clean address (see PAPER_PAGES). */
 
     writePaperPages();
+
+    /* Grade threshold pages per subject and series (tables filled by paper-facts.js). */
+
+    writeThresholdPages(subjects);
+
+    /* Upcoming exam dates, linked to the latest past paper of each component. */
+
+    writeFile(path.join(DIST_DIR, "timetable", "index.html"), generateTimetablePage(subjects));
+
+    /* A plain-text map of the site for AI assistants (llmstxt.org). */
+
+    writeFile(path.join(DIST_DIR, "llms.txt"), llmsText(subjects));
 
     /* Search engine metadata, sitemap.xml and robots.txt */
 

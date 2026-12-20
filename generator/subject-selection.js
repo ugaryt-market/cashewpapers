@@ -110,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.96"
+        href="../style.css?v=0.1.97"
     >
 
     <link
@@ -129,7 +129,7 @@ function generateSubjectSelectionPage(subjects) {
     >
 
     <script
-        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+        src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"
     ></script>
 
     <script src="../auth.js?v=0.1.90"></script>

@@ -42,6 +42,74 @@ const SESSIONS = {
 
 const LEVEL = "Cambridge International AS & A Level";
 
+const INSTAGRAM_URL = "https://www.instagram.com/cashewpapers/";
+
+/* Grade threshold series pages: /physics/grade-thresholds/may-june-2024/ */
+const THRESHOLD_MONTHS = {
+    "february-march": "March",
+    "may-june": "June",
+    "october-november": "November"
+};
+
+function thresholdSeriesInfo(slug) {
+    const match = String(slug || "").match(/^(february-march|may-june|october-november)-(\d{4})$/);
+    if (!match) return null;
+    return {
+        label: SESSIONS[match[1]].label,
+        letter: SESSIONS[match[1]].letter,
+        month: THRESHOLD_MONTHS[match[1]],
+        year: match[2]
+    };
+}
+
+/* Upcoming exam series in the timetable data, soonest first. */
+function upcomingTimetableSeries() {
+    try {
+        const data = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "exam-timetables.json"), "utf8"));
+        const today = new Date().toISOString().slice(0, 10);
+        return Object.values(data.series)
+            .map(series => {
+                const dates = Object.values(series.zones).flat().map(row => row.date).sort();
+                return { label: series.label, first: dates[0], last: dates[dates.length - 1] };
+            })
+            .filter(series => series.last >= today)
+            .sort((a, b) => (a.first < b.first ? -1 : 1));
+    } catch {
+        return [];
+    }
+}
+
+/*
+    Questions students ask about past papers. Shown on the guide page and
+    given to search engines as FAQPage structured data, so both match.
+*/
+const GUIDE_FAQ = [
+    {
+        question: "Is Cashew Papers free?",
+        answer: "Yes. Every past paper, mark scheme, insert and grade threshold is free to view, with no account needed. A free account also saves your progress, your scores and your exam calendar."
+    },
+    {
+        question: "What does a paper code like 9702_s24_qp_11 mean?",
+        answer: "9702 is the syllabus code (Physics). s24 is the exam series and year: s is May/June, m is February/March and w is October/November, and 24 means 2024. qp means question paper (ms is the mark scheme, in is an insert and gt is the grade threshold table). 11 is the paper number: the first digit is the component (Paper 1) and the second is the variant."
+    },
+    {
+        question: "What is the difference between papers 11, 12 and 13?",
+        answer: "They are variants of the same paper. Cambridge sets different versions of Paper 1 for different time zones, so 11, 12 and 13 cover the same syllabus and are equally good practice."
+    },
+    {
+        question: "What are grade thresholds?",
+        answer: "Grade thresholds are the minimum raw marks needed for each grade on each paper, published by Cambridge after every exam series. A* is only awarded for the whole qualification, so single papers have thresholds for grades A to E."
+    },
+    {
+        question: "Which subjects does Cashew Papers cover?",
+        answer: "Cambridge International AS & A Level Maths (9709), Physics (9702), Chemistry (9701), Biology (9700), Economics (9708), Computer Science (9618), Psychology (9990) and Business (9609), from 2021 onwards."
+    },
+    {
+        question: "How do I find my exam dates?",
+        answer: "Open the exam timetable and choose the country your school is in. Cambridge splits countries into zones, and each zone has its own dates."
+    }
+];
+
 function escapeHTML(value) {
     return String(value)
         .replace(/&/g, "&amp;")
@@ -120,6 +188,18 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         };
     }
 
+    if (segments.length === 1 && segments[0] === "timetable") {
+        const upcoming = upcomingTimetableSeries();
+        const years = [...new Set(upcoming.map(series => series.last.slice(0, 4)))].join(" & ");
+        return {
+            title: `CIE AS & A Level Exam Timetable ${years} | ${SITE_NAME}`,
+            description:
+                `${LEVEL} exam dates for ${upcoming.map(series => series.label.replace("feb/march", "February/March").replace("may/june", "May/June").replace("oct/nov", "October/November")).join(" and ")}: ` +
+                "Maths 9709, Physics 9702, Chemistry 9701, Biology 9700, Economics 9708, " +
+                "Computer Science 9618, Psychology 9990 and Business 9609, for every zone."
+        };
+    }
+
     const [subjectKey, ...rest] = segments;
     const subject = subjects[subjectKey];
 
@@ -128,6 +208,34 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
     }
 
     const name = `${subject.name} ${subject.code}`;
+
+    if (rest[0] === "grade-thresholds") {
+
+        if (rest.length === 1) {
+            return {
+                title: `${name} Grade Thresholds, Every Series | ${SITE_NAME}`,
+                description:
+                    `${LEVEL} ${subject.name} (${subject.code}) grade thresholds for every ` +
+                    "exam series since 2021: the minimum raw mark for grades A to E on each paper."
+            };
+        }
+
+        const info = thresholdSeriesInfo(rest[1]);
+
+        if (!info || rest.length > 2) {
+            return null;
+        }
+
+        const code = `${subject.code}_${info.letter}${info.year.slice(2)}_gt`;
+
+        return {
+            title: `${subject.code} Grade Thresholds ${info.month} ${info.year} | ${subject.name} | ${SITE_NAME}`,
+            description:
+                `${LEVEL} ${subject.name} (${subject.code}) ${info.label} ${info.year} grade ` +
+                `thresholds (${code}): the minimum raw mark for grades A to E on every paper, ` +
+                "with each question paper one click away."
+        };
+    }
 
     let category = null;
 
@@ -225,6 +333,14 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
 */
 function breadcrumbTrail(segments, subjects, subjectCategories) {
 
+    if (segments.length === 1 && segments[0] === "guide") {
+        return [[`Why ${SITE_NAME}?`, ["guide"]]];
+    }
+
+    if (segments.length === 1 && segments[0] === "timetable") {
+        return [["Exam timetable", ["timetable"]]];
+    }
+
     const [subjectKey, ...rest] = segments;
     const subject = subjects[subjectKey];
 
@@ -232,6 +348,16 @@ function breadcrumbTrail(segments, subjects, subjectCategories) {
 
     const trail = [[`${subject.name} ${subject.code}`, [subjectKey]]];
     const path = [subjectKey];
+
+    if (rest[0] === "grade-thresholds") {
+        trail.push(["Grade thresholds", [subjectKey, "grade-thresholds"]]);
+        if (rest[1]) {
+            const info = thresholdSeriesInfo(rest[1]);
+            if (!info) return [];
+            trail.push([`${info.label} ${info.year}`, [subjectKey, "grade-thresholds", rest[1]]]);
+        }
+        return trail;
+    }
 
     if (subjectCategories[subjectKey] && rest.length) {
         const entry = subjectCategories[subjectKey].find(([key]) => key === rest[0]);
@@ -289,7 +415,8 @@ function structuredData(segments, subjects, subjectCategories) {
                 "@type": "Organization",
                 name: SITE_NAME,
                 url: `${SITE_URL}/`,
-                logo: `${SITE_URL}/assets/email-logo.png`
+                logo: `${SITE_URL}/assets/email-logo.png`,
+                sameAs: [INSTAGRAM_URL]
             }
         ];
     } else {
@@ -308,6 +435,21 @@ function structuredData(segments, subjects, subjectCategories) {
                 item: pageUrl(parts)
             }))
         };
+
+        if (segments.length === 1 && segments[0] === "guide") {
+            data = [
+                data,
+                {
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: GUIDE_FAQ.map(item => ({
+                        "@type": "Question",
+                        name: item.question,
+                        acceptedAnswer: { "@type": "Answer", text: item.answer }
+                    }))
+                }
+            ];
+        }
     }
 
     /* "<" escaped so the JSON can never close the script tag early. */
@@ -462,6 +604,8 @@ function writeSeo(distDir, subjects, subjectCategories) {
 }
 
 module.exports = {
+    GUIDE_FAQ,
+    INSTAGRAM_URL,
     SITE_URL,
     pageMetadata,
     writeSeo
