@@ -8305,10 +8305,43 @@ a.cp-week-paper:hover {
 }
 
 .cp-exam-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    margin-top: var(--space-1);
+    padding: 0 var(--space-3) !important;
+    border: 1px solid rgba(255, 150, 79, 0.5) !important;
+    border-radius: 999px !important;
+    background: rgba(255, 150, 79, 0.1) !important;
+    color: var(--primary);
+}
+
+.cp-exam-pick::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50% !important;
+    background: var(--primary);
+}
+
+.cp-exam-topick {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid rgba(255, 150, 79, 0.45);
+    border-radius: var(--radius-control) !important;
+    background: rgba(255, 150, 79, 0.08);
     color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--subdued);
-    text-underline-offset: 3px;
+    font-size: var(--font-small);
+    line-height: 1.5;
+}
+
+.cp-exam-row.is-undecided .cp-exam-row-day {
+    color: var(--muted);
+}
+
+.cp-exam-slot-unsure span {
+    color: var(--muted);
 }
 
 .cp-exam-pick:hover,
@@ -9054,7 +9087,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.89">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.90">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9069,13 +9102,13 @@ function documentHTML(title, body, depth = 0) {
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="${prefix}auth.js?v=0.1.89"></script>
+    <script src="${prefix}auth.js?v=0.1.90"></script>
 
-    <script src="${prefix}user-data.js?v=0.1.89"></script>
+    <script src="${prefix}user-data.js?v=0.1.90"></script>
 
-    <script src="${prefix}profile.js?v=0.1.89"></script>
+    <script src="${prefix}profile.js?v=0.1.90"></script>
 
-    <script src="${prefix}search.js?v=0.1.89"></script>
+    <script src="${prefix}search.js?v=0.1.90"></script>
 
     ${cashewPdfClientScript()}
 
@@ -11007,7 +11040,7 @@ function generateHome(subjects, searchCatalog) {
 window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
             </script>
 
-            <script src="home.js?v=0.1.91"></script>
+            <script src="home.js?v=0.1.92"></script>
 
         `,
 
@@ -11124,7 +11157,7 @@ window.cashewPaperKinds = ${JSON.stringify(PAPER_KINDS)};
 window.cashewSubjectComponents = ${JSON.stringify(components)};
             </script>
 
-            <script src="../account.js?v=0.1.89"></script>
+            <script src="../account.js?v=0.1.90"></script>
         `,
         1
     );

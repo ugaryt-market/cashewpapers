@@ -1219,12 +1219,20 @@
             panel.appendChild(make("p", "cp-panel-text", longDate(first.next.date) + " · " + (first.next.session ? SESSION_WORDS[first.next.session] : "test window")));
 
             if (first.choosable && !first.chosen) {
-                const pick = make("button", "cp-exam-pick", "your school picks one of " + first.slots.length + " dates. choose yours");
-                pick.type = "button";
-                pick.addEventListener("click", () => showExamList());
-                panel.appendChild(pick);
+                panel.appendChild(make("p", "cp-panel-note", "earliest possible date. your school picks one of " + first.slots.length + "."));
             } else if (!profile.zone && first.slots.length > 1) {
                 panel.appendChild(make("p", "cp-panel-note", "add your country in your profile for the exact date."));
+            }
+
+            /* Every exam still waiting on a date, not just the next one. */
+            const toPick = exams.filter(exam => exam.choosable && !exam.chosen).length;
+
+            if (toPick) {
+                const pick = make("button", "cp-exam-pick",
+                    "you have " + toPick + (toPick === 1 ? " exam" : " exams") + " to pick dates for");
+                pick.type = "button";
+                pick.addEventListener("click", () => showExamList({ focusUndecided: true }));
+                panel.appendChild(pick);
             }
         }
 
@@ -1241,9 +1249,11 @@
        between two dates, the student picks the one they sit.
        ------------------------------------------------------------ */
 
-    function showExamList() {
+    function showExamList(options) {
 
         if (document.getElementById("examList")) return;
+
+        const settings = options || {};
 
         const modal = make("div", "cp-modal");
         modal.id = "examList";
@@ -1306,7 +1316,11 @@
             status.textContent = "saving...";
             try {
                 const slots = Object.assign({}, (examProfile && examProfile.examSlots) || {});
-                slots[exam.key] = date;
+                if (date) {
+                    slots[exam.key] = date;
+                } else {
+                    delete slots[exam.key];
+                }
                 examProfile = await CashewUserData.saveStudyProfile({ examSlots: slots });
                 status.textContent = "saved.";
                 fill();
@@ -1332,11 +1346,18 @@
                 body.appendChild(make("p", "cp-panel-text", "no upcoming exams to show yet."));
             }
 
+            const toPick = result.upcoming.filter(exam => exam.choosable && !exam.chosen).length;
+
+            if (toPick) {
+                body.appendChild(make("p", "cp-exam-topick",
+                    toPick + (toPick === 1 ? " exam needs" : " exams need") + " a date. if you know which date your school is using, pick it below. if not, leave it on \"not sure yet\" and we'll count down to the earliest one."));
+            }
+
             const list = make("ul", "cp-exam-list");
 
             result.upcoming.forEach(exam => {
 
-                const item = make("li", "cp-exam-row");
+                const item = make("li", "cp-exam-row" + (exam.choosable && !exam.chosen ? " is-undecided" : ""));
                 const date = make("div", "cp-exam-row-date");
                 const day = dateFromKey(exam.next.date);
                 date.appendChild(make("span", "cp-exam-row-day", String(day.getDate())));
@@ -1356,7 +1377,7 @@
                     const group = make("fieldset", "cp-exam-slots");
                     group.appendChild(make("legend", "", exam.chosen
                         ? "your school chooses the date. you picked:"
-                        : "your school chooses one of these dates. pick the one on your timetable:"));
+                        : "your school chooses one of these dates. which one is yours?"));
 
                     const today = todayKey();
 
@@ -1373,6 +1394,18 @@
                         label.appendChild(make("span", "", slotText(slot)));
                         group.appendChild(label);
                     });
+
+                    /* For students who don't know yet: clears any choice. */
+                    const unsure = make("label", "cp-exam-slot cp-exam-slot-unsure");
+                    const unsureInput = make("input");
+                    unsureInput.type = "radio";
+                    unsureInput.name = "slot-" + exam.key;
+                    unsureInput.value = "";
+                    unsureInput.checked = !exam.chosen;
+                    unsureInput.addEventListener("change", () => choose(exam, ""));
+                    unsure.appendChild(unsureInput);
+                    unsure.appendChild(make("span", "", "not sure yet"));
+                    group.appendChild(unsure);
 
                     main.appendChild(group);
                 }
@@ -1392,6 +1425,11 @@
 
         fill();
         title.focus();
+
+        if (settings.focusUndecided) {
+            const first = body.querySelector(".cp-exam-row.is-undecided");
+            if (first) first.scrollIntoView({ block: "center" });
+        }
     }
 
     /* ------------------------------------------------------------
