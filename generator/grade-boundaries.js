@@ -272,7 +272,7 @@ function groupTextItemsIntoLines(items, tolerance = 1.5) {
         .filter(Boolean);
 }
 
-async function extractFirstPageLines(pdfPath) {
+async function extractPageLines(pdfPath) {
     let pdfjs;
 
     try {
@@ -299,12 +299,23 @@ async function extractFirstPageLines(pdfPath) {
             throw new Error("The PDF has no pages.");
         }
 
-        const page = await pdf.getPage(1);
-        const content = await page.getTextContent();
+        /*
+            Component rows can continue on later pages (for example a
+            second table for the paper 6 variants), so read every page.
+            Lines are grouped per page: baselines repeat across pages.
+        */
+        const pages = [];
+
+        for (let number = 1; number <= pdf.numPages; number += 1) {
+            const page = await pdf.getPage(number);
+            const content = await page.getTextContent();
+            pages.push(groupTextItemsIntoLines(content.items));
+        }
 
         return {
             pageCount: pdf.numPages,
-            lines: groupTextItemsIntoLines(content.items)
+            firstPageLines: pages[0],
+            lines: [].concat(...pages)
         };
     } finally {
         await loadingTask.destroy();
@@ -548,10 +559,10 @@ async function buildGradeBoundaryDatabase(options = {}) {
         }
 
         const extracted =
-            await extractFirstPageLines(file.absolutePath);
+            await extractPageLines(file.absolutePath);
 
         const firstPageText =
-            extracted.lines.join("\n");
+            extracted.firstPageLines.join("\n");
 
         const metadata =
             validateDocumentMetadata(
