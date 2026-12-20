@@ -1,8 +1,8 @@
 const SUBJECT_ICON_FILES = {
-    mathematics: "16.svg",
+    mathematics: "16.png",
     physics: "17.svg",
     biology: "18.svg",
-    chemistry: "19.svg",
+    chemistry: "19.png",
     economics: "20.svg",
     computerscience: "21.svg",
     psychology: "22.svg",
@@ -110,7 +110,7 @@ function generateSubjectSelectionPage(subjects) {
 
     <link
         rel="stylesheet"
-        href="../style.css?v=0.1.95"
+        href="../style.css?v=0.1.96"
     >
 
     <link

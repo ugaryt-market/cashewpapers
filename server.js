@@ -63,9 +63,41 @@ app.get(
 );
 
 
+/*
+    folder/index.html is the same page as folder/: send it to the one
+    address search engines should use.
+*/
+app.use(
+    (req, res, next) => {
+
+        if (/\/index\.html$/i.test(req.path)) {
+            const query = req.originalUrl.indexOf("?");
+            return res.redirect(
+                301,
+                req.path.replace(/index\.html$/i, "") +
+                    (query === -1 ? "" : req.originalUrl.slice(query))
+            );
+        }
+
+        next();
+    }
+);
+
+
 app.use(
     express.static(
-        DIST_DIR
+        DIST_DIR,
+        {
+            /*
+                Files linked with a ?v= version change address on every
+                update, so browsers can keep them for 30 days.
+            */
+            setHeaders(res) {
+                if (res.req && res.req.query && res.req.query.v) {
+                    res.setHeader("Cache-Control", "public, max-age=2592000");
+                }
+            }
+        }
     )
 );
 

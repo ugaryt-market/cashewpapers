@@ -4,7 +4,7 @@
     "private": true,
     "main": "server.js",
     "scripts": {
-        "build": "node generator/generate.js && node generator/grade-boundaries.js",
+        "build": "node generator/generate.js && node generator/grade-boundaries.js && node generator/paper-facts.js",
         "start": "node server.js",
         "test": "node --test generator/grade-boundaries.test.js"
     },

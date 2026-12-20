@@ -28,10 +28,10 @@ const WEB_DIR = path.join(ROOT, "web");
 const ASSETS_DIR = path.join(ROOT, "assets");
 
 const SUBJECT_ICON_FILES = {
-    mathematics: "16.svg",
+    mathematics: "16.png",
     physics: "17.svg",
     biology: "18.svg",
-    chemistry: "19.svg",
+    chemistry: "19.png",
     economics: "20.svg",
     computerscience: "21.svg",
     psychology: "22.svg",
@@ -56,10 +56,10 @@ const IMAGE_ASSETS = [
     "email-logo.png",
     "og-image.jpg",
     "favicon.svg",
-    "16.svg",
+    "16.png",
     "17.svg",
     "18.svg",
-    "19.svg",
+    "19.png",
     "20.svg",
     "21.svg",
     "22.svg",
@@ -7967,7 +7967,18 @@ body:has(.cp-home) .nav-inner .paper-search {
     50% { opacity: 0.75; transform: scale(1.06); }
 }
 
-.cp-hero h1 {
+.cp-hero-eyebrow {
+    margin: 0 0 var(--space-3) !important;
+    font-size: 14px !important;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    color: var(--primary) !important;
+}
+
+.cp-hero-typing {
+    color: var(--heading);
+    text-transform: lowercase;
     font-size: clamp(34px, 3.4vw, 54px) !important;
     font-weight: 400;
     letter-spacing: -1px;
@@ -8627,6 +8638,61 @@ body:has(.pdf-v2) main {
     border-top: 1px solid var(--border) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+}
+
+/* ---- about this paper: one slim strip under the paper ---- */
+
+.paper-facts {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px 22px;
+    padding: 7px 14px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-transform: lowercase;
+}
+
+.paper-facts::-webkit-scrollbar {
+    display: none;
+}
+
+.paper-facts .pf-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.paper-facts .pf-label {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.paper-facts .pf-muted {
+    opacity: 0.7;
+}
+
+.paper-facts a,
+.paper-facts .pf-current {
+    color: inherit;
+    text-decoration: none;
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+
+.paper-facts a:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.paper-facts .pf-current {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 /* ---- toolbar ---- */
@@ -9475,7 +9541,7 @@ function documentPageHTML(title, body, prefix, depth) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.95">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.96">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9513,7 +9579,7 @@ function documentPageHTML(title, body, prefix, depth) {
 
     <div class="nav-inner">
 
-        <a class="logo" href="${prefix}index.html" aria-label="cashewpapers">
+        <a class="logo" href="${prefix || "./"}" aria-label="cashewpapers">
             <img
                 class="brand-logo"
                 src="${assetPath("cashewpapers.svg", depth)}"
@@ -11295,9 +11361,11 @@ function generateHome(subjects, searchCatalog) {
                         <img src="${assetPath("favicon.svg", 0)}" alt="">
                     </div>
 
-                    <h1 aria-label="your study prompt for today.">
+                    <h1 class="cp-hero-eyebrow">cambridge as &amp; a level past papers</h1>
+
+                    <p class="cp-hero-typing" aria-label="your study prompt for today.">
                         <span id="heroTyping"></span><span class="typing-cursor" aria-hidden="true">|</span>
-                    </h1>
+                    </p>
 
                     <p class="cp-hero-sub">organized like a study tool, not a filing cabinet. all the papers, with none of the mess.</p>
 
@@ -12697,7 +12765,7 @@ function generateGuidePage(stats) {
                         </p>
                     </div>
 
-                    <a href="../index.html">
+                    <a href="../">
                         browse subjects →
                     </a>
 
@@ -14343,7 +14411,7 @@ const paperDisplayCode =
 
                                         <a
                                             class="paper-calendar-button"
-                                            href="${schedulerHref}"
+                                            href="${schedulerHref}" rel="nofollow"
                                             title="schedule this paper"
                                             aria-label="schedule this paper"
                                         >
@@ -14920,7 +14988,7 @@ const paperDisplayCode =
 
                         <a
     class="paper-calendar-button"
-    href="${schedulerHref}"
+    href="${schedulerHref}" rel="nofollow"
     title="schedule this paper"
     aria-label="schedule this paper"
 >
@@ -15070,6 +15138,25 @@ function generatePdfReaderPage(paperPage = null) {
         }).replace(/</g, "\\u003c")};</script>`
         : "";
 
+    /*
+        Real links in the HTML for crawlers and no-JS readers; the viewer
+        script still sets them again (and hides what doesn't apply).
+    */
+    const toRoot = paperPage ? "../".repeat(paperPage.depth) : "";
+    const attr = value => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    const sessionNames = { "february-march": "feb/mar", "may-june": "may/june", "october-november": "oct/nov" };
+    const backParts = paperPage ? String(paperPage.params.returnTo || "").split("/").filter(Boolean) : [];
+    const backLabel = backParts.length >= 2 && sessionNames[backParts[backParts.length - 1]]
+        ? sessionNames[backParts[backParts.length - 1]] + " " + backParts[backParts.length - 2]
+        : "back";
+    const backHref = paperPage && paperPage.params.returnTo ? toRoot + paperPage.params.returnTo : "#";
+    const resourceHref = value =>
+        !value ? "#" : /^https?:\/\//.test(value) ? value : toRoot + value;
+    const markSchemeHref = paperPage && paperPage.links.markScheme ? paperPage.links.markScheme : "#";
+    const questionPaperHref = paperPage && paperPage.links.questionPaper ? paperPage.links.questionPaper : "#";
+    const insertHref = paperPage ? resourceHref(paperPage.params.insertFile) : "#";
+    const sourceHref = paperPage ? resourceHref(paperPage.params.sourceFile) : "#";
+
     const html = documentHTML(
         "PDF Viewer",
         `
@@ -15081,9 +15168,9 @@ function generatePdfReaderPage(paperPage = null) {
 
                     <div class="pdf-bar-start">
 
-                        <a class="pdf-back" id="nativePdfReturn" href="#">
+                        <a class="pdf-back" id="nativePdfReturn" href="${attr(backHref)}">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
-                            <span class="pdf-back-text">back</span>
+                            <span class="pdf-back-text">${backLabel}</span>
                         </a>
 
                         <span class="pdf-code" id="nativePdfCode">${paperPage ? paperPageSlug(paperPage.params.file).replace(/-/g, "_") : ""}</span>
@@ -15093,27 +15180,27 @@ function generatePdfReaderPage(paperPage = null) {
                     <div class="pdf-switch" id="nativePdfSwitch" role="group" aria-label="document">
 
                         <span class="pdf-switch-item" id="nativePdfQuestionPaperItem">
-                            <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="#">question paper</a>
-                            <a class="pdf-newtab" id="nativePdfQuestionPaperNewTab" href="#" target="_blank" rel="noopener noreferrer" title="open question paper in a new tab" aria-label="open question paper in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+                            <a class="pdf-switch-option" id="nativePdfQuestionPaper" href="${attr(questionPaperHref)}">question paper</a>
+                            <a class="pdf-newtab" id="nativePdfQuestionPaperNewTab" href="${attr(questionPaperHref)}" target="_blank" rel="noopener noreferrer" title="open question paper in a new tab" aria-label="open question paper in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
                         </span>
 
                         <span class="pdf-switch-option is-current" id="nativePdfCurrent" aria-current="page">question paper</span>
 
                         <span class="pdf-switch-item" id="nativePdfMarkSchemeItem">
-                            <a class="pdf-switch-option" id="nativePdfMarkScheme" href="#">mark scheme</a>
-                            <a class="pdf-newtab" id="nativePdfMarkSchemeNewTab" href="#" target="_blank" rel="noopener noreferrer" title="open mark scheme in a new tab" aria-label="open mark scheme in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+                            <a class="pdf-switch-option" id="nativePdfMarkScheme" href="${attr(markSchemeHref)}">mark scheme</a>
+                            <a class="pdf-newtab" id="nativePdfMarkSchemeNewTab" href="${attr(markSchemeHref)}" target="_blank" rel="noopener noreferrer" title="open mark scheme in a new tab" aria-label="open mark scheme in a new tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
                         </span>
 
                     </div>
 
                     <div class="pdf-bar-end">
 
-                        <a class="pdf-tool" id="nativePdfInsert" href="#">
+                        <a class="pdf-tool" id="nativePdfInsert" href="${attr(insertHref)}">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>
                             <span>insert</span>
                         </a>
 
-                        <a class="pdf-tool" id="nativePdfSourceFile" href="#" download>
+                        <a class="pdf-tool" id="nativePdfSourceFile" href="${attr(sourceHref)}" download>
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
                             <span>source files</span>
                         </a>
@@ -15175,6 +15262,7 @@ function generatePdfReaderPage(paperPage = null) {
                     ></iframe>
 
                 </div>
+                ${paperPage ? "<!--paper-facts-->" : ""}
 
             </div>
 

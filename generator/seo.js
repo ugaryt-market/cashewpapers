@@ -451,7 +451,7 @@ function writeSeo(distDir, subjects, subjectCategories) {
 
     fs.writeFileSync(
         path.join(distDir, "robots.txt"),
-        `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+        `User-agent: *\nAllow: /\nDisallow: /scheduler/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
         "utf8"
     );
 
