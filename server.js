@@ -13,6 +13,24 @@ const DIST_DIR =
     );
 
 
+/*
+    One address per page for search engines: www.cashewpapers.com
+    redirects permanently to cashewpapers.com, keeping the path.
+*/
+app.use(
+    (req, res, next) => {
+
+        const host = String(req.headers.host || "").toLowerCase();
+
+        if (host.startsWith("www.")) {
+            return res.redirect(301, "https://" + host.slice(4) + req.originalUrl);
+        }
+
+        next();
+    }
+);
+
+
 app.use(
     express.static(
         DIST_DIR

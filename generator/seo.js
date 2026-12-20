@@ -19,6 +19,9 @@ const path = require("path");
 const SITE_URL = "https://cashewpapers.com";
 const SITE_NAME = "Cashew Papers";
 
+/* Picture shown when a link to the site is shared (1200 × 630). */
+const SHARE_IMAGE = `${SITE_URL}/assets/og-image.jpg`;
+
 /* Tool, account and sign-in pages: kept out of search results. */
 const NOINDEX_PAGES = new Set([
     "account",
@@ -211,6 +214,95 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
     };
 }
 
+/*
+    Names for each level of a page's address, for the BreadcrumbList
+    structured data: [["Physics 9702", ["physics"]], ["Written",
+    ["physics", "written"]], ...]. Returns [] when a level is unknown.
+*/
+function breadcrumbTrail(segments, subjects, subjectCategories) {
+
+    const [subjectKey, ...rest] = segments;
+    const subject = subjects[subjectKey];
+
+    if (!subject) return [];
+
+    const trail = [[`${subject.name} ${subject.code}`, [subjectKey]]];
+    const path = [subjectKey];
+
+    if (subjectCategories[subjectKey] && rest.length) {
+        const entry = subjectCategories[subjectKey].find(([key]) => key === rest[0]);
+        if (entry) {
+            path.push(rest.shift());
+            trail.push([entry[1], [...path]]);
+        }
+    }
+
+    const [year, sessionSlug] = rest;
+
+    if (year) {
+        path.push(year);
+        trail.push([year, [...path]]);
+    }
+
+    if (sessionSlug) {
+        const label = sessionSlug === "all"
+            ? "All sessions"
+            : (SESSIONS[sessionSlug] || {}).label;
+        if (!label) return [];
+        path.push(sessionSlug);
+        trail.push([label, [...path]]);
+    }
+
+    return trail;
+}
+
+/* Structured data (JSON-LD) that helps search engines understand a page. */
+function structuredData(segments, subjects, subjectCategories) {
+
+    let data;
+
+    if (segments.length === 0) {
+        data = [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: SITE_NAME,
+                alternateName: "cashewpapers",
+                url: `${SITE_URL}/`,
+                description: `Free ${LEVEL} past papers and mark schemes.`
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: `${SITE_URL}/`,
+                logo: `${SITE_URL}/assets/email-logo.png`
+            }
+        ];
+    } else {
+
+        const trail = breadcrumbTrail(segments, subjects, subjectCategories);
+
+        if (!trail.length) return "";
+
+        data = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [["Home", []], ...trail].map(([name, parts], index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name,
+                item: pageUrl(parts)
+            }))
+        };
+    }
+
+    /* "<" escaped so the JSON can never close the script tag early. */
+    const json = JSON.stringify(data).replace(/</g, "\\u003c");
+
+    return `    <script type="application/ld+json">${json}</script>\n`;
+}
+
 function pageUrl(segments) {
     return segments.length
         ? `${SITE_URL}/${segments.join("/")}/`
@@ -234,6 +326,14 @@ function headTags(meta, url) {
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
     <meta property="og:url" content="${url}">
+    <meta property="og:image" content="${SHARE_IMAGE}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="cashewpapers: free AS and A level past papers and mark schemes">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${SHARE_IMAGE}">
 `;
 }
 
@@ -268,7 +368,11 @@ function writeSeo(distDir, subjects, subjectCategories) {
 
         fs.writeFileSync(
             file,
-            html.replace(titleMatch[0], title + headTags(meta, url)),
+            html.replace(
+                titleMatch[0],
+                title + headTags(meta, url) +
+                    (meta.noindex ? "" : structuredData(segments, subjects, subjectCategories))
+            ),
             "utf8"
         );
 

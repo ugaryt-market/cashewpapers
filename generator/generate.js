@@ -54,6 +54,7 @@ const CATEGORY_ICON_FILES = {
 const IMAGE_ASSETS = [
     "cashewpapers.svg",
     "email-logo.png",
+    "og-image.jpg",
     "favicon.svg",
     "16.svg",
     "17.svg",
@@ -9405,8 +9406,6 @@ function documentHTML(title, body, depth = 0) {
 <html lang="en">
 
 <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-
 
     <meta charset="UTF-8">
 
