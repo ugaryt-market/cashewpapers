@@ -31,6 +31,38 @@ app.use(
 );
 
 
+/*
+    Old viewer addresses (viewer/?file=...pdf) redirect permanently to
+    the paper's own page when it has one, so bookmarks, calendar links
+    and search engines all end up on the same address.
+*/
+let paperPages = {};
+
+try {
+    paperPages = JSON.parse(
+        require("fs").readFileSync(path.join(DIST_DIR, "data", "paper-pages.json"), "utf8")
+    );
+} catch {
+    paperPages = {};
+}
+
+app.get(
+    "/viewer/",
+    (req, res, next) => {
+
+        const file = String(req.query.file || "");
+        const code = file.split("/").pop().replace(/\.pdf$/i, "").toLowerCase();
+        const target = paperPages[code];
+
+        if (!target) {
+            return next();
+        }
+
+        res.redirect(301, "/" + target);
+    }
+);
+
+
 app.use(
     express.static(
         DIST_DIR

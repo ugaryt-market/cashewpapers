@@ -8680,6 +8680,19 @@ body:has(.pdf-v2) main {
     white-space: nowrap;
 }
 
+/* Read by screen readers and search engines, not shown. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .pdf-switch {
     display: inline-flex;
     align-items: center;
@@ -9396,9 +9409,47 @@ body:has(.pdf-v2) main {
    HTML HELPERS
    ============================================================ */
 
+/*
+    The navigation/account script at the end of every page is identical
+    everywhere, so it is written once to site.js (cached by the browser)
+    instead of being repeated inside each of the ~3,500 pages.
+*/
+let siteScript = null;
+let siteScriptVersion = "";
+
+function externalSiteScript(html, prefix) {
+
+    const pattern = /<script>\s*\/\* The site root, relative to this page \(set on <body> by documentHTML\)\. \*\/[\s\S]*?<\/script>/;
+    const match = html.match(pattern);
+
+    if (!match) {
+        throw new Error("site script not found");
+    }
+
+    const code = match[0].replace(/^<script>/, "").replace(/<\/script>$/, "");
+
+    if (siteScript === null) {
+        siteScript = code;
+        siteScriptVersion = crypto.createHash("sha1").update(code).digest("hex").slice(0, 10);
+        writeFile(path.join(DIST_DIR, "site.js"), code);
+    } else if (code !== siteScript) {
+        throw new Error("site script differs between pages");
+    }
+
+    return html.replace(
+        match[0],
+        () => `<script src="${prefix}site.js?v=${siteScriptVersion}"></script>`
+    );
+}
+
 function documentHTML(title, body, depth = 0) {
 
     const prefix = "../".repeat(depth);
+
+    return externalSiteScript(documentPageHTML(title, body, prefix, depth), prefix);
+}
+
+function documentPageHTML(title, body, prefix, depth) {
 
     return `
 
@@ -9418,7 +9469,7 @@ function documentHTML(title, body, depth = 0) {
         ${String(title).toLowerCase()} · cashew papers
     </title>
 
-    <link rel="stylesheet" href="${prefix}style.css?v=0.1.94">
+    <link rel="stylesheet" href="${prefix}style.css?v=0.1.95">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -9566,6 +9617,9 @@ ${body}
 
 <script>
 
+/* The site root, relative to this page (set on <body> by documentHTML). */
+var SITE_PREFIX = document.body.dataset.searchPrefix || "";
+
 async function updateAuthNavigation() {
 
     const authNav = document.getElementById("authNav");
@@ -9590,18 +9644,18 @@ async function updateAuthNavigation() {
     });
 
     document.querySelectorAll("[data-auth-link]").forEach(link => {
-        link.href = "${prefix}" + link.dataset.authLink + "/";
+        link.href = SITE_PREFIX + link.dataset.authLink + "/";
     });
 
     if (user) {
 
-        authNav.href = "${prefix}account/";
+        authNav.href = SITE_PREFIX + "account/";
         authNav.setAttribute("aria-label", "profile");
         authNav.title = "profile";
 
     } else {
 
-        authNav.href = "${prefix}login/";
+        authNav.href = SITE_PREFIX + "login/";
         authNav.setAttribute("aria-label", "log in or sign up");
         authNav.title = "log in or sign up";
 
@@ -9683,7 +9737,7 @@ function applyMathsPaperFilter(user) {
         note.id = "mathsFilterNote";
         note.className = "maths-filter-note";
         note.innerHTML =
-            'showing only the maths papers you take. <a href="${prefix}account/#subjects">change your papers</a>';
+            'showing only the maths papers you take. <a href="' + SITE_PREFIX + 'account/#subjects">change your papers</a>';
         cards[0].parentNode.insertBefore(note, cards[0]);
     }
 }
@@ -10143,7 +10197,7 @@ function showLoginRequired(anchor) {
             : null;
 
     if (!progress) {
-        window.location.href = "${prefix}signup/";
+        window.location.href = SITE_PREFIX + "signup/";
         return;
     }
 
@@ -10154,11 +10208,11 @@ function showLoginRequired(anchor) {
     notice.setAttribute("role", "status");
 
     const signup = document.createElement("a");
-    signup.href = "${prefix}signup/";
+    signup.href = SITE_PREFIX + "signup/";
     signup.textContent = "sign up free";
 
     const login = document.createElement("a");
-    login.href = "${prefix}login/";
+    login.href = SITE_PREFIX + "login/";
     login.textContent = "log in";
 
     notice.append("sign up to tick off papers and log your scores. ", signup, " or ", login, ".");
@@ -13727,6 +13781,70 @@ function sharedPaperInsertHref(
 
 }
 
+/*
+    Paper pages
+    -----------
+
+    Every question paper and mark scheme linked from a session page also
+    gets its own viewer page at a clean address, e.g.
+    physics/written/2024/may-june/9702-s24-qp-11/, which search engines
+    can index (viewer/?file=... addresses all look like one page to them).
+    paperViewerHref() records each one here as the session pages are
+    built; writePaperPages() writes them at the end of the build.
+*/
+const PAPER_PAGES = new Map();
+
+function paperPageSlug(file) {
+    return String(file || "")
+        .split("/").pop()
+        .replace(/\.pdf$/i, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
+
+function writePaperPages() {
+
+    const redirects = {};
+
+    for (const [file, entry] of PAPER_PAGES) {
+
+        const depth = entry.path.split("/").filter(Boolean).length;
+        const toRoot = "../".repeat(depth);
+        const linkTo = other =>
+            other && PAPER_PAGES.has(other)
+                ? toRoot + PAPER_PAGES.get(other).path
+                : null;
+
+        const code = paperPageSlug(file).replace(/-/g, "_");
+        const kind = /_ms_/i.test(code) ? "mark scheme" : "question paper";
+
+        writeFile(
+            path.join(DIST_DIR, ...entry.path.split("/").filter(Boolean), "index.html"),
+            generatePdfReaderPage({
+                depth,
+                path: entry.path,
+                params: entry.params,
+                links: {
+                    markScheme: linkTo(entry.params.markScheme),
+                    questionPaper: linkTo(entry.params.questionPaper)
+                },
+                heading: `${code} ${kind}${entry.params.returnLabel ? " · " + entry.params.returnLabel : ""}`
+            })
+        );
+
+        redirects[code] = entry.path;
+    }
+
+    /* Lets server.js send old viewer/?file=... links to the paper's page. */
+    writeFile(
+        path.join(DIST_DIR, "data", "paper-pages.json"),
+        JSON.stringify(redirects)
+    );
+
+    console.log(`Paper pages: ${PAPER_PAGES.size}`);
+}
+
 function paperViewerHref(
     file,
     gradeBoundary,
@@ -13738,6 +13856,32 @@ function paperViewerHref(
     returnLabel = null,
     insertFile = null
 ) {
+
+    const slug = paperPageSlug(file);
+    const sessionPath = String(returnTo || "").split("#")[0];
+
+    if (slug && /^[a-z0-9-]+(\/[a-z0-9-]+)*\/$/.test(sessionPath)) {
+
+        const pagePath = sessionPath + slug + "/";
+
+        if (!PAPER_PAGES.has(file)) {
+            PAPER_PAGES.set(file, {
+                path: pagePath,
+                params: {
+                    file,
+                    gradeBoundary,
+                    markScheme,
+                    questionPaper,
+                    returnTo: sessionPath,
+                    returnLabel,
+                    sourceFile,
+                    insertFile
+                }
+            });
+        }
+
+        return "../".repeat(pageDepth) + PAPER_PAGES.get(file).path;
+    }
 
     let href =
         "../".repeat(pageDepth) +
@@ -14878,12 +15022,29 @@ const paperDisplayCode =
    NATIVE PDF VIEWER PAGE
    ============================================================ */
 
-function generatePdfReaderPage() {
+function generatePdfReaderPage(paperPage = null) {
 
-    return documentHTML(
+    /*
+        paperPage (for a clean paper address): { depth, path, params,
+        links, heading }. Its settings are handed to the viewer script
+        in window.CASHEW_VIEWER instead of the address's ?query.
+    */
+    const viewerConfig = paperPage
+        ? `<script>window.CASHEW_VIEWER = ${JSON.stringify({
+            params: new URLSearchParams(
+                Object.entries(paperPage.params).filter(([, value]) => value)
+            ).toString(),
+            path: paperPage.path,
+            links: paperPage.links
+        }).replace(/</g, "\\u003c")};</script>`
+        : "";
+
+    const html = documentHTML(
         "PDF Viewer",
         `
+            ${viewerConfig}
             <div class="native-pdf-page pdf-v2">
+            ${paperPage ? `<h1 class="sr-only">${paperPage.heading}</h1>` : ""}
 
                 <div class="pdf-bar">
 
@@ -14894,7 +15055,7 @@ function generatePdfReaderPage() {
                             <span class="pdf-back-text">back</span>
                         </a>
 
-                        <span class="pdf-code" id="nativePdfCode"></span>
+                        <span class="pdf-code" id="nativePdfCode">${paperPage ? paperPageSlug(paperPage.params.file).replace(/-/g, "_") : ""}</span>
 
                     </div>
 
@@ -14989,10 +15150,16 @@ function generatePdfReaderPage() {
             <script>
 (function () {
 
+    /* Set on clean paper pages; absent on viewer/?file=... */
+    const paperPage = window.CASHEW_VIEWER || null;
+
     const params =
         new URLSearchParams(
-            window.location.search
+            paperPage ? paperPage.params : window.location.search
         );
+
+    /* The site root, relative to this page ("../" on viewer/). */
+    const siteRoot = document.body.dataset.searchPrefix || "../";
 
     const fileParam =
         params.get("file");
@@ -15054,7 +15221,7 @@ function generatePdfReaderPage() {
                     code: name.replace(/\\.pdf$/i, "").toLowerCase(),
                     label: String(returnLabelParam || "").toLowerCase(),
                     paperKey: [match[1], category, year, match[2].toLowerCase(), match[3]].join("-"),
-                    href: "viewer/" + window.location.search,
+                    href: paperPage ? paperPage.path : "viewer/" + window.location.search,
                     openedAt: new Date().toISOString()
                 })
             );
@@ -15112,7 +15279,8 @@ function generatePdfReaderPage() {
             current.style.order = kind === "mark scheme" ? "2" : "1";
         }
 
-        if (name) document.title = name.toLowerCase() + " · cashew papers";
+        /* Paper pages keep their descriptive title for search engines. */
+        if (name && !window.CASHEW_VIEWER) document.title = name.toLowerCase() + " · cashew papers";
     })();
 
     const pdfPage =
@@ -15264,7 +15432,8 @@ function generatePdfReaderPage() {
         /* Local paths resolve from the site root; storage URLs are absolute. */
         questionPaperUrl =
             window.cashewPdf.resourceUrl(
-                decodedFile
+                decodedFile,
+                siteRoot
             );
 
         if (fullscreen) {
@@ -15289,7 +15458,7 @@ function generatePdfReaderPage() {
 
         if (returnButton && returnToParam) {
             returnButton.href = new URL(
-                "../" + decodeURIComponent(returnToParam),
+                siteRoot + decodeURIComponent(returnToParam),
                 window.location.href
             ).href;
             const seriesLabel = String(returnLabelParam || "paper list")
@@ -15369,7 +15538,9 @@ if (
             (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
         markSchemeButton.href =
-            preserveViewerReturnContext(markSchemeUrl);
+            paperPage && paperPage.links && paperPage.links.markScheme
+                ? paperPage.links.markScheme
+                : preserveViewerReturnContext(markSchemeUrl);
         document.getElementById("nativePdfMarkSchemeNewTab").href = markSchemeButton.href;
 
     } catch (error) {
@@ -15431,7 +15602,9 @@ if (questionPaperButton) {
                 (insertFileParam ? "&insertFile=" + encodeURIComponent(insertFileParam) : "");
 
             questionPaperButton.href =
-                preserveViewerReturnContext(questionPaperTarget);
+                paperPage && paperPage.links && paperPage.links.questionPaper
+                    ? paperPage.links.questionPaper
+                    : preserveViewerReturnContext(questionPaperTarget);
             document.getElementById("nativePdfQuestionPaperNewTab").href = questionPaperButton.href;
 
             questionPaperButton.style.display =
@@ -15473,7 +15646,8 @@ if (questionPaperButton) {
                 window.cashewPdf.resourceUrl(
                     decodeURIComponent(
                         sourceFileParam
-                    )
+                    ),
+                    siteRoot
                 );
 
         } catch (error) {
@@ -15499,7 +15673,7 @@ if (questionPaperButton) {
     */
     if (insertButton && insertFileParam) {
         try {
-            insertButton.href = window.cashewPdf.resourceUrl(decodeURIComponent(insertFileParam));
+            insertButton.href = window.cashewPdf.resourceUrl(decodeURIComponent(insertFileParam), siteRoot);
         } catch (error) {
             console.error("cashewpapers: unable to load insert", error);
             hideInsertButton();
@@ -15543,7 +15717,7 @@ if (questionPaperButton) {
         if (!gradeBoundaryDatabasePromise) {
 
             gradeBoundaryDatabasePromise =
-                fetch("../data/grade-boundaries.json")
+                fetch(siteRoot + "data/grade-boundaries.json")
                     .then(response => {
 
                         if (!response.ok) {
@@ -15822,7 +15996,7 @@ if (questionPaperButton) {
             "inline-flex";
 
         const markPageUrl =
-            "../mark/?file=" +
+            siteRoot + "mark/?file=" +
             encodeURIComponent(
                 decodedFile
             );
@@ -15883,7 +16057,41 @@ if (questionPaperButton) {
 })();
             </script>
         `,
-        1
+        paperPage ? paperPage.depth : 1
+    );
+
+    return externalViewerScript(html, paperPage ? paperPage.depth : 1);
+}
+
+/*
+    The viewer's main script is the same on viewer/ and on all ~3,000
+    paper pages, so it is written once to viewer.js (cached by the
+    browser) instead of being repeated inside every page.
+*/
+const VIEWER_SCRIPT_MARKER = "/* Set on clean paper pages; absent on viewer/?file=... */";
+let viewerScript = null;
+
+function externalViewerScript(html, depth) {
+
+    const pattern = /<script>\s*\(function \(\) \{\s*\/\* Set on clean paper pages[\s\S]*?<\/script>/;
+    const match = html.match(pattern);
+
+    if (!match) {
+        throw new Error("viewer script not found");
+    }
+
+    const code = match[0].replace(/^<script>/, "").replace(/<\/script>$/, "");
+
+    if (viewerScript === null) {
+        viewerScript = code;
+        writeFile(path.join(DIST_DIR, "viewer.js"), code);
+    }
+
+    const version = require("crypto").createHash("sha1").update(viewerScript).digest("hex").slice(0, 10);
+
+    return html.replace(
+        match[0],
+        () => `<script src="${"../".repeat(depth)}viewer.js?v=${version}"></script>`
     );
 }
 
@@ -19464,6 +19672,10 @@ function generate() {
     );
 
     writeFile(path.join(DIST_DIR, "account", "index.html"), generateProfilePage(subjects, searchCatalog));
+
+    /* One viewer page per paper, at a clean address (see PAPER_PAGES). */
+
+    writePaperPages();
 
     /* Search engine metadata, sitemap.xml and robots.txt */
 

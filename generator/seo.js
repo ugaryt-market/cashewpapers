@@ -167,9 +167,9 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         };
     }
 
-    const [year, sessionSlug] = rest;
+    const [year, sessionSlug, paperSlug] = rest;
 
-    if (!/^\d{4}$/.test(year) || rest.length > 2) {
+    if (!/^\d{4}$/.test(year) || rest.length > 3) {
         return null;
     }
 
@@ -198,6 +198,10 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
 
     if (!session) {
         return null;
+    }
+
+    if (paperSlug) {
+        return paperMetadata(paperSlug, subject, category, session, year);
     }
 
     const numbers = paperNumbers(html, subject.code, session.letter, year);
@@ -237,7 +241,7 @@ function breadcrumbTrail(segments, subjects, subjectCategories) {
         }
     }
 
-    const [year, sessionSlug] = rest;
+    const [year, sessionSlug, paperSlug] = rest;
 
     if (year) {
         path.push(year);
@@ -251,6 +255,15 @@ function breadcrumbTrail(segments, subjects, subjectCategories) {
         if (!label) return [];
         path.push(sessionSlug);
         trail.push([label, [...path]]);
+    }
+
+    if (paperSlug) {
+        const paper = paperInfo(paperSlug);
+        path.push(paperSlug);
+        trail.push([
+            paper.number ? `Paper ${paper.number} ${paper.kind.toLowerCase()}` : paper.code,
+            [...path]
+        ]);
     }
 
     return trail;
@@ -301,6 +314,48 @@ function structuredData(segments, subjects, subjectCategories) {
     const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
     return `    <script type="application/ld+json">${json}</script>\n`;
+}
+
+/*
+    A single paper's viewer page, e.g. 9702-s24-qp-11. The exact code is
+    first in the title: it is what students most often search for.
+*/
+function paperInfo(paperSlug) {
+
+    const match = paperSlug.match(/^(\d{4})-([msw]\d{2})-(qp|ms)-(\d+)$/);
+
+    if (!match) {
+        return {
+            code: paperSlug.replace(/-/g, "_"),
+            kind: "Paper",
+            number: null,
+            spaced: paperSlug.replace(/-/g, " ")
+        };
+    }
+
+    return {
+        code: paperSlug.replace(/-/g, "_"),
+        kind: match[3] === "qp" ? "Question Paper" : "Mark Scheme",
+        number: match[4],
+        spaced: paperSlug.replace(/-/g, " ")
+    };
+}
+
+function paperMetadata(paperSlug, subject, category, session, year) {
+
+    const paper = paperInfo(paperSlug);
+    const paperName = paper.number ? `Paper ${paper.number} ` : "";
+    const other = paper.kind === "Mark Scheme" ? "question paper" : "mark scheme";
+
+    return {
+        title:
+            `${paper.code} | ${subject.name} ${session.label} ${year} ` +
+            `${paperName}${paper.kind} | ${SITE_NAME}`,
+        description:
+            `${LEVEL} ${subject.name} (${subject.code}) ${session.label} ${year} ` +
+            `${category ? category + " " : ""}${paperName}${paper.kind.toLowerCase()} ` +
+            `(${paper.spaced}). Free to view online, with the ${other} and grade thresholds.`
+    };
 }
 
 function pageUrl(segments) {
