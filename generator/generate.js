@@ -8675,18 +8675,19 @@ footer .footer-links a:hover {
 .subject-quick-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 18px;
-    margin-top: var(--space-3);
-    font-size: 15px;
+    gap: 6px 16px;
+    margin: var(--space-8) 0 0;
+    font-size: 13px !important;
+    color: var(--muted);
 }
 
 .subject-quick-links a {
-    color: var(--primary);
+    color: var(--muted);
     text-decoration: none;
 }
 
 .subject-quick-links a:hover {
-    text-decoration: underline;
+    color: var(--heading);
 }
 
 /* ---- grade threshold pages ---- */
@@ -13576,8 +13577,8 @@ function generateGuidePage(stats) {
 function subjectQuickLinks() {
     return `
         <p class="subject-quick-links">
-            <a href="grade-thresholds/">grade thresholds →</a>
-            <a href="../timetable/">exam dates →</a>
+            <a href="grade-thresholds/">grade thresholds</a>
+            <a href="../timetable/">exam dates</a>
         </p>
     `;
 }
@@ -13636,8 +13637,6 @@ function generateSubjectPage(subjectKey, data) {
 
                     <p>Choose a ${subject.name} component.</p>
 
-                    ${subjectQuickLinks()}
-
                 </div>
 
                 <div class="category-grid">
@@ -13645,6 +13644,8 @@ function generateSubjectPage(subjectKey, data) {
                     ${cards}
 
                 </div>
+
+                ${subjectQuickLinks()}
 
             `,
 
@@ -13740,8 +13741,6 @@ function generateSubjectPage(subjectKey, data) {
 
                 <p>${subject.description}</p>
 
-                ${subjectQuickLinks()}
-
             </div>
 
             <div class="year-grid">
@@ -13749,6 +13748,8 @@ function generateSubjectPage(subjectKey, data) {
                 ${links}
 
             </div>
+
+            ${subjectQuickLinks()}
 
         `,
 
