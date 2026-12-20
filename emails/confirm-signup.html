@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>confirm your email</title>
+<style>
+    @media (max-width: 600px) {
+        .cp-card { padding: 32px 22px !important; }
+        .cp-title { font-size: 26px !important; }
+        .cp-button a { display: block !important; }
+    }
+    a { color: #ff964f; }
+</style>
+</head>
+<body style="margin:0; padding:0; background-color:#333438;">
+
+<!-- Preview line shown next to the subject in the inbox. -->
+<div style="display:none; max-height:0; overflow:hidden; opacity:0; color:#333438; font-size:1px; line-height:1px;">
+    one click and you're in. your past papers are waiting.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#333438;">
+<tr>
+<td align="center" style="padding:40px 16px;">
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+
+        <!-- logo -->
+        <tr>
+            <td align="center" style="padding:0 0 28px;">
+                <a href="https://cashewpapers.com" style="text-decoration:none;">
+                    <img src="https://cashewpapers.com/assets/email-logo.png" width="220" alt="cashewpapers" style="display:block; width:220px; max-width:100%; height:auto; border:0; color:#ff964f; font-family:Arial, Helvetica, sans-serif; font-size:26px;">
+                </a>
+            </td>
+        </tr>
+
+        <!-- card -->
+        <tr>
+            <td style="background-color:#2c2e31; border:1px solid #46484b; border-radius:16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                        <td class="cp-card" style="padding:40px 40px 36px; font-family:'Questrial', Arial, Helvetica, sans-serif;">
+
+                            <p style="margin:0 0 10px; font-size:13px; letter-spacing:1px; color:#ff964f;">one last step</p>
+
+                            <h1 class="cp-title" style="margin:0 0 14px; font-size:30px; line-height:1.2; font-weight:400; color:#f0eee8;">
+                                confirm your email
+                            </h1>
+
+                            <p style="margin:0 0 28px; font-size:16px; line-height:1.6; color:#c5c4ba;">
+                                tap the button to confirm <span style="color:#f0eee8;">{{ .Email }}</span> and you're in.
+                            </p>
+
+                            <!-- button -->
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="cp-button" width="100%">
+                                <tr>
+                                    <td align="center" bgcolor="#ff964f" style="border-radius:10px;">
+                                        <a href="{{ .ConfirmationURL }}" style="display:inline-block; width:100%; box-sizing:border-box; padding:16px 24px; font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:17px; color:#333438; text-decoration:none; border-radius:10px;">
+                                            confirm my email &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- what you get -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px; border-top:1px solid #46484b;">
+                                <tr>
+                                    <td style="padding:24px 0 6px; font-size:14px; color:#9a9ca0;">with your account you can:</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:6px 0; font-size:15px; line-height:1.5; color:#c5c4ba;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                                            <td valign="top" style="width:24px; color:#ff964f; font-size:15px; line-height:1.5;">&#10003;</td>
+                                            <td style="font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#c5c4ba;">count down to your exams</td>
+                                        </tr></table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:6px 0; font-size:15px; line-height:1.5; color:#c5c4ba;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                                            <td valign="top" style="width:24px; color:#ff964f; font-size:15px; line-height:1.5;">&#10003;</td>
+                                            <td style="font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#c5c4ba;">plan past papers on a calendar</td>
+                                        </tr></table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:6px 0; font-size:15px; line-height:1.5; color:#c5c4ba;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                                            <td valign="top" style="width:24px; color:#ff964f; font-size:15px; line-height:1.5;">&#10003;</td>
+                                            <td style="font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#c5c4ba;">track your completed papers and scores</td>
+                                        </tr></table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <!-- footer -->
+        <tr>
+            <td style="padding:24px 12px 0; font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#9a9ca0; text-align:center;">
+                button not working? copy this link into your browser:<br>
+                <a href="{{ .ConfirmationURL }}" style="color:#9a9ca0; word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:16px 12px 0; font-family:'Questrial', Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#7c7e82; text-align:center;">
+                didn't sign up? you can safely ignore this email.<br>
+                <a href="https://cashewpapers.com" style="color:#9a9ca0; text-decoration:none;">cashewpapers.com</a>
+            </td>
+        </tr>
+
+    </table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
