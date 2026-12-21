@@ -90,8 +90,8 @@ function upcomingTimetableSeries() {
 }
 
 /*
-    Questions students ask about past papers. Shown on the guide page and
-    given to search engines as FAQPage structured data, so both match.
+    Questions students ask about past papers. Used in llms.txt, the
+    plain-text site map for AI assistants (not shown on the site).
 */
 const GUIDE_FAQ = [
     {
@@ -440,20 +440,6 @@ function structuredData(segments, subjects, subjectCategories) {
             }))
         };
 
-        if (segments.length === 1 && segments[0] === "guide") {
-            data = [
-                data,
-                {
-                    "@context": "https://schema.org",
-                    "@type": "FAQPage",
-                    mainEntity: GUIDE_FAQ.map(item => ({
-                        "@type": "Question",
-                        name: item.question,
-                        acceptedAnswer: { "@type": "Answer", text: item.answer }
-                    }))
-                }
-            ];
-        }
     }
 
     /* "<" escaped so the JSON can never close the script tag early. */

@@ -10051,7 +10051,7 @@ ${body}
 
     <span>cashew papers · <span data-current-year>${new Date().getFullYear()}</span> · version beta 0.1.2</span>
 
-    <span class="footer-links"><a href="${prefix}timetable/">exam timetable</a> · <a href="${prefix}guide/#faq">faq</a> · <a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">instagram</a></span>
+    <span class="footer-links"><a href="${prefix}timetable/">exam timetable</a> · <a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">instagram</a></span>
 
 </footer>
 
@@ -12030,12 +12030,6 @@ function guideStats(subjects) {
     the bottom of the page; with "reduce motion" switched on they show
     their finished state instead.
 */
-/* Extra links shown under some guide FAQ answers (not in the structured data). */
-const GUIDE_FAQ_LINKS = {
-    "What are grade thresholds?": { href: "../physics/grade-thresholds/", label: "see physics 9702's →" },
-    "How do I find my exam dates?": { href: "../timetable/", label: "open the timetable →" }
-};
-
 function generateGuidePage(stats) {
 
     const formatCount = value => Number(value).toLocaleString("en-GB");
@@ -13123,21 +13117,6 @@ function generateGuidePage(stats) {
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                </section>
-
-                <section class="guide-section why-us-section guide-faq" id="faq">
-
-                    <h2>questions students ask</h2>
-
-                    <div class="guide-faq-list">
-                        ${GUIDE_FAQ.map(item => `
-                            <div class="guide-faq-item">
-                                <h3>${item.question.toLowerCase()}</h3>
-                                <p>${item.answer.toLowerCase()}${GUIDE_FAQ_LINKS[item.question] ? ` <a href="${GUIDE_FAQ_LINKS[item.question].href}">${GUIDE_FAQ_LINKS[item.question].label}</a>` : ""}</p>
-                            </div>
-                        `).join("")}
                     </div>
 
                 </section>
