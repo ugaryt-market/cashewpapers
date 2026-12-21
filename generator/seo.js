@@ -41,6 +41,16 @@ const SESSIONS = {
 };
 
 const LEVEL = "Cambridge International AS & A Level";
+const CIE = "CIE AS & A Level";
+
+/* Bing and Google show about 160 characters of a description. */
+const DESCRIPTION_LIMIT = 160;
+
+function fitDescription(text) {
+    if (text.length <= DESCRIPTION_LIMIT) return text;
+    const cut = text.slice(0, DESCRIPTION_LIMIT - 1);
+    return cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,:;.(]+$/, "") + "…";
+}
 
 const INSTAGRAM_URL = "https://www.instagram.com/cashewpapers/";
 
@@ -167,10 +177,8 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `AS & A Level Past Papers | ${SITE_NAME}`,
             description:
-                `Free ${LEVEL} past papers and mark schemes for Maths, ` +
-                "Physics, Chemistry, Biology, Economics, Computer Science, " +
-                "Psychology and Business, with grade thresholds, MCQ " +
-                "self-marking and progress tracking."
+                "Free Cambridge (CIE) AS & A Level past papers and mark schemes for Maths, " +
+                "Physics, Chemistry, Biology, Economics, Computer Science, Psychology and Business."
         };
     }
 
@@ -182,9 +190,8 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `Why ${SITE_NAME}? | ${SITE_NAME}`,
             description:
-                `How ${SITE_NAME} works: browse ${LEVEL} past papers by ` +
-                "subject, component, year and exam session, open papers in " +
-                "the built-in viewer and track what you have completed."
+                `How ${SITE_NAME} works: find ${CIE} past papers fast, open the ` +
+                "mark scheme in one click and track the papers you've done, for free."
         };
     }
 
@@ -194,9 +201,8 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `CIE AS & A Level Exam Timetable ${years} | ${SITE_NAME}`,
             description:
-                `${LEVEL} exam dates for ${upcoming.map(series => series.label.replace("feb/march", "February/March").replace("may/june", "May/June").replace("oct/nov", "October/November")).join(" and ")}: ` +
-                "Maths 9709, Physics 9702, Chemistry 9701, Biology 9700, Economics 9708, " +
-                "Computer Science 9618, Psychology 9990 and Business 9609, for every zone."
+                `${CIE} exam dates for ${upcoming.map(series => series.label.replace("feb/march", "Feb/March").replace("may/june", "May/June").replace("oct/nov", "Oct/Nov")).join(" and ")}: ` +
+                "Maths, Physics, Chemistry, Biology, Economics, Computer Science, Psychology and Business."
         };
     }
 
@@ -215,8 +221,8 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
             return {
                 title: `${name} Grade Thresholds, Every Series | ${SITE_NAME}`,
                 description:
-                    `${LEVEL} ${subject.name} (${subject.code}) grade thresholds for every ` +
-                    "exam series since 2021: the minimum raw mark for grades A to E on each paper."
+                    `${CIE} ${subject.name} (${subject.code}) grade thresholds for every ` +
+                    "series since 2021: the raw mark needed for A to E on each paper."
             };
         }
 
@@ -231,9 +237,8 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `${subject.code} Grade Thresholds ${info.month} ${info.year} | ${subject.name} | ${SITE_NAME}`,
             description:
-                `${LEVEL} ${subject.name} (${subject.code}) ${info.label} ${info.year} grade ` +
-                `thresholds (${code}): the minimum raw mark for grades A to E on every paper, ` +
-                "with each question paper one click away."
+                `${subject.name} ${subject.code} ${info.label} ${info.year} grade thresholds ` +
+                `(${code}): the raw mark needed for A to E on every CIE paper.`
         };
     }
 
@@ -262,16 +267,16 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
             return {
                 title: `${scope} Past Papers | ${SITE_NAME}`,
                 description:
-                    `${LEVEL} ${subject.name} (${subject.code}) ${category} ` +
-                    "past papers and mark schemes, sorted by year and exam session."
+                    `${CIE} ${subject.name} (${subject.code}) ${category} ` +
+                    "past papers and mark schemes, sorted by year and exam series."
             };
         }
 
         return {
             title: `${name} Past Papers | ${SITE_NAME}`,
             description:
-                `Free ${LEVEL} ${subject.name} (${subject.code}) past papers, ` +
-                "mark schemes and grade thresholds, sorted by year and exam session."
+                `Free ${CIE} ${subject.name} (${subject.code}) past papers, ` +
+                "mark schemes and grade thresholds, sorted by year and exam series."
         };
     }
 
@@ -285,10 +290,9 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `${scope} Past Papers ${year} | ${SITE_NAME}`,
             description:
-                `${LEVEL} ${subject.name} (${subject.code}) ` +
+                `${CIE} ${subject.name} (${subject.code}) ` +
                 `${category ? category + " " : ""}past papers from ${year}: ` +
-                "February/March, May/June and October/November question " +
-                "papers and mark schemes."
+                "Feb/March, May/June and Oct/Nov question papers and mark schemes."
         };
     }
 
@@ -296,7 +300,7 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
         return {
             title: `${scope} Past Papers ${year}, All Sessions | ${SITE_NAME}`,
             description:
-                `Every ${year} ${LEVEL} ${subject.name} (${subject.code}) ` +
+                `Every ${year} ${CIE} ${subject.name} (${subject.code}) ` +
                 `${category ? category + " " : ""}question paper and mark ` +
                 "scheme on one page."
         };
@@ -320,9 +324,9 @@ function pageMetadata(segments, html, subjects, subjectCategories) {
     return {
         title: `${scope} ${session.label} ${year} Past Papers | ${SITE_NAME}`,
         description:
-            `${LEVEL} ${subject.name} (${subject.code}) ${session.label} ` +
-            `${year} ${category ? category + " " : ""}past papers. ` +
-            `${paperList}question papers and mark schemes, free to view online.`
+            `Free ${CIE} ${subject.name} (${subject.code}) ${session.label} ` +
+            `${year} ${category ? category + " " : ""}question papers and mark schemes. ` +
+            `${paperList.replace(/: $/, ".")}`
     };
 }
 
@@ -494,9 +498,9 @@ function paperMetadata(paperSlug, subject, category, session, year) {
             `${paper.code} | ${subject.name} ${session.label} ${year} ` +
             `${paperName}${paper.kind} | ${SITE_NAME}`,
         description:
-            `${LEVEL} ${subject.name} (${subject.code}) ${session.label} ${year} ` +
+            `${subject.name} ${subject.code} ${session.label} ${year} ` +
             `${category ? category + " " : ""}${paperName}${paper.kind.toLowerCase()} ` +
-            `(${paper.spaced}). Free to view online, with the ${other} and grade thresholds.`
+            `(${paper.spaced}). Free to view, with the ${other} and grade thresholds.`
     };
 }
 
@@ -513,7 +517,7 @@ function headTags(meta, url) {
     }
 
     const title = escapeHTML(meta.title);
-    const description = escapeHTML(meta.description);
+    const description = escapeHTML(fitDescription(meta.description));
 
     return `
     <meta name="description" content="${description}">

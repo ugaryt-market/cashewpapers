@@ -8942,6 +8942,12 @@ footer .footer-links a:hover {
     font-size: 12px;
 }
 
+.tt-name {
+    display: block;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
 .tt-table tbody tr:last-child td,
 .gt-table tbody tr:last-child th,
 .gt-table tbody tr:last-child td {
@@ -20355,6 +20361,18 @@ function latestPaperPageFor(code, component) {
     return best;
 }
 
+/* Plain-English names for each paper (first digit of the component). */
+const PAPER_NAMES = {
+    "9709": { 1: "pure 1", 2: "pure 2", 3: "pure 3", 4: "mechanics", 5: "stats 1", 6: "stats 2" },
+    "9702": { 1: "multiple choice", 2: "as structured", 3: "practical", 4: "a level structured", 5: "planning & analysis" },
+    "9701": { 1: "multiple choice", 2: "as structured", 3: "practical", 4: "a level structured", 5: "planning & analysis" },
+    "9700": { 1: "multiple choice", 2: "as structured", 3: "practical", 4: "a level structured", 5: "planning & analysis" },
+    "9708": { 1: "multiple choice", 2: "data response & essays", 3: "multiple choice", 4: "data response & essays" },
+    "9618": { 1: "theory fundamentals", 2: "problem-solving & programming", 3: "advanced theory", 4: "practical programming" },
+    "9990": { 1: "approaches, issues & debates", 2: "research methods", 3: "specialist options: theory", 4: "specialist options: application" },
+    "9609": { 1: "business concepts 1", 2: "business concepts 2", 3: "business decision-making", 4: "business strategy" }
+};
+
 function generateTimetablePage(subjects) {
 
     const timetables = readJSON(path.join(__dirname, "data", "exam-timetables.json"));
@@ -20384,26 +20402,40 @@ function generateTimetablePage(subjects) {
         .join("");
 
     const countryOptions = countries.countries
-        .map(country => `<option value="${country.zones.join(",")}">${country.name}</option>`)
+        .map(country => `<option value="${country.code}" data-zones="${country.zones.join(",")}">${country.name}</option>`)
         .join("");
 
-    const latestByComponent = {};
+    /* Where "browse ... papers" goes: the paper type's page, or the subject. */
+    function browseLink(row) {
+
+        const { subjectKey, subject } = subjectByCode[row.code];
+        const categoryKey = inferFlatCategory(subjectKey, row.component);
+        const category = categoryKey && (SUBJECT_CATEGORIES[subjectKey] || []).find(([key]) => key === categoryKey);
+
+        const labels = {
+            statsmech: "stats & mechanics",
+            mcq: "multiple choice",
+            responses: "data response",
+            approaches: "approaches & research",
+            specialist: "specialist options"
+        };
+
+        return category
+            ? `<a href="../${subjectKey}/${categoryKey}/">browse ${labels[categoryKey] || category[3]} papers</a>`
+            : `<a href="../${subjectKey}/">browse ${subject.name.toLowerCase()} papers</a>`;
+    }
 
     function rowHTML(row) {
 
-        const cacheKey = row.code + "_" + row.component;
-        if (!(cacheKey in latestByComponent)) {
-            latestByComponent[cacheKey] = latestPaperPageFor(row.code, row.component);
-        }
-        const latest = latestByComponent[cacheKey];
+        const name = (PAPER_NAMES[row.code] || {})[String(row.component).charAt(0)];
 
         return `
             <tr>
                 <td>${timetableDate(row.date)}</td>
-                <td>paper ${row.component} <span class="tt-level">${row.level === "AL" ? "a2" : "as"}</span></td>
+                <td>paper ${row.component} <span class="tt-level">${row.level === "AL" ? "a2" : "as"}</span>${name ? `<span class="tt-name">${name}</span>` : ""}</td>
                 <td>${row.session ? row.session.toLowerCase() : "test window"}</td>
                 <td>${row.duration || "–"}</td>
-                <td>${latest ? `<a href="../${latest.path}">${latest.code}</a>` : ""}</td>
+                <td>${browseLink(row)}</td>
             </tr>
         `;
     }
@@ -20438,7 +20470,7 @@ function generateTimetablePage(subjects) {
                         <div class="tt-table-wrap">
                             <table class="tt-table">
                                 <thead>
-                                    <tr><th scope="col">date</th><th scope="col">paper</th><th scope="col">session</th><th scope="col">length</th><th scope="col">latest past paper</th></tr>
+                                    <tr><th scope="col">date</th><th scope="col">paper</th><th scope="col">session</th><th scope="col">length</th><th scope="col">past papers</th></tr>
                                 </thead>
                                 <tbody>${subjectRows.map(rowHTML).join("")}</tbody>
                             </table>
@@ -20542,14 +20574,42 @@ function generateTimetablePage(subjects) {
                     try { localStorage.setItem("cp-timetable-zone", zone); } catch (error) {}
                 }
 
-                zoneSelect.addEventListener("change", function () { show(zoneSelect.value); });
-                countrySelect.addEventListener("change", function () {
-                    if (countrySelect.value) show(countrySelect.value.split(",")[0]);
+                function countryZones() {
+                    var option = countrySelect.options[countrySelect.selectedIndex];
+                    var list = option && option.getAttribute("data-zones");
+                    return list ? list.split(",") : [];
+                }
+
+                function saveCountry() {
+                    try { localStorage.setItem("cp-timetable-country", countrySelect.value); } catch (error) {}
+                }
+
+                /* A zone that doesn't fit the chosen country clears the country. */
+                zoneSelect.addEventListener("change", function () {
+                    if (countryZones().indexOf(zoneSelect.value) === -1) {
+                        countrySelect.value = "";
+                        saveCountry();
+                    }
+                    show(zoneSelect.value);
                 });
 
-                var saved = null;
-                try { saved = localStorage.getItem("cp-timetable-zone"); } catch (error) {}
-                if (saved && zones[saved]) show(saved);
+                countrySelect.addEventListener("change", function () {
+                    saveCountry();
+                    var list = countryZones();
+                    if (list.length) show(list[0]);
+                });
+
+                var savedZone = null;
+                var savedCountry = null;
+                try {
+                    savedZone = localStorage.getItem("cp-timetable-zone");
+                    savedCountry = localStorage.getItem("cp-timetable-country");
+                } catch (error) {}
+                if (savedCountry) {
+                    countrySelect.value = savedCountry;
+                    if (countryZones().indexOf(savedZone) === -1) countrySelect.value = "";
+                }
+                if (savedZone && zones[savedZone]) show(savedZone);
             })();
             </script>
         `,
