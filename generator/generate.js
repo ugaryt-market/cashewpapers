@@ -11640,6 +11640,7 @@ async function togglePaperStatus(button) {
 
 </script>
 
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8b6d9e3617b64ad1885ff1b1ed07da3d"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 
 </html>
