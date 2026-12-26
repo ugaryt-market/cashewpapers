@@ -16784,6 +16784,10 @@ function generateMarkingPage() {
     /* The paper's own page, for the "back" button (short links only). */
     let paperPagePath = "";
 
+    /* What the completed list needs, to tick this paper off after marking. */
+    let trackedPaper = null;
+    let savedAnswers = "";
+
     /*
         Short links (mark/?paper=9702_s24_qp_11) carry only the code;
         the PDF address comes from data/papers.json.
@@ -16797,6 +16801,14 @@ function generateMarkingPage() {
                 fileParam = paper.f.charAt(0) === "~" ? data.base + paper.f.slice(1) : paper.f;
                 const code = String(params.get("paper")).toLowerCase();
                 paperPagePath = paper.page !== undefined ? paper.page : paper.p + code.replace(/_/g, "-") + "/";
+
+                if (paper.k) {
+                    trackedPaper = {
+                        key: paper.k,
+                        code: code,
+                        href: new URL("../" + paper.p + "#paper-" + code, window.location.href).toString()
+                    };
+                }
             }
         } catch (error) {
             console.error("cashewpapers: unable to look up the paper", error);
@@ -17522,6 +17534,49 @@ if (pasteModeButton) {
 
     }
 
+    /*
+       Signed in students get the paper ticked off and the score saved.
+       Marking the same answers again adds nothing.
+    */
+    async function saveMarkedPaper(marked) {
+
+        const answers = String(marked.studentAnswers);
+
+        if (!trackedPaper || answers === savedAnswers) {
+            return;
+        }
+
+        try {
+
+            const user = await getCurrentUser();
+
+            if (!user) {
+                setStatus("paper marked. sign up free to save your scores.", "success");
+                return;
+            }
+
+            await setPaperStatus(trackedPaper.key, "completed");
+
+            rememberCompletedPaper(user.id, {
+                key: trackedPaper.key,
+                code: trackedPaper.code,
+                href: trackedPaper.href,
+                completedAt: new Date().toISOString()
+            });
+
+            await CashewUserData.addPaperAttempt(trackedPaper.key, marked.correct);
+
+            savedAnswers = answers;
+            setStatus("paper marked, ticked off and score saved", "success");
+
+        } catch (error) {
+
+            console.error("cashewpapers: unable to save the marked paper", error);
+            setStatus("paper marked, but it couldn't be saved. try marking again.");
+
+        }
+    }
+
     async function runMarking() {
 
     resultBox.hidden = true;
@@ -17563,6 +17618,8 @@ if (pasteModeButton) {
             "paper marked",
             "success"
         );
+
+        await saveMarkedPaper(marked);
 
     } catch (error) {
 
