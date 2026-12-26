@@ -12034,6 +12034,8 @@ function guideStats(subjects) {
 function generateGuidePage(stats) {
 
     const formatCount = value => Number(value).toLocaleString("en-GB");
+    /* Shown as "1,500+", so round down to the nearest hundred. */
+    const roundDown = value => Math.floor(Number(value) / 100) * 100;
 
     const marqueeRow = codes =>
         codes.concat(codes)
@@ -12137,6 +12139,10 @@ function generateGuidePage(stats) {
                     letter-spacing: 0.5px;
                     font-variant-numeric: tabular-nums;
                 }
+
+.why-stats b[data-plus]::after {
+    content: "+";
+}
 
                 .why-stats span {
                     display: block;
@@ -12846,11 +12852,11 @@ function generateGuidePage(stats) {
 
                         <div class="why-stats">
                             <div>
-                                <b data-count="${stats.questionPapers}">${formatCount(stats.questionPapers)}</b>
+                                <b data-count="${roundDown(stats.questionPapers)}" data-plus>${formatCount(roundDown(stats.questionPapers))}</b>
                                 <span>question papers</span>
                             </div>
                             <div>
-                                <b data-count="${stats.markSchemes}">${formatCount(stats.markSchemes)}</b>
+                                <b data-count="${roundDown(stats.markSchemes)}" data-plus>${formatCount(roundDown(stats.markSchemes))}</b>
                                 <span>mark schemes</span>
                             </div>
                             <div>
